@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.tsbuildinfo
+playwright-report/
+test-results/
+__pycache__/
+public/pdfjs/
+public/ipa/*.pdf
+public/ipa/*.tmp
+public/ipa/*.part
+.env
+.env.*
+*.zip
+*.log
+.DS_Store

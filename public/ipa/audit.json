@@ -1,0 +1,1091 @@
+{
+  "2009h21a": {
+    "term": "平成21年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 36,
+        "bytes": 1293415,
+        "sha256": "658498500a3677f4f8252120799f689b7bfb65ccf7050e3b61403075f63c776e"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 39517,
+        "sha256": "f520e37429a1ccab5b8dd254c055a8e46c765983c8f5e023af4578e97aec5c0a"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 2546268,
+        "sha256": "b9c2a9c665dac3bde56d2fdd935ae3618ca325d362b048912ac5481f785a9a31"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 105068,
+        "sha256": "ffda863376ee6d8235ebee45e6eeab63d3772d655e993a7d5b5898a782af749e"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 75343,
+        "sha256": "a516545784054f7303948c43ce71dcc2d06d243fb0f523fd84b131218051e889"
+      }
+    },
+    "questions": 12,
+    "parts": 98,
+    "limits": 15
+  },
+  "2009h21h": {
+    "term": "平成21年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 37,
+        "bytes": 1337406,
+        "sha256": "7a65135279dd931a85234d916a750bba8cafbd5b1c0207277d3af9ec14a29988"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 39538,
+        "sha256": "2447053cb9d8a828820fb6d783376b635659d9af5420e89d714b52f197272af9"
+      },
+      "pm_qs": {
+        "pages": 52,
+        "bytes": 2577444,
+        "sha256": "dcb6bc9fcbb0591533839bd2a437031c8a88c3d8fa04bdb97f10290a0a18ad41"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 121064,
+        "sha256": "a79a0f3cc023c2bd6b02e2fc1fd9cf8a2d02b430cadea600806b4deb95f747b8"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 92133,
+        "sha256": "dd6d354f21ec82ea79bdbf6c2efd4b1705efdf3ab7c08fcea5d72d6ead1783c5"
+      }
+    },
+    "questions": 12,
+    "parts": 114,
+    "limits": 20
+  },
+  "2010h22a": {
+    "term": "平成22年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 36,
+        "bytes": 2072268,
+        "sha256": "f6d605b6cce358b7ae94a97831e6dfea0d8470e8e68c61a04bb3db5ef2a961c1"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 36915,
+        "sha256": "f59ea67ac276dc84c69df3cf840b9a7a7e5bfed6351206317e5134e42ab7a28d"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 3966027,
+        "sha256": "aa28708b451895fdd1bba830c9746aec431e4b691306aee226e32f6170fbc9eb"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 109999,
+        "sha256": "a78edbffab2affeec3b95e2e2725b81cef181be1c3db8e3874b4edf8198f940e"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 68418,
+        "sha256": "de3c70a706ad897cff4228819e15c88d89e33e1394a6a4002ec4bfbe3a7071a4"
+      }
+    },
+    "questions": 12,
+    "parts": 102,
+    "limits": 19
+  },
+  "2010h22h": {
+    "term": "平成22年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 36,
+        "bytes": 2029377,
+        "sha256": "315b3dbb86a2846d04637923642286f25d584807e35955d6602f587108983cef"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 37022,
+        "sha256": "f8dbe9f8b7c21299ee7fe66d13e50568721242aa55550e46223dcee1ca460622"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 4244019,
+        "sha256": "01dc4af8c3ebb32f2dae38b88412c8c39fba549c904faee665978ebc3d285567"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 110379,
+        "sha256": "104193e65b0c2f9ad56ef7b8827d7e2ff9eeaad11a165a1e233e87a69bd6e790"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 73481,
+        "sha256": "80547f97a8196d6160077d104451528e5b1cc449391a05119458d719e5cb5658"
+      }
+    },
+    "questions": 12,
+    "parts": 104,
+    "limits": 19
+  },
+  "2011h23a": {
+    "term": "平成23年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 36,
+        "bytes": 2166129,
+        "sha256": "a450cfd4847bcda5c38c8af3cd985e3f0f7dd5a29872897017d33323d8e0a98c"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 58552,
+        "sha256": "e42159c6172f8dd158080c7b53dcb99c5f8e21e1f42175e93b93562852f81287"
+      },
+      "pm_qs": {
+        "pages": 52,
+        "bytes": 3612771,
+        "sha256": "855389ffe67f4aeace4610980402b27dcf0391afd8ae3eb82a1d7c89ccd2b72e"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 179128,
+        "sha256": "4994ed35db1a12cf6e848de6557af12451712720d99ed5ffff9f73a33fd11956"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 150046,
+        "sha256": "9b360bd34b005afce499bdd8cf914e073decf33b1e03c886f8f4ff4650d6bad4"
+      }
+    },
+    "questions": 12,
+    "parts": 93,
+    "limits": 23
+  },
+  "2011h23tokubetsu": {
+    "term": "平成23年 特別",
+    "pdfs": {
+      "am_qs": {
+        "pages": 36,
+        "bytes": 2228158,
+        "sha256": "a6ce8bcabd39e0bfd6c553c2c45b6e882123659e73da328b73eae95f764f123b"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 39532,
+        "sha256": "0b48a381efedc76b7ba12c9808d59f279be82d9d48871d286832a6d999add253"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 4265773,
+        "sha256": "233793ad33216c9890a79716bf6ffcbce309f90aaf9a72b399e442fe4c8ed712"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 203734,
+        "sha256": "72b1341c266b58dffc0dca69414528f59143829f9d532cd7f5215b4971ef3e13"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 139291,
+        "sha256": "a3d03dcc2caf758ced43b8836b939203ec48bc65a5196ec44fabd470095c604a"
+      }
+    },
+    "questions": 12,
+    "parts": 102,
+    "limits": 18
+  },
+  "2012h24a": {
+    "term": "平成24年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4767901,
+        "sha256": "20e074f5e85b8200aa2cc1a5d98c49302105e856be2b983ce741daf3d4f6abd6"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 24395,
+        "sha256": "4f76ba3e5fa50129e396983bfdf0c1b7cb3ce5b562eb7a61822f98a709cb7843"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 9134667,
+        "sha256": "5ce6993ed647d35d579d01dcebb1e2d0cd0b4249617fb35915bbf8302aeb10c7"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 183000,
+        "sha256": "18e6e9c412de98d72022a2d9e598d10ad7a1da3cb14f06a4446fa70b06bbefaa"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 152877,
+        "sha256": "0d8f4aafb4cae5d5aa93ef8fa4771752855d918e3cedfb9372ad13a6ee8b9a3b"
+      }
+    },
+    "questions": 12,
+    "parts": 97,
+    "limits": 25
+  },
+  "2012h24h": {
+    "term": "平成24年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4725896,
+        "sha256": "f2dcb10f79302959f0f24ba7792b4dffa53ac2a2029bca0e997f3b9a83ce0934"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 58592,
+        "sha256": "ec8bea045b65de038b499d4441ac1645c68e5851225bb7a5f6a262000bfe757d"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 9637287,
+        "sha256": "ea3a6301a44c2736e747808504a91321602dbdeb271ced4374a65a96d8838da0"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 192511,
+        "sha256": "654935f7421c264ca9cc22985f74650afdcd2349edb22b7e57493437167df2e9"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 157981,
+        "sha256": "da57c56fef4eeb4076dd951eb08208ec31274012a624feee9b607ab8cd19bec9"
+      }
+    },
+    "questions": 12,
+    "parts": 86,
+    "limits": 28
+  },
+  "2013h25a": {
+    "term": "平成25年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5261198,
+        "sha256": "f14274065e081b5d0600b437433a28c73377214d2cf6da80b7b36c2cf71c2980"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 58656,
+        "sha256": "16d6a2a5f3bfe8a33dce06c00c9f94c381a307a58802629d30cd4ebbadb54c30"
+      },
+      "pm_qs": {
+        "pages": 52,
+        "bytes": 9592553,
+        "sha256": "3e91b7a4b49ecdcfc027f6eaa2aa808e680c356f8abbee5a1a089de842ec577b"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 178719,
+        "sha256": "96d19e8edfef0c93648e5f29ef9dd9fb3880d1536c2e655d1c25d25aeb7677de"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 150682,
+        "sha256": "5e2eb1b61f2084438763aa11c117f6ca50240dcc4da5fab2f9575aa9542c8e09"
+      }
+    },
+    "questions": 11,
+    "parts": 110,
+    "limits": 25
+  },
+  "2013h25h": {
+    "term": "平成25年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4904820,
+        "sha256": "658fb6224222681337a36f5121e1073201e87d3bc240ffb94fa16e43d7378c59"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 58708,
+        "sha256": "fe49f012be15f214c42ee69454262c600431d2446ff36a36b9cd7194296dde64"
+      },
+      "pm_qs": {
+        "pages": 64,
+        "bytes": 11004983,
+        "sha256": "367e4c0f70c5dc31f883d64a542634166034f8874ccdc6b98589bef20b6aba06"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 206981,
+        "sha256": "b905724e95efcc0a120d1c6649418d0c1ec09478d41c2b2d373ce3462c7f22ef"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 155653,
+        "sha256": "7826b1b06d830ef3b522bee767002e6aa2d3fea10c2d7333bdcfdc0f9dcec709"
+      }
+    },
+    "questions": 12,
+    "parts": 105,
+    "limits": 34
+  },
+  "2014h26a": {
+    "term": "平成26年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4865739,
+        "sha256": "0e7ca00faa470a544d55f14865d4af5f138dac19dd4c4addaa0015ae32c4b656"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 74808,
+        "sha256": "5694ad61f712eaef7b180b0a5e3d5d86aad2ece743228eaa9a96cd01913482fd"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 9775024,
+        "sha256": "0a9dbd1fd483c2fcbf5cad836fd26685818da95f3b247aa5c62dfeed08f024da"
+      },
+      "pm_ans": {
+        "pages": 5,
+        "bytes": 152457,
+        "sha256": "71bcb8a40bfc140447b6666abfcba7ef04fcb8ea83b2e059805c43fd82a286e4"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 129450,
+        "sha256": "1df915d2734fa4e892e102902cd458372dbda4dde84afe2335c81fb9e36683a3"
+      }
+    },
+    "questions": 11,
+    "parts": 94,
+    "limits": 21
+  },
+  "2014h26h": {
+    "term": "平成26年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4997579,
+        "sha256": "65021e00dd6a05cb255c3b0bfdba2cc1e42b032edd5a95e501d0666813cfa7d0"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 62334,
+        "sha256": "2c6c14fe8688d192715b043a337c25c8c1e85ee56bdbcd97ae50f445b2bb29b1"
+      },
+      "pm_qs": {
+        "pages": 60,
+        "bytes": 10234502,
+        "sha256": "32ab762758bb2390e3aa9cba66c15f29c73376eb49307f5b186ce5cd51ffe9b2"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 179969,
+        "sha256": "5e9e92c2eb7326911f1bdf32469e013702e8eaf1d9d544cfdb7486e7a92e2518"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 132628,
+        "sha256": "cdf3a1ece7d2bc349cc66600055d51d0611d5c98b7bdd34021e59f7deeaa53ee"
+      }
+    },
+    "questions": 11,
+    "parts": 94,
+    "limits": 29
+  },
+  "2015h27a": {
+    "term": "平成27年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 5507146,
+        "sha256": "3f671b2be3759a1741d81caef21f6b21940ddcd4ed884ea1e06b2ebbe8dc9336"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 41903,
+        "sha256": "b3ae2c40d6a804379ca4eba2a70e236b50648f524b0ededf4f8faba95ed7fe42"
+      },
+      "pm_qs": {
+        "pages": 64,
+        "bytes": 10725296,
+        "sha256": "121a13745b0c8e40d4aaa28eae9f8f3ca8926145835bc9aebf651807e1d54dff"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 217542,
+        "sha256": "202860d493ccb9d0afe37f15c14a5c6b09b8a615b2cc4c23a5b7ee0bd78466a8"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 189135,
+        "sha256": "6ccf9b4bc343ddd55963a272ec562844df8010c1e5d1a92829fe2cf654137024"
+      }
+    },
+    "questions": 11,
+    "parts": 91,
+    "limits": 29
+  },
+  "2015h27h": {
+    "term": "平成27年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4953815,
+        "sha256": "8cb2ac133aa2ff4fdc632dcb448f77e21521d9e6444dc692cffd223f5274f279"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 56126,
+        "sha256": "cdba059b74d93e11635cbf40705215f76f450bd80f988f646daf7913fb43c514"
+      },
+      "pm_qs": {
+        "pages": 60,
+        "bytes": 10310730,
+        "sha256": "1f6d89c3943092745da0547b1361f8b33de388bd7c0555f546ef2e12d4f8bdd5"
+      },
+      "pm_ans": {
+        "pages": 5,
+        "bytes": 151570,
+        "sha256": "164ca726ee46b2f47a6ace1b6928185cef6918def8623369dc56a28d33726a3d"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 129711,
+        "sha256": "6e12f41153afba29c024db1c87bf0a7ebce7fbb71da72faf383949af8280f4ae"
+      }
+    },
+    "questions": 11,
+    "parts": 91,
+    "limits": 34
+  },
+  "2016h28a": {
+    "term": "平成28年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 5490397,
+        "sha256": "3eb408c3f5e9b4de6fbeac4972a85ff0e0a569da697137f7c4f953c44a43bc7d"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 54521,
+        "sha256": "5178b96f8c75cec064fd6e89d976205afc72872c9b4d9e902c0bc7d06d8fe863"
+      },
+      "pm_qs": {
+        "pages": 56,
+        "bytes": 9527496,
+        "sha256": "e7b30b942a5c9558ad874d2bba6fa516232805e373d08de6034f47e2323ba240"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 238509,
+        "sha256": "2366f6b2acafcd52ea98d1b0ca6abe58019615fd26e80737fa5fb93f7318f83c"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 185651,
+        "sha256": "ee229de571794ab803a828a2922d70e9ade112337f2ada16b8cf2f494843405d"
+      }
+    },
+    "questions": 11,
+    "parts": 93,
+    "limits": 32
+  },
+  "2016h28h": {
+    "term": "平成28年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 5386623,
+        "sha256": "4ef2bdc10ee0a1b2f54e2f7f3bcab7fbf77926a7be3bb81b4a019827c0e93c2d"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 52732,
+        "sha256": "907c76f14cd3983558b95903d3a6a73fe551cc82d9cf7663c75d3da5c3deadf2"
+      },
+      "pm_qs": {
+        "pages": 60,
+        "bytes": 9739029,
+        "sha256": "000ea2c4e67c5711d7e561f2ad18c6313bfd2ed64eab89fa22cad44cdedf0b4e"
+      },
+      "pm_ans": {
+        "pages": 5,
+        "bytes": 227467,
+        "sha256": "201b935359af20d4d7b2b5f5f9524916d68fbf0863f26976187fd9aa65f30967"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 202709,
+        "sha256": "34cee46243f9ba274b68f529413574e9e242ec98843d21faa834f83f6bec404f"
+      }
+    },
+    "questions": 11,
+    "parts": 92,
+    "limits": 37
+  },
+  "2017h29a": {
+    "term": "平成29年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 41,
+        "bytes": 4883032,
+        "sha256": "f653d813d30fad44bde192c6a7b9d0dde40e1227aa79e5fdea8b6504b3bc76d8"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 80559,
+        "sha256": "2edbb2900e06b4dc4cf79375955708e7764b7e948598d05dd4e7d52315f33528"
+      },
+      "pm_qs": {
+        "pages": 57,
+        "bytes": 9162335,
+        "sha256": "3afa88de7286ca3512c0badf3242e5e8c1509833d054da007083db89510f4cbf"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 239144,
+        "sha256": "155e99b0ab60ff4ce7ff05785e899fe0b937f72bec9fa903eb8ac4baff41c902"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 203401,
+        "sha256": "54ca05dbbdbf86b196b1b2ecf3eba1a1d3381b9546a607bd372b5e355f23a438"
+      }
+    },
+    "questions": 11,
+    "parts": 96,
+    "limits": 28
+  },
+  "2017h29h": {
+    "term": "平成29年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 5000951,
+        "sha256": "bd2737a30ba4cd5778e920423791d6a9a00ea7faefe8283c6a5e939531328c20"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 80479,
+        "sha256": "8eb12090d315f165410953f0a14225c04a024865ec5bcb3498f1e269e4f356f2"
+      },
+      "pm_qs": {
+        "pages": 66,
+        "bytes": 10396259,
+        "sha256": "02cd1583d6ee670624122e63e90f42d7420be6055740c0f4ab54e7a85dd57af6"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 323605,
+        "sha256": "3c3ec80b9e875de6731ba2efda0ddf77d5389e453494acabd9576d39b55e25fd"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 206029,
+        "sha256": "ec26b1ded2986a9739b1351d73316852f33e2322ebd7bca5d905c9e08ce1ac72"
+      }
+    },
+    "questions": 11,
+    "parts": 106,
+    "limits": 29
+  },
+  "2018h30a": {
+    "term": "平成30年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5207627,
+        "sha256": "f9b2c668f49cd0f29290df0427860d5e40c2fc124830f62825d98e3e75cc1977"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 80574,
+        "sha256": "a27e3a9112c5cac84d9ff161000e7c28cd6983310e43b61e26a4b62052297461"
+      },
+      "pm_qs": {
+        "pages": 64,
+        "bytes": 9891421,
+        "sha256": "566e4bec1b536d7ebda20fba9afdb1d7ebdfccfe94e7da49887cea8747a3016f"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 234053,
+        "sha256": "ff9098e56d188d85fc7e3bca60835912f520ece3682e8ccaec7167f2fbeb9379"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 185295,
+        "sha256": "38b8d68add996dca43104cd83ec17ecb828794a4e6ed2f6cc26d24e37071aa09"
+      }
+    },
+    "questions": 11,
+    "parts": 94,
+    "limits": 31
+  },
+  "2018h30h": {
+    "term": "平成30年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 5012823,
+        "sha256": "fead1be5eda1186606d04c20d8146463a918b3943600e1eef2e7a8a974a96a73"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 54500,
+        "sha256": "1b46e9aeaa26e977a365abfdd20b6c0f86e0520837b0c84e9752e788be19ebcd"
+      },
+      "pm_qs": {
+        "pages": 64,
+        "bytes": 9773672,
+        "sha256": "2960c4bb40816ad849b4d59af0f1043530c8edeeabbb801570c99040045cd730"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 246540,
+        "sha256": "4de6a779c60d3b23e41b125c23f2a0d163fafbfd4b59ed967376b6f47bc26c93"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 196778,
+        "sha256": "7feeac696a5f6051005faeb0017c2563a74cf42c3145cff192fce46142e6e12f"
+      }
+    },
+    "questions": 11,
+    "parts": 102,
+    "limits": 31
+  },
+  "2019h31h": {
+    "term": "平成31年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5040673,
+        "sha256": "6603308387c4ef7e2648db30be973e4ca6de936012351e5aa4e1fa94550e56ee"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 81498,
+        "sha256": "ea5db939d02ab136a31f18c98d89458680d82aff979acd36acbe1c1eab6f76cf"
+      },
+      "pm_qs": {
+        "pages": 60,
+        "bytes": 9650372,
+        "sha256": "d4cf033504e90c010947682095733076485360afa9e9407233f993a6e973deba"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 250035,
+        "sha256": "3fdca0af9975fabad195f804e0e945c51cb115eb488a17f31d5efac1c4095cc1"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 210883,
+        "sha256": "5782d432b394458d39fbad8a944fe12db0e197bde3b8d8e4981cfdf236cae21a"
+      }
+    },
+    "questions": 11,
+    "parts": 102,
+    "limits": 30
+  },
+  "2019r01a": {
+    "term": "令和元年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 5085533,
+        "sha256": "31aaa0686e9bdae6bec22f3d2ab930627637908cbb54eaf6676282ec3d27d8e6"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 55548,
+        "sha256": "64d8b3e848c673b783ceb07ea3589dd309c6461fc03bbb8150991972e9e51dc6"
+      },
+      "pm_qs": {
+        "pages": 60,
+        "bytes": 9619107,
+        "sha256": "96f45492f41e2aaa4989046cd91c4ec66a50bc19d0573d1c98ba1fb114ec00c7"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 229342,
+        "sha256": "f233d3745e678d861777aabaf6564b1f13320dcb3cdcbe839a85afe23b0c8b3a"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 217162,
+        "sha256": "ae968455d8dd3b902a159b19b64bacc795b6468169e0be9117de198e16912384"
+      }
+    },
+    "questions": 11,
+    "parts": 102,
+    "limits": 31
+  },
+  "2020r02o": {
+    "term": "令和2年 10月",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5284176,
+        "sha256": "1574cc9c17739d9227b6464676163d2cf4182826b0c946ba70c8b8f6aa0ef438"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 54524,
+        "sha256": "da5a0d78c031062c56bea2a9dd07277ba693a29f0199041db8471d3be466c6c1"
+      },
+      "pm_qs": {
+        "pages": 65,
+        "bytes": 10404663,
+        "sha256": "9ee776310be08b14f4322bac75c7949a6d3f24a3287f4b7be9d9398dd8d249d8"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 256693,
+        "sha256": "0e72fd3ae12380b2c9f026a55eedd044cb68f962a48917e2bbe7325b3cdad69f"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 213812,
+        "sha256": "14f72bf9d474244e827130fadf5cda597699941200f22cd7b6f740278a0aaef8"
+      }
+    },
+    "questions": 11,
+    "parts": 94,
+    "limits": 34
+  },
+  "2021r03a": {
+    "term": "令和3年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5399282,
+        "sha256": "925e7ba7c230c42ce653d1cd43198a47dfe7c88493800d0a13af0297c18bb9af"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 55237,
+        "sha256": "7de38604ec8ce68484acb20ba4a13c7722c0f54fc7e420368c8ceea01947d799"
+      },
+      "pm_qs": {
+        "pages": 68,
+        "bytes": 10163428,
+        "sha256": "3cda11b36da6c2dcf074e6e3e803da082d1455f11c5bb4220391d15221cf7433"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 236572,
+        "sha256": "c9b55ff47c59294ca6b028019eabbc115878bdd797d3ae0420a52c33da8dbb86"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 231199,
+        "sha256": "d5ee43b83a93999b1946859b54daba3b413bba2f63df0d770615adf35360a3d0"
+      }
+    },
+    "questions": 11,
+    "parts": 94,
+    "limits": 36
+  },
+  "2021r03h": {
+    "term": "令和3年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5126478,
+        "sha256": "f5740921e635739d0d707ae68c5db14d49525c4e09cba4b0243c3d85e4095e07"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 55269,
+        "sha256": "7a8c92e7c23b232eb08ec134d6e17eeaa2c6f6a3a3161f9765322e25f37b54a1"
+      },
+      "pm_qs": {
+        "pages": 64,
+        "bytes": 9819208,
+        "sha256": "6b0796cded06185e04df229d6aeef2d71aad380599fa970f5cf8974ee805dbc6"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 229710,
+        "sha256": "8868f9f59b28422daade036b9679351ccd27b30f16c0ada84257d489ac9de1f5"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 209135,
+        "sha256": "bc6a82a517f3524cd2d45cdd087b6a394c9a41235c5b0d5ee7cdc31dde412621"
+      }
+    },
+    "questions": 11,
+    "parts": 97,
+    "limits": 30
+  },
+  "2022r04a": {
+    "term": "令和4年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4897441,
+        "sha256": "be15eff0f6a9245ea1ffa7581fed55cac5eccc3df1b1c00924b8321d45a719ca"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 56456,
+        "sha256": "cd68eafa610df4365fa478311b7a560f7bbbcbaabf647ae6be637d05cc0862a1"
+      },
+      "pm_qs": {
+        "pages": 68,
+        "bytes": 10502428,
+        "sha256": "55ad29e7f2448e5784eee28ea48b37b18ac94829eb0bcb417dfc8ab87373975c"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 173319,
+        "sha256": "e8bef42fa9f56c605f9afeb8de859af735f80adeb5a799035c778f667dc280a5"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 160419,
+        "sha256": "c1fcb585220f59a68694b9fb6e094aab62133198ef810da203f5d7b63d9fc200"
+      }
+    },
+    "questions": 11,
+    "parts": 105,
+    "limits": 29
+  },
+  "2022r04h": {
+    "term": "令和4年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4694559,
+        "sha256": "22a1cc0d7653631a977dcf2f0061e5b9e7632f23f5ee010a800b23a9df4a2c1d"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 115385,
+        "sha256": "92d7035cef510e293003d8838681a66440dbc88facc3b50d416ad06828378a59"
+      },
+      "pm_qs": {
+        "pages": 68,
+        "bytes": 10907696,
+        "sha256": "2655ebf47995c24045c304a1577f88aed3c4d17d2e17a4e3b940d75bbfbee406"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 242558,
+        "sha256": "f428f105bf27e010edab5be950f9d1249febd83ab0082fbdf04b918292e1ede7"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 230938,
+        "sha256": "4f4fdd3db407c918724972b7223ab4083524a6f8799daa1952dab3e55c3a2f38"
+      }
+    },
+    "questions": 11,
+    "parts": 103,
+    "limits": 34
+  },
+  "2023r05a": {
+    "term": "令和5年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 4899449,
+        "sha256": "fe0ecb20676af5e67385cccba3b2ac7b8a03d88a2e4858a7fa16427702c63fa2"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 39613,
+        "sha256": "412a0691b6d0e6b4856d2a512d0634ab561d11443e0a157c6bbd8767768bc741"
+      },
+      "pm_qs": {
+        "pages": 64,
+        "bytes": 10026824,
+        "sha256": "4f2b3aceff152364a41e9550d669196a2ff00f398573f6ea6b9e4dbd0ae1ae69"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 172220,
+        "sha256": "36ed6bedd545f68d1eb72e996b53a0510da0c27a40df0b0d5ba4596bfbd652e0"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 166116,
+        "sha256": "0d71d902cdb50767f0bbab24e2ab61f4879c18ec6acf2c788bf2ebbb6eee7517"
+      }
+    },
+    "questions": 11,
+    "parts": 95,
+    "limits": 31
+  },
+  "2023r05h": {
+    "term": "令和5年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5237315,
+        "sha256": "70efa5ffb5676105191c6e53f6897c00eec46ad4c3007d1b930b0016aacc9a5a"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 39462,
+        "sha256": "334407e6c98a5fcf15ef2d03ee9980326b55fcf7abfa9c44948e9ff4f0d76546"
+      },
+      "pm_qs": {
+        "pages": 68,
+        "bytes": 10937623,
+        "sha256": "801f06d5f13652b6d3a8a09e72d0b1bf01746278db3f8590b952ec5341c9940c"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 169070,
+        "sha256": "dea64ec1f36d2aeabe4ff8eb1fbe66c75229757b84be574aa161cfa0ec40c0fa"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 166425,
+        "sha256": "796fbcb644f17ec9ab60b151e527757b92d1aec53d235117ce65667148ab4390"
+      }
+    },
+    "questions": 11,
+    "parts": 104,
+    "limits": 32
+  },
+  "2024r06a": {
+    "term": "令和6年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4975081,
+        "sha256": "08103c1758973e085b66672cfc404c28b2035bff8603570d88506a98df5a7908"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 40026,
+        "sha256": "e0b959f62990aad2da659cd59a20a54d0b001c5c7c388511f11e9f053d666732"
+      },
+      "pm_qs": {
+        "pages": 64,
+        "bytes": 9867011,
+        "sha256": "d0c24399c37b3ef20dd25d0fa12d88f0b2324b4c143940a351ca1514c102eb4d"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 170416,
+        "sha256": "0f932ad45533191657944f36e4153e53f3c224a6023d3ca0c1699616053e3e0f"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 149601,
+        "sha256": "df23d4965055c48c1533ecf21052a3e5382406a7fbf97f6f7e0a8a86c69c3839"
+      }
+    },
+    "questions": 11,
+    "parts": 99,
+    "limits": 33
+  },
+  "2024r06h": {
+    "term": "令和6年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5282900,
+        "sha256": "aaaa80a132d543435e1c3d7dcf5edb9762f8c2d5db46b78cba205017789a543c"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 40055,
+        "sha256": "2bfa304bc0745e8b4a07e81e5c6023569ccdebffe8166483957bef624a8bde37"
+      },
+      "pm_qs": {
+        "pages": 69,
+        "bytes": 10764363,
+        "sha256": "43a003abf1229427d0597b76e23896398280b11770147d117238cc9da6c33798"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 181901,
+        "sha256": "772d9531137a4e1c36c3528db40da20b88723d0b0d6e8a10570d52b9f906a283"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 160195,
+        "sha256": "a99ad7c3f37a112953a4838dee8469901ac69a5e3d70e84909895c71243e11f1"
+      }
+    },
+    "questions": 11,
+    "parts": 95,
+    "limits": 38
+  },
+  "2025r07a": {
+    "term": "令和7年 秋期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 40,
+        "bytes": 4817616,
+        "sha256": "1e705af2f38ad50eeebcad436b8476264a6f101e3c0d8cfa2f177f9962770f27"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 40025,
+        "sha256": "ee7109c6dcd4c4e452a880d28268877974413172e38ed56f1143d69aaff70b82"
+      },
+      "pm_qs": {
+        "pages": 68,
+        "bytes": 10548766,
+        "sha256": "9eeb6e4844ea596670b83164dcff074383cf7ad920b6c80c321fc19c7953ab54"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 173722,
+        "sha256": "5d44280a82179093499ef2aece4fa9ea0e74e7b59f8afd7ef23d32bebe260147"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 172368,
+        "sha256": "10ba8584577625960f9f7229d3be77a9cd01aad04d13bb533eabf9074773f07f"
+      }
+    },
+    "questions": 11,
+    "parts": 98,
+    "limits": 38
+  },
+  "2025r07h": {
+    "term": "令和7年 春期",
+    "pdfs": {
+      "am_qs": {
+        "pages": 44,
+        "bytes": 5243495,
+        "sha256": "1e95bc839260464cbadb209a3d41685cad66662dc1f33cdb187c1b03c6607c2c"
+      },
+      "am_ans": {
+        "pages": 1,
+        "bytes": 40066,
+        "sha256": "656af75ddbf63ac5ece53a73f5ab674ff110710ce3d25f1caa854892d9ac3907"
+      },
+      "pm_qs": {
+        "pages": 68,
+        "bytes": 11538458,
+        "sha256": "bb5d30aec1814e276a093d7930a94e4e641cd6892a467153ac780ad24979fd1b"
+      },
+      "pm_ans": {
+        "pages": 6,
+        "bytes": 179950,
+        "sha256": "8ac9a45ae67c822fdceb9a35973d9afd44ed8805edd4cd46d8812c2b02bb1583"
+      },
+      "pm_cmnt": {
+        "pages": 3,
+        "bytes": 157369,
+        "sha256": "4e79dbae3e2ba8c6928bac5bf9f68a7fe1336798c2c095e8e395f87d69aaaec5"
+      }
+    },
+    "questions": 11,
+    "parts": 97,
+    "limits": 31
+  }
+}
