@@ -64,22 +64,34 @@ function Viewer({q,zoom}:Props){
   },[])
   useEffect(()=>{
     let live=true,release:(()=>void)|undefined
+    const controller=new AbortController()
     async function begin(){
       const pdf=await import('pdfjs-dist')
       if(!live)return
       pdf.GlobalWorkerOptions.workerSrc=worker
-      const fromData=src.startsWith('data:application/pdf')
+      // Own the fetch so switching to grading can cancel it without tearing
+      // down a PDF.js worker that still has outstanding range requests.
+      const response=await fetch(src,{signal:controller.signal})
+      if(!response.ok)throw new Error('PDFを読み込めません。')
+      const data=await response.arrayBuffer()
+      if(!live)return
       const task=pdf.getDocument({
-        ...(fromData?{data:Uint8Array.from(atob(src.split(',')[1]),x=>x.charCodeAt(0))}:{url:src}),
+        data,
         cMapUrl:'/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'/pdfjs/standard_fonts/',
         wasmUrl:'/pdfjs/wasm/',iccUrl:'/pdfjs/iccs/',useWorkerFetch:true,
       })
-      release=()=>{void task.destroy().catch(()=>{})}
-      const d=await task.promise
-      if(live)setDoc(d)
+      try{
+        const d=await task.promise
+        if(live){
+          release=()=>{void task.destroy().catch(()=>{})}
+          setDoc(d)
+        }
+      }finally{
+        if(!release)await task.destroy().catch(()=>{})
+      }
     }
     begin().catch(()=>{if(live)fail(true)})
-    return ()=>{live=false;release?.()}
+    return ()=>{live=false;controller.abort();release?.()}
   },[src,load])
   const first=q.page||1
   const last=doc?Math.min(doc.numPages,q.endPage||(q.page?first:doc.numPages)):first
