@@ -12,6 +12,7 @@ if(mac){
 }
 const [folder]=await packager({
   name,executableName:mac?name:'APNote',appBundleId:'jp.hrockdev.ap-note',
+  win32metadata:{CompanyName:'AP Note contributors'},
   appVersion:manifest.version,electronVersion:'45.8.2',
   dir:resolve('release/stage'),out:resolve('release/packaged'),
   icon:mac?'release/ap-note.icns':'scripts/icons/ap-note.ico',
