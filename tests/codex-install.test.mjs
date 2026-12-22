@@ -38,7 +38,8 @@ test('Pinned Codex release selects only supported OS/architecture assets',()=>{
   assert.equal(selectCodexDistribution('win32','x64').entry,'codex-x86_64-pc-windows-msvc.exe')
   assert.equal(selectCodexDistribution('linux','x64').entry,'codex-x86_64-unknown-linux-musl')
   assert.throws(()=>selectCodexDistribution('win32','arm64'),/ありません/)
-  assert.match(managedCodexPath(),/ap-note[/\\]codex-cli[/\\]rust-v0\.179\.0[/\\]codex$/)
+  const binary=process.platform==='win32'?'codex.exe':'codex'
+  assert.ok(managedCodexPath().endsWith(join('ap-note','codex-cli','rust-v0.179.0',binary)))
 })
 
 test('Install verifies official URL, exact size and pinned SHA before exposing the binary',async()=>{
@@ -60,7 +61,7 @@ test('Install verifies official URL, exact size and pinned SHA before exposing t
     const installed=await installCodexArtifactForTest(root,dist,new AbortController().signal,fetchImpl)
     assert.equal(installed,join(root,dist.tag,'codex'))
     assert.deepEqual(await readFile(installed),payload)
-    assert.ok((await stat(installed)).mode&0o100)
+    if(process.platform!=='win32')assert.ok((await stat(installed)).mode&0o100)
     const previous=await readFile(installed)
     assert.equal(await installCodexArtifactForTest(root,dist,new AbortController().signal,async()=>assert.fail('verified install must be reused')),installed)
     assert.equal(downloads,1)
