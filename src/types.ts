@@ -70,7 +70,7 @@ export interface StudyData {
   favorites:string[] // question IDs
   review:string[] // key(qid,index)
   keywords:Record<string,string[]>
-  settings:{size:'小'|'標準'|'大';zoom:number;timer:boolean;keywords:boolean;remind:boolean}
+  settings:{size:'小'|'標準'|'大';zoom:number;pdfContinuous?:boolean;timer:boolean;keywords:boolean;remind:boolean}
   lastBackup:number
   session?:Session
 }

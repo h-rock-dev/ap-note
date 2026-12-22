@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Check, CheckCircle, FileText, HardDrive, MessageSquare, X } from 'lucide-react'
 import type { AppProps, StudyData } from './types'
 import { backupLimit, createBackup, readBackup } from './backup'
+import {PdfModeButtons} from './PdfMode'
 import './settings.css'
 
 const tabs = [['settings', '表示・演習'], ['backup', 'バックアップ'], ['restore', 'データ復元']] as const
@@ -40,6 +41,7 @@ function Preferences({ data: {settings}, update }: AppProps) {
           key={size} aria-pressed={settings.size === size} onClick={() => change({size})}
           className={settings.size === size ? 'btn subtle' : 'btn'}>{size}</button>)}
       </div>
+      <PdfModeButtons/>
       <div role="group" aria-label="PDFの初期倍率">
         <strong>PDF の初期倍率</strong>
         {[0, 100, 125].map(zoom => <button

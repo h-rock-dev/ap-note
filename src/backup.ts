@@ -169,6 +169,7 @@ export function readBackup(bytes: Uint8Array, questions: Question[]): StudyData 
   const s = d.settings
   requireValid(s && ['小','標準','大'].includes(s.size) && [0,100,125].includes(s.zoom))
   requireValid([s.timer,s.keywords,s.remind].every(x => typeof x === 'boolean'))
+  requireValid(s.pdfContinuous===undefined||typeof s.pdfContinuous==='boolean')
   requireValid(strings(d.favorites) && d.favorites.every(id => bank.has(id)))
   function knownPart(key: string) {
     const cut = key.lastIndexOf(':')

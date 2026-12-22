@@ -7,7 +7,18 @@
 .pdf-tools i{height:22px;width:1px;background:var(--line)}
 .pdf-tools .pdf-full{font-size:13px;color:var(--blue);font-weight:500}
 .pdf-tools .pdf-size{min-width:51px;font-variant-numeric:tabular-nums}
-.pdf-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 0}
+.pdf-multi{container:pdf / inline-size}
+.pdf-spacer{flex:1}
+.pdf-nav,.pdf-actions,.pdf-mode{display:inline-flex;align-items:center;gap:inherit;white-space:nowrap}
+.pdf-nav,.pdf-position{font-variant-numeric:tabular-nums}
+.pdf-mode{background:var(--bg);border-radius:7px;gap:2px;padding:3px;margin-right:8px}
+.pdf-mode button{font-size:13px;font-weight:500;padding:5px 9px}
+.pdf-mode button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 3px #142b4a26;font-weight:700}
+.pdf-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 0;position:relative;overflow-anchor:none}
+.pdf-stacked .sheet+.sheet{margin-top:16px}
+.pdf-multi .sheet{position:relative;overflow:hidden}
+.pdf-multi .sheet>div{position:absolute;inset:0}
+.pdf-multi .sheet canvas{height:100%}
 .sheet{margin:auto;background:white;box-shadow:0 1px 4px #142b4a29;min-height:64px}
 .sheet canvas{width:100%;height:auto;display:block}
 .sheet p,.pdf-msg{padding:24px;text-align:center;color:var(--sub)}
@@ -17,3 +28,19 @@
 .mc-book .pdf-pages{padding:4px 0 2px;flex:auto}
 .mc-book .sheet{box-shadow:none}
 @media(max-width:920px){.pdf-tools{gap:1px;padding:5px}.pdf-tools .badge{display:none}.pdf-tools button{padding:5px}}
+@container pdf (max-width:730px){
+  .pdf-tools{padding:6px 10px;gap:2px}
+  .pdf-tools .badge{display:none}
+  .pdf-tools button{padding:6px}
+}
+@container pdf (max-width:615px){
+  .pdf-tools strong,.pdf-spacer{display:none}
+  .pdf-tools{justify-content:space-between}
+  .pdf-mode{margin:0}
+}
+@container pdf (max-width:535px){
+  .pdf-tools{padding:5px;row-gap:3px}
+  .pdf-tools i{display:none}
+  .pdf-actions{width:100%;justify-content:center;gap:7px}
+  .pdf-mode button{font-size:12px;padding:5px}
+}

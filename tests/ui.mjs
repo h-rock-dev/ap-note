@@ -34,6 +34,53 @@ try{
   await page.reload()
   await page.locator('canvas').waitFor()
   assert.equal(await page.locator('textarea').first().inputValue(),'L3SW0')
+  const book=page.locator('.booklet').first()
+  const pageMode=book.getByRole('button',{name:'ページ切り替え',exact:true})
+  const scrollMode=book.getByRole('button',{name:'連続スクロール',exact:true})
+  const waitForPdfPosition=expected=>page.waitForFunction(
+    value=>document.querySelector('.booklet .pdf-position')?.textContent?.trim()===value,
+    expected
+  )
+  await page.waitForFunction(()=>/^1\s*\/\s*\d+$/.test(document.querySelector('.booklet .pdf-position')?.textContent?.trim()??''))
+  const initialPosition=(await book.locator('.pdf-position').textContent()??'').trim()
+  assert.match(initialPosition,/^1\s*\/\s*\d+$/)
+  const pageCount=Number(initialPosition.split('/')[1].trim())
+  assert.ok(pageCount>=3)
+  await waitForPdfPosition(`1 / ${pageCount}`)
+  assert.equal(await pageMode.getAttribute('aria-pressed'),'true')
+  assert.equal(await scrollMode.getAttribute('aria-pressed'),'false')
+  const firstPageValue=await book.locator('.pdf-pages .sheet[data-page]').first().getAttribute('data-page')
+  const firstPageNumber=Number(firstPageValue)
+  assert.ok(firstPageValue&&Number.isInteger(firstPageNumber)&&firstPageNumber>=1)
+  await book.getByRole('button',{name:'次のページ',exact:true}).click()
+  await waitForPdfPosition(`2 / ${pageCount}`)
+  assert.equal(
+    await book.locator('.pdf-pages .sheet[data-page]').first().getAttribute('data-page'),
+    String(firstPageNumber+1)
+  )
+  await scrollMode.click()
+  assert.equal(await scrollMode.getAttribute('aria-pressed'),'true')
+  assert.equal(await pageMode.getAttribute('aria-pressed'),'false')
+  await waitForPdfPosition(`2 / ${pageCount}`)
+  const thirdPageNumber=firstPageNumber+2
+  const thirdPage=book.locator(`.pdf-pages .sheet[data-page="${thirdPageNumber}"]`)
+  await thirdPage.waitFor()
+  await book.locator('.pdf-pages').evaluate((pane,pageNumber)=>{
+    const sheet=pane.querySelector(`.sheet[data-page="${pageNumber}"]`)
+    if(!sheet)throw new Error('連続スクロールの対象ページがありません。')
+    pane.scrollTop+=sheet.getBoundingClientRect().top-pane.getBoundingClientRect().top
+  },thirdPageNumber)
+  await waitForPdfPosition(`3 / ${pageCount}`)
+  await pageMode.click()
+  assert.equal(await pageMode.getAttribute('aria-pressed'),'true')
+  assert.equal(await scrollMode.getAttribute('aria-pressed'),'false')
+  await waitForPdfPosition(`3 / ${pageCount}`)
+  await page.waitForFunction(pageNumber=>{
+    const pane=document.querySelector('.booklet .pdf-pages')
+    const sheet=pane?.querySelector(`.sheet[data-page="${pageNumber}"]`)
+    if(!pane||!sheet)return false
+    return Math.abs(sheet.getBoundingClientRect().top-pane.getBoundingClientRect().top)<3
+  },thirdPageNumber)
   await click('次のページ')
   await click('拡大')
   await click('中断する')

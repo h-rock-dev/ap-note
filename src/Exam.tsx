@@ -480,7 +480,7 @@ function Choice({q,session:s,data,update,changeItem,finish,onPause}:Controls) {
       <article className="card ex-choice-card">
         <header><h2>{q.term?part.label:q.title}</h2><small>全 {s.tasks.length} 問</small><span className="ex-chip">四択</span></header>
         <div className="ex-choice-body">
-          {q.pdf&&<div className={q.custom?'ex-embedded':''}><Pdf q={q} zoom={data.settings.zoom}/></div>}
+          {q.pdf&&<div className={!q.crop?'ex-embedded':''}><Pdf q={q} zoom={data.settings.zoom}/></div>}
           {q.text&&<p>{q.text}</p>}
           {q.image&&<img src={q.image} alt="問題の添付画像"/>}
           {part.prompt&&part.prompt!==q.text&&<p>{part.prompt}</p>}

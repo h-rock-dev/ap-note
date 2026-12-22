@@ -7,6 +7,7 @@ import type {AppProps, Route, Question, StudyData, Task} from './types'
 import {makeAttempt,summary,timeText,dateKey} from './model'
 import {loadStudy,saveStudy,saving} from './storage'
 import {mergeCatalog,optionalFile} from './catalog'
+import {PdfMode} from './PdfMode'
 import Study from './Study'
 
 const Exam=lazy(()=>import('./Exam'))
@@ -114,7 +115,11 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   const props:AppProps={data,update,restore,questions,byId,route,arg,go,start,notify:toast}
   const exam=(route==='exam'||route==='results')&&data.session
   const section=parents[route]??route
-  return <>
+  const pdfMode=useMemo(()=>({
+    continuous:data.settings.pdfContinuous??false,
+    change:(pdfContinuous:boolean)=>update({settings:{...ref.current.settings,pdfContinuous}})
+  }),[data.settings.pdfContinuous,update])
+  return <PdfMode.Provider value={pdfMode}>
     <Suspense fallback={<div className="loader" role="status">読み込んでいます…</div>}>
       {exam?<Exam {...props}/>:<Shell {...props}>
         {section==='settings'?<Settings {...props}/>:section==='manage'?<Manage {...props}/>:section==='review'||section==='notes'?<Notes key={route+arg} {...props}/>:<Study {...props}/>}
@@ -129,7 +134,7 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
         <div className="flex gap-3 justify-end"><button autoFocus className="btn" onClick={()=>setWant(undefined)}>キャンセル</button>
           <button className="btn primary" onClick={()=>{setWant(undefined);start(want.tasks,want.review,true)}}>新しく始める</button></div>
       </div></div>}
-  </>
+  </PdfMode.Provider>
 }
 
 const root=createRoot(document.getElementById('root')!)
