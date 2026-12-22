@@ -38,7 +38,7 @@ function ProblemList({questions,go,start,data,update,arg}:AppProps) {
     if (field && q.field!==field) return false
     if(!query.length)return true
     const content=normalized([q.title,q.field,modeLabel(q),q.term,q.year,q.number?'問'+q.number:'',q.text,
-      q.mode==='choice'?q.parts[0].explanation:''].join(' '))
+      q.mode==='choice'?q.parts[0].explanation:'',data.explanations?.[q.id]?.reason].join(' '))
     return query.every(word=>content.includes(word))
   })
   const count=Math.ceil(results.length/pageSize)

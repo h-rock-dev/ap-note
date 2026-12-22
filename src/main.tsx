@@ -19,8 +19,8 @@ const nav=[
   ['review','復習',RotateCcw],['notes','間違いノート',BookOpen],['stats','学習記録',ChartNoAxesColumn],
   ['manage','問題管理',Database],['settings','設定',Gear]
 ] as const
-const labels:Record<Route,string>={home:'ホーム',fields:'分野別演習',years:'年度別演習',setup:'演習条件の設定',review:'復習',notes:'間違いノート',detail:'ノート詳細',history:'回答履歴',stats:'学習記録',manage:'問題管理',edit:'問題の登録・編集',settings:'設定',backup:'バックアップ',restore:'データ復元',exam:'演習',results:'演習結果'}
-const parents:Partial<Record<Route,Route>>={setup:'fields',detail:'notes',history:'notes',edit:'manage',backup:'settings',restore:'settings'}
+const labels:Record<Route,string>={home:'ホーム',fields:'分野別演習',years:'年度別演習',setup:'演習条件の設定',review:'復習',notes:'間違いノート',detail:'ノート詳細',history:'回答履歴',stats:'学習記録',manage:'問題管理',edit:'問題の登録・編集',settings:'設定',ai:'AI連携',backup:'バックアップ',restore:'データ復元',exam:'演習',results:'演習結果'}
+const parents:Partial<Record<Route,Route>>={setup:'fields',detail:'notes',history:'notes',edit:'manage',ai:'settings',backup:'settings',restore:'settings'}
 function locationInfo():[Route,string]{
   const [r,...arg]=location.hash.slice(1).split('/')
   try{if(Object.hasOwn(labels,r))return [r as Route,decodeURIComponent(arg.join('/'))]}catch{}

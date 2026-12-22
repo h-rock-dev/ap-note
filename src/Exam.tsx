@@ -4,7 +4,7 @@ import { key, grades, short, type AppProps, type Annotation, type Attempt, type 
 import { makeAttempt } from './model'
 import { checkKeywords, charCount, defaultKeywords, mistakeTags } from './keywords'
 import Pdf from './Pdf'
-import {ChoiceHelp} from './Tutor'
+import {ChoiceHelp,useAssessment} from './Tutor'
 import './exam.css'
 
 type ExamProps = AppProps & { session:Session; q:Question }
@@ -315,7 +315,7 @@ function KeywordEditor({initial,inferred,close,save}:{initial:string[];inferred:
   </Modal>
 }
 
-function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote}:AppProps&{q:Question;item:ResponseItem;part:Part;set:SetItem;prev?:ResponseItem;setEditingNote:(v:boolean)=>void}) {
+function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote,tutor}:AppProps&{q:Question;item:ResponseItem;part:Part;set:SetItem;prev?:ResponseItem;setEditingNote:(v:boolean)=>void;tutor:ReactNode}) {
   const [selected,setSelected]=useState<Anchor>()
   const [editor,changeEditor]=useState<{note:Annotation;index:number}>()
   const setEditor=(next:typeof editor)=>{
@@ -372,6 +372,7 @@ function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote
       <Sources q={q} answers/>
     </div>
     <aside className="card ex-sidebar">
+      {tutor}
       {data.settings.keywords&&<section>
         <div className="ex-row"><h2>重要語句チェック</h2><div className="ex-spacer"/><button className="ex-link" onClick={()=>setKeywords(true)}>語句を編集</button></div>
         <p>一致状況は自己採点の参考にしてください。</p>
@@ -418,6 +419,7 @@ function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote
 
 function Compare(props:Controls) {
   const {session:s,q,changeItem,finish,update,data,notify}=props
+  const tutor=useAssessment(props)
   const [showPaper,setShowPaper]=useState(false)
   const currentTab=useRef<HTMLButtonElement>(null)
   const pos=s.activePart
@@ -445,7 +447,7 @@ function Compare(props:Controls) {
       </div>
       <button className="ex-link" onClick={()=>setShowPaper(true)}>問題文を確認する <ArrowRight size={15}/></button>
     </div>
-    <ComparisonPanel key={item.index} {...props} prev={prev} item={item} part={part} set={patch=>changeItem(item,patch)}/>
+    <ComparisonPanel tutor={tutor} key={item.index} {...props} prev={prev} item={item} part={part} set={patch=>changeItem(item,patch)}/>
     <footer className="ex-bottom ex-gradebar">
       <strong>自己採点</strong>
       {gradeIds.map(g=><button key={g} aria-pressed={item.grade===g} className={'btn ex-grade '+(item.grade===g?g:'')} onClick={()=>changeItem(item,{grade:g})}>{grades[g]}</button>)}

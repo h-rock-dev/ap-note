@@ -1,6 +1,6 @@
 .ap-settings .tabs { margin-bottom: 24px; width: fit-content; max-width: 100%; }
 .ap-settings .tabs button { min-width: min(150px, 27vw); }
-.ap-settings .tabs button:nth-child(2) { min-width: min(166px, 32vw); }
+.ap-settings .tabs button:nth-child(3) { min-width: min(166px, 32vw); }
 .ap-settings h2, .ap-settings h3 { color: var(--nav); font-weight: 700; font-size: 17px; line-height: 26px; margin: 0; }
 .ap-settings :is(.ap-transfer-main, .ap-preferences) { padding: 0; min-width: 0; }
 .ap-settings :is(.ap-transfer-main, .ap-preferences) > h2 {
@@ -107,13 +107,39 @@
 .ap-transfer-aside div { width: 100%; border-top: 1px solid var(--line); padding-top: 22px; color: var(--sub); font-size: 13px; }
 .ap-transfer-aside strong { margin: 12px 0 10px; font-size: 17px; }
 .ap-transfer-aside .ap-transfer-link { font-size: 13px; }
+.ap-ai h2 { display:flex; gap:10px; align-items:center; }
+.ap-ai h2 svg { color:var(--blue); }
+.ap-ai-control, .ap-ai-connection { display:grid; grid-template-columns:1fr auto; align-items:center; gap:14px 24px; }
+.ap-ai .ap-transfer-body { gap:22px; }
+.ap-ai strong { font-size:15px; color:var(--nav); }
+.ap-ai p:not(.ap-transfer-status) { color:var(--sub); line-height:1.8; }
+.ap-ai strong+p { margin-top:6px; }
+.ap-ai-control [role=switch] { display:flex; align-items:center; gap:10px; font-weight:700; padding:6px 0 6px 6px; color:var(--sub); }
+.ap-ai-control [role=switch] span { display:block; width:46px; height:26px; padding:3px; border-radius:16px; background:var(--mut); }
+.ap-ai-control [role=switch] span::after { content:''; display:block; height:20px; width:20px; background:white; border-radius:50%; }
+.ap-ai-control [aria-checked=true] { color:var(--blue); }
+.ap-ai-control [aria-checked=true] span { background:var(--blue); }
+.ap-ai-control [aria-checked=true] span::after { transform:translateX(20px); }
+.ap-ai-models, .ap-ai-connection { border-top:1px solid var(--line); padding-top:22px; }
+.ap-ai-models { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:12px 24px; }
+.ap-ai-models label { display:grid; gap:9px; min-width:0; }
+.ap-ai-models select { width:100%; }
+.ap-ai-models>p, .ap-ai-retry { grid-column:1/-1; font-size:14px; }
+.ap-ai-retry { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.ap-ai-connection>p { grid-column:1 / -1; }
+.ap-ai-login { font-size:13px; }
+.ap-ai-login code { padding:2px 5px; border-radius:4px; background:var(--bg); white-space:nowrap; }
+.ap-ai-info p { margin:18px 0 0; }
 @media (max-width:1100px) {
   .ap-transfer-grid { grid-template-columns: minmax(0, 1fr); }
   .ap-transfer-aside p { margin: 16px 0; }
 }
 @media (max-width:760px) {
   .ap-settings .tabs { width: 100%; }
-  .ap-settings .tabs button { flex: 1; padding: 0 4px; }
+  .ap-settings .tabs button,.ap-settings .tabs button:nth-child(3) { flex: 1 auto; min-width:0; padding:0 3px; font-size:clamp(11px,3.3vw,14px); }
+  .ap-ai-control { gap:12px; align-items:start; }
+  .ap-ai-connection, .ap-ai-models { grid-template-columns:1fr; }
+  .ap-ai .ap-transfer-body { padding:18px; }
   .ap-preferences-display strong { width: 100%; }
   .ap-preferences-display button { min-width: auto; flex: 1; }
   .ap-preferences-row button { min-width: 84px; }

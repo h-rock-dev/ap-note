@@ -4,7 +4,7 @@ import { grades, key, modeLabel, short } from './types'
 import type { Annotation, AppProps, Attempt, Question, ResponseItem, Task } from './types'
 import { checkKeywords, defaultKeywords, mistakeTags } from './keywords'
 import Pdf from './Pdf'
-import {ChoiceHelp} from './Tutor'
+import {AssessmentText,ChoiceHelp} from './Tutor'
 import './notes.css'
 
 type RecordItem = { q: Question; a: Attempt; item: ResponseItem }
@@ -72,7 +72,7 @@ function collectRows(records: RecordItem[], app: AppProps, tab: string) {
     if (!latestByQuestion.has(q.id)) latestByQuestion.set(q.id,r)
     const mistake = item.grade === 'no' || item.grade === 'part'
     if (mistake || latest.get(k)!==r) reviewed.add(k)
-    if (mistake || item.tags.length || item.annotations.length || item.memo || item.next) {
+    if (mistake || item.assessment || item.tags.length || item.annotations.length || item.memo || item.next) {
       notes.push({q, index:item.index, record:r})
     }
   }
@@ -120,7 +120,9 @@ function List({ app, records }: { app: AppProps; records:RecordItem[] }) {
     const item=record?.item
     const part=item && q.parts[item.index]
     const corpus=normalize([titleFor(row),q.title,q.field,q.text,item?.value,item && summary(item),
-      item?.tags.join(' '), part?.prompt,part?.answer].join(' '))
+      item?.tags.join(' '),part?.prompt,part?.answer,part?.explanation,
+      item?.assessment?.reason,item?.assessment?.correction,item?.assessment?.tip,
+      data.explanations?.[q.id]?.reason].join(' '))
     return terms.every(t=>corpus.includes(t))
   }).sort((l,r)=>((r.record?.a.time||0)-(l.record?.a.time||0))*(sort==='desc'?1:-1))
   const max = Math.max(0,Math.ceil(filtered.length/7)-1)
@@ -397,6 +399,7 @@ function Detail({app,record,archived}: {app:AppProps;record:RecordItem;archived:
         {q.mode==='choice'&&<ChoiceHelp q={q} data={data} update={update}/>}
         {q.answerPdf&&<a className="nt-link" href={q.answerPdf+'#page='+(q.answerPage||1)} target="_blank" rel="noreferrer">IPA 解答例を開く ↗</a>}
       </div>
+      {item.assessment&&<div className="nt-section"><AssessmentText value={item.assessment}/></div>}
       <KeywordList app={app} record={record}/>
       <div className="nt-bottom nt-between">
         {selection ? <button className="btn subtle" onClick={()=>setEditing({selection})}>＋ 選択範囲に注釈を追加</button>

@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react'
-import { Check, CheckCircle, FileText, HardDrive, MessageSquare, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, CheckCircle, FileText, HardDrive, MessageSquare, ShieldCheck, Sparkles, X } from 'lucide-react'
 import type { AppProps, StudyData } from './types'
 import { backupLimit, createBackup, readBackup } from './backup'
 import {PdfModeButtons} from './PdfMode'
+import {useTutor} from './useTutor'
 import './settings.css'
 
-const tabs = [['settings', '表示・演習'], ['backup', 'バックアップ'], ['restore', 'データ復元']] as const
+const tabs = [['settings', '表示・演習'], ['ai','AI連携'], ['backup', 'バックアップ'], ['restore', 'データ復元']] as const
 const options = [
   ['timer', '経過時間を表示', '演習中にヘッダーで時間を確認できます。'],
   ['keywords', '重要語句をチェック', '記述式の答え合わせで、一致した語句と要確認の語句を表示します。'],
@@ -65,6 +66,111 @@ function Status({text, tone = 'warning'}: {text: string, tone?: 'ok'|'error'|'wa
   return <p role={tone === 'error' ? 'alert' : 'status'} className={'ap-transfer-status '+tone}>
     <Icon size={18}/>{text}
   </p>
+}
+
+type AiModel={id:string;name:string;efforts:string[];defaultEffort:string;isDefault:boolean}
+const effortNames=new Map(Object.entries({
+  none:'なし（None）',minimal:'最小（Minimal）',low:'低（Low）',medium:'中（Medium）',high:'高（High）',
+  xhigh:'非常に高い（xHigh）',max:'最大（Max）',ultra:'ウルトラ（Ultra）',persistent:'持続（Persistent）'
+}))
+
+function ModelSettings({settings,update}:{settings:StudyData['settings'];update:AppProps['update']}){
+  const [models,setModels]=useState<AiModel[]>([])
+  const [notice,setNotice]=useState('')
+  const task=useTutor<{models:AiModel[]}>(true,{},result=>{
+    if(!Array.isArray(result.models)||!result.models.length)throw Error()
+    setModels(result.models)
+  },'/api/ap-tutor/models')
+  useEffect(()=>{void task.request()},[])
+
+  const auto=models.find(m=>m.isDefault)
+  const current=settings.aiModel?models.find(m=>m.id===settings.aiModel):auto
+  const efforts=current?.efforts??[]
+  const effort=settings.aiEffort??(efforts.includes('low')?'low':current?.defaultEffort)
+  const invalidModel=models.length>0&&!current
+  const invalidEffort=!!current&&!!effort&&!efforts.includes(effort)
+  function changeModel(id:string){
+    const next=id?models.find(m=>m.id===id):auto
+    if(!next)return
+    const keep=effort&&next.efforts.includes(effort)
+    const aiEffort=keep?effort:next.defaultEffort
+    setNotice(!keep&&effort?'このモデルでは前の推論強度を使えないため、'+(effortNames.get(aiEffort)??aiEffort)+'に変更しました。':'')
+    update({settings:{...settings,aiModel:id||undefined,aiEffort}})
+  }
+  return <div className="ap-ai-models">
+    <label>
+      <strong>使用するモデル</strong>
+      <select value={settings.aiModel??''} disabled={!models.length} onChange={e=>changeModel(e.target.value)}>
+        <option value="" disabled={!auto}>{auto?'自動（'+auto.name+'）':models.length?'既定モデルなし':'自動'}</option>
+        {!current&&settings.aiModel&&<option value={settings.aiModel} disabled>{settings.aiModel}</option>}
+        {models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
+      </select>
+    </label>
+    <label>
+      <strong>推論強度</strong>
+      <select value={effort??''} disabled={!current} onChange={e=>{
+        setNotice('')
+        update({settings:{...settings,aiEffort:e.target.value}})
+      }}>
+        {(!current||invalidEffort)&&<option value={effort??''} disabled>{effort?effortNames.get(effort)??effort:'選択してください'}</option>}
+        {efforts.map(level=><option key={level} value={level}>{effortNames.get(level)??level}</option>)}
+      </select>
+    </label>
+    {task.error?<div className="ap-ai-retry">
+      <Status tone="error" text={task.error}/>
+      <button className="text-link" onClick={task.request}>モデル一覧を再取得</button>
+    </div>:!models.length?<p role="status">このMacのCodexからモデル一覧を取得しています…</p>:
+      invalidModel||invalidEffort?<Status text="現在の設定は利用できません。モデルと推論強度を選び直してください。"/>:
+      notice?<Status tone="info" text={notice}/>:<p>午前と午後で共通の設定です。推論強度を上げると、回答に時間がかかり、利用枠の消費が増える場合があります。</p>}
+  </div>
+}
+
+function ConnectionCheck(){
+  const [ready,setReady]=useState(false)
+  const task=useTutor<{ready:boolean}>(true,{},result=>{
+    if(result.ready!==true)throw Error()
+    setReady(true)
+  },'/api/ap-tutor/status')
+  return <div className="ap-ai-connection">
+    <div>
+      <strong>ChatGPT の接続状態</strong>
+      <p>このMacのCodex CLIで、ログイン状態と利用枠を確認します。問題や答案は送りません。</p>
+    </div>
+    <button className="btn" disabled={task.busy} onClick={()=>{setReady(false);void task.request()}}>
+      {task.busy?'確認中…':'接続を確認'}
+    </button>
+    {ready&&<Status tone="ok" text="ChatGPT にログイン済みです。プラン内の利用枠を確認できました。"/>}
+    {task.error&&<Status tone="error" text={task.error}/>}
+    <p className="ap-ai-login">ログインが必要な場合は、ターミナルで <code>codex login</code> を実行し、ChatGPT でログインしてください。</p>
+  </div>
+}
+
+function AiSettings({data:{settings},update}:AppProps){
+  const enabled=settings.aiEnabled!==false
+  return <div className="ap-transfer-grid">
+    <section className="card ap-transfer-main ap-ai">
+      <h2><Sparkles size={20}/>AI連携</h2>
+      <div className="ap-transfer-body">
+        <div className="ap-ai-control">
+          <div>
+            <strong>AI採点・添削とAI解説</strong>
+            <p id="ai-setting-hint">{enabled?'午前の解説作成と午後の採点・添削を、必要なときに実行できます。':'AIへの送信を停止しています。自己採点と、保存済みの解説・添削の閲覧は引き続きできます。'}</p>
+          </div>
+          <button type="button" role="switch" aria-label="AI連携" aria-checked={enabled} aria-describedby="ai-setting-hint"
+            onClick={()=>update({settings:{...settings,aiEnabled:!enabled}})}>
+            {enabled?'オン':'オフ'}<span aria-hidden="true"/>
+          </button>
+        </div>
+        {enabled?<><ModelSettings settings={settings} update={update}/><ConnectionCheck/></>:
+          <p>このブラウザでの設定です。Codex CLI のログイン状態は変わりません。</p>}
+      </div>
+    </section>
+    <aside className="card ap-transfer-aside ap-ai-info">
+      <h2><ShieldCheck size={21}/>送信内容と利用枠</h2>
+      <p>AI機能の実行時に、対象の問題画像と解答例、記述式では今回の答案をOpenAIに送ります。メモや学習履歴は送りません。</p>
+      <p>ChatGPT のプランに含まれるCodexの利用枠を使います。APIキーは不要です。プラン内で利用できることを確認できない場合は実行しません。</p>
+    </aside>
+  </div>
 }
 
 function Backup({ data, update, go }: AppProps) {
@@ -191,7 +297,7 @@ export default function Settings(props: AppProps) {
       {tabs.map(([id, title]) => <button key={id} className={route === id ? 'active' : ''}
         aria-current={route === id ? 'page':undefined} onClick={() => go(id)}>{title}</button>)}
     </div>
-    {route === 'settings' ? <Preferences {...props}/> :
+    {route === 'settings' ? <Preferences {...props}/> : route==='ai'?<AiSettings {...props}/>:
       <div className="ap-transfer-grid">
         {isRestore ? <Restore {...props}/> : <Backup {...props}/>}
         <aside className="card ap-transfer-aside">
