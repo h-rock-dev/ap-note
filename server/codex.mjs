@@ -1,14 +1,77 @@
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
+import {existsSync} from 'node:fs'
 import {writeFile} from 'node:fs/promises'
-import {join} from 'node:path'
+import path from 'node:path'
 
 export class TutorError extends Error {}
 const unavailable = 'ChatGPT の利用枠を確認できません。Codex CLI のログイン状態とネット接続をご確認ください。'
 
-// Do not inherit API keys, provider endpoints, or the parent agent's session.
-export function cliEnv(env = process.env) {
-  return {PATH:env.PATH, HOME:env.HOME, TMPDIR:env.TMPDIR, LANG:'en_US.UTF-8'}
+const own = (env, name) => {
+  const key = Object.keys(env).find(item => item.toLowerCase() === name.toLowerCase())
+  return key === undefined ? undefined : env[key]
+}
+
+// Keep the CLI's account files, temp directory and OS runtime available while
+// excluding API keys, proxy overrides and the parent application's session.
+export function cliEnv(env = process.env, platform = process.platform) {
+  const result = {}
+  const names = platform === 'win32'
+    ? ['PATH','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','TMP','TEMP','HOMEDRIVE','HOMEPATH',
+      'SYSTEMROOT','WINDIR','SYSTEMDRIVE','COMSPEC','PATHEXT','LANG']
+    : ['PATH','HOME','TMPDIR','LANG']
+  for (const name of names) {
+    const value = own(env, name)
+    if (typeof value === 'string' && value) result[name] = value
+  }
+  if (!result.HOME && result.USERPROFILE) result.HOME = result.USERPROFILE
+  // A desktop session may not have loaded the shell profile for nvm.
+  if(platform===process.platform && env===process.env && platform!=='win32'){
+    result.PATH=[path.dirname(process.execPath),result.PATH].filter(Boolean).join(path.delimiter)
+  }
+  return result
+}
+
+function candidateDirs(env, platform, nodePath, pathApi) {
+  const result = (own(env, 'PATH') || '').split(pathApi.delimiter).filter(Boolean)
+  const add = value => { if (value && !result.includes(value)) result.push(value) }
+  const home = own(env, 'HOME') || own(env, 'USERPROFILE')
+  const prefix = own(env, 'NPM_CONFIG_PREFIX')
+  if (platform === 'win32') {
+    add(prefix)
+    add(own(env, 'APPDATA') && pathApi.join(own(env, 'APPDATA'), 'npm'))
+    add(own(env, 'LOCALAPPDATA') && pathApi.join(own(env, 'LOCALAPPDATA'), 'Programs', 'Codex'))
+    add(home && pathApi.join(home, 'AppData', 'Roaming', 'npm'))
+  } else {
+    add(prefix && pathApi.join(prefix, 'bin'))
+    add(home && pathApi.join(home, '.local', 'bin'))
+    add(home && pathApi.join(home, '.npm-global', 'bin'))
+    add(home && pathApi.join(home, '.npm', 'bin'))
+    if (platform === 'darwin') {
+      add('/opt/homebrew/bin')
+      add('/usr/local/bin')
+    } else if (platform === 'linux') {
+      add('/usr/local/bin')
+      add('/usr/bin')
+    }
+  }
+  if (nodePath) add(pathApi.dirname(nodePath))
+  return result.filter(directory=>pathApi.isAbsolute(directory))
+}
+
+// Windows npm installs a .cmd shim that cannot be spawned with shell:false.
+// Run the actual package entry point with this process's known Node executable.
+export function resolveCodex(env = process.env, platform = process.platform, nodePath = process.execPath, exists = existsSync) {
+  const pathApi = platform === 'win32' ? path.win32 : path.posix
+  for (const directory of candidateDirs(env, platform, nodePath, pathApi)) {
+    const command=pathApi.join(directory,platform==='win32'?'codex.exe':'codex')
+    if(exists(command))return {command,args:[]}
+    if(platform==='win32'){
+      const entry=pathApi.join(directory,'node_modules','@openai','codex','bin','codex.js')
+      if(exists(entry))return {command:nodePath,args:[entry]}
+    }
+  }
+  throw new TutorError('Codex CLI が見つかりません。PATH とインストール状態をご確認ください。')
 }
 
 export function checkAllowance(account, limits) {
@@ -26,8 +89,9 @@ export function checkAllowance(account, limits) {
 }
 
 function connectAppServer(cwd,signal) {
-  const proc=spawn('codex',['app-server','--stdio'],{
-    env:cliEnv(),cwd,timeout:15000,signal,stdio:['pipe','pipe','ignore']
+  const cli=resolveCodex()
+  const proc=spawn(cli.command,[...cli.args,'app-server','--stdio'],{
+    env:cliEnv(),cwd,timeout:15000,signal,stdio:['pipe','pipe','ignore'],shell:false,windowsHide:true
   })
   // Requests are sequential. Notifications can arrive between replies.
   const lines=createInterface({input:proc.stdout})
@@ -154,10 +218,13 @@ export function execTimeout(effort) {
 }
 
 export async function askCodex(cwd, prompt, schema, images, signal, selection) {
-  const file=join(cwd,'output.schema.json')
+  const file=path.join(cwd,'output.schema.json')
   await writeFile(file,JSON.stringify(schema))
   const args=buildExecArgs(file,images,selection?.model,selection?.effort)
-  const proc=spawn('codex',args,{env:cliEnv(),cwd,signal,timeout:execTimeout(selection.effort),stdio:['pipe','pipe','ignore']})
+  const cli=resolveCodex()
+  const proc=spawn(cli.command,[...cli.args,...args],{
+    env:cliEnv(),cwd,signal,timeout:execTimeout(selection.effort),stdio:['pipe','pipe','ignore'],shell:false,windowsHide:true
+  })
   let result=''
   proc.stdin.on('error',()=>{})
   proc.stdout.setEncoding('utf8').on('data',chunk=>{

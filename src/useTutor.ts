@@ -35,7 +35,7 @@ export function useTutor<T>(enabled:boolean, payload:object, apply:(result:T)=>v
       if(!response.ok)setError(result.error||'AIの処理に失敗しました。')
       else latest.current(result)
     }catch{
-      if(!controller.signal.aborted)setError('AIを利用できません。このMacの起動アプリから開いてください。')
+      if(!controller.signal.aborted)setError('AIを利用できません。このPCの起動アプリから開いてください。')
     }finally{
       if(pending.current===controller){
         pending.current=null

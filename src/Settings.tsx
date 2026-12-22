@@ -119,7 +119,7 @@ function ModelSettings({settings,update}:{settings:StudyData['settings'];update:
     {task.error?<div className="ap-ai-retry">
       <Status tone="error" text={task.error}/>
       <button className="text-link" onClick={task.request}>モデル一覧を再取得</button>
-    </div>:!models.length?<p role="status">このMacのCodexからモデル一覧を取得しています…</p>:
+    </div>:!models.length?<p role="status">このPCのCodexからモデル一覧を取得しています…</p>:
       invalidModel||invalidEffort?<Status text="現在の設定は利用できません。モデルと推論強度を選び直してください。"/>:
       notice?<Status tone="info" text={notice}/>:<p>午前と午後で共通の設定です。推論強度を上げると、回答に時間がかかり、利用枠の消費が増える場合があります。</p>}
   </div>
@@ -134,7 +134,7 @@ function ConnectionCheck(){
   return <div className="ap-ai-connection">
     <div>
       <strong>ChatGPT の接続状態</strong>
-      <p>このMacのCodex CLIで、ログイン状態と利用枠を確認します。問題や答案は送りません。</p>
+      <p>このPCのCodex CLIで、ログイン状態と利用枠を確認します。問題や答案は送りません。</p>
     </div>
     <button className="btn" disabled={task.busy} onClick={()=>{setReady(false);void task.request()}}>
       {task.busy?'確認中…':'接続を確認'}
