@@ -52,6 +52,10 @@ npm test
 
 アプリに必要なファイルやライブラリを追加するときは、[配布ファイルの一覧](scripts/release/stage.mjs)と同梱ライセンスも確認してください。開発時はVite、配布版は[ローカルサーバー](server/site.mjs)が画面を配信します。ダウンロードしたPDFや追加問題は[OS別の保存場所](server/paths.mjs)に書き込みます。
 
+配布版では[Electronのメインプロセス](scripts/gui/main.mjs)が専用ウィンドウと同梱Node.jsの起動・終了を管理します。公式Node.js 24の環境で `npm ci` → `npm run release:stage` → `npm ci --prefix scripts/release --ignore-scripts` → `npm run release:gui` の順に実行すると、実行中のOS向けのアプリが `release/gui/` にできます。MacではSwiftコンパイラも必要です。
+
+「Installers」では各OSで[公式Codex CLIの配布情報](server/codex-distributions.json)に従って一時環境に導入し、認証画面を開く直前で処理を取り消します。CLIの更新時は全対象のファイル名、サイズとSHA-256を確認してください。通常のテストでは認証情報やChatGPTの利用枠を使いません。
+
 通常のPRではインストーラーを作成する必要はありません。配布版を確認する場合は、自分のフォークでGitHub Actionsを有効にし、「Actions」→「Installers」→「Run workflow」から対象のブランチを選びます。公開のチェックを外したまま実行すると、検証に成功したインストーラーを実行結果の「Artifacts」から取得できます。
 
 ### メンテナーが新しいバージョンを公開する手順
