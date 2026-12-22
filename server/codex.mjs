@@ -3,6 +3,8 @@ import {createInterface} from 'node:readline'
 import {existsSync} from 'node:fs'
 import {writeFile} from 'node:fs/promises'
 import path from 'node:path'
+import {managedCodexPath} from './codex-install.mjs'
+import manifest from '../package.json' with {type:'json'}
 
 export class TutorError extends Error {}
 const unavailable = 'ChatGPT の利用枠を確認できません。Codex CLI のログイン状態とネット接続をご確認ください。'
@@ -62,6 +64,10 @@ function candidateDirs(env, platform, nodePath, pathApi) {
 // Windows npm installs a .cmd shim that cannot be spawned with shell:false.
 // Run the actual package entry point with this process's known Node executable.
 export function resolveCodex(env = process.env, platform = process.platform, nodePath = process.execPath, exists = existsSync) {
+  if(env===process.env&&platform===process.platform){
+    const command=managedCodexPath()
+    if(command&&exists(command))return {command,args:[]}
+  }
   const pathApi = platform === 'win32' ? path.win32 : path.posix
   for (const directory of candidateDirs(env, platform, nodePath, pathApi)) {
     const command=pathApi.join(directory,platform==='win32'?'codex.exe':'codex')
@@ -71,11 +77,11 @@ export function resolveCodex(env = process.env, platform = process.platform, nod
       if(exists(entry))return {command:nodePath,args:[entry]}
     }
   }
-  throw new TutorError('Codex CLI が見つかりません。PATH とインストール状態をご確認ください。')
+  throw new TutorError('Codex CLI が見つかりません。設定 → AI連携でインストールしてください。')
 }
 
 export function checkAllowance(account, limits) {
-  if (account?.type !== 'chatgpt') throw new TutorError('Codex CLI に ChatGPT でログインしてください。API キーでは利用できません。')
+  if (account?.type !== 'chatgpt') throw new TutorError('設定 → AI連携で ChatGPT にログインしてください。API キーでは利用できません。')
   if (!limits || !['free','go','plus','pro','prolite','promax'].includes(limits.planType)
     || limits.credits?.hasCredits !== false || limits.credits?.unlimited !== false
     || limits.individualLimit != null) {
@@ -88,10 +94,10 @@ export function checkAllowance(account, limits) {
   }
 }
 
-function connectAppServer(cwd,signal) {
+function connectAppServer(cwd,signal,timeout=15000) {
   const cli=resolveCodex()
   const proc=spawn(cli.command,[...cli.args,'app-server','--stdio'],{
-    env:cliEnv(),cwd,timeout:15000,signal,stdio:['pipe','pipe','ignore'],shell:false,windowsHide:true
+    env:cliEnv(),cwd,timeout,signal,stdio:['pipe','pipe','ignore'],shell:false,windowsHide:true
   })
   // Requests are sequential. Notifications can arrive between replies.
   const lines=createInterface({input:proc.stdout})
@@ -103,17 +109,27 @@ function connectAppServer(cwd,signal) {
     signal.throwIfAborted()
     proc.stdin.write(JSON.stringify({method,params,id})+'\n')
   }
+  async function readMessage(){
+    const line=await replies.next()
+    if(line.done)throw new TutorError(unavailable)
+    return JSON.parse(line.value)
+  }
   return {
     async request(method,params={}){
       const id=++nextId
       send(method,params,id)
       while(true){
-        const line=await replies.next()
-        if(line.done)throw new TutorError(unavailable)
-        const message=JSON.parse(line.value)
+        const message=await readMessage()
         if(message.id!==id)continue
         if(message.error)throw new TutorError(unavailable)
         return message.result
+      }
+    },
+    async waitForLogin(loginId){
+      while(true){
+        const message=await readMessage()
+        if(message.method==='account/login/completed'&&message.params?.loginId===loginId)
+          return message.params.success===true
       }
     },
     notify(method,params={}){send(method,params)},
@@ -124,10 +140,10 @@ function connectAppServer(cwd,signal) {
   }
 }
 
-async function withAppServer(cwd,signal,createClient,run) {
-  const client=createClient(cwd,signal)
+export async function withAppServer(cwd,signal,createClient=connectAppServer,run,timeout) {
+  const client=createClient(cwd,signal,timeout)
   try{
-    await client.request('initialize',{clientInfo:{name:'ap_note',title:'AP 演習ノート',version:'1.0.0'}})
+    await client.request('initialize',{clientInfo:{name:'ap_note',title:'AP 演習ノート',version:manifest.version}})
     client.notify('initialized',{})
     return await run(client)
   }finally{client.close()}

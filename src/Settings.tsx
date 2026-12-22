@@ -3,6 +3,7 @@ import { Check, CheckCircle, FileText, HardDrive, MessageSquare, ShieldCheck, Sp
 import type { AppProps, StudyData } from './types'
 import { backupLimit, createBackup, readBackup } from './backup'
 import {PdfModeButtons} from './PdfMode'
+import {CodexSetup} from './CodexSetup'
 import {useTutor} from './useTutor'
 import './settings.css'
 
@@ -134,14 +135,13 @@ function ConnectionCheck(){
   return <div className="ap-ai-connection">
     <div>
       <strong>ChatGPT の接続状態</strong>
-      <p>このPCのCodex CLIで、ログイン状態と利用枠を確認します。問題や答案は送りません。</p>
+      <p>問題や答案を送らずに、ChatGPT の利用枠を確認できます。</p>
     </div>
     <button className="btn" disabled={task.busy} onClick={()=>{setReady(false);void task.request()}}>
       {task.busy?'確認中…':'接続を確認'}
     </button>
     {ready&&<Status tone="ok" text="ChatGPT にログイン済みです。プラン内の利用枠を確認できました。"/>}
     {task.error&&<Status tone="error" text={task.error}/>}
-    <p className="ap-ai-login">ログインが必要な場合は、ターミナルで <code>codex login</code> を実行し、ChatGPT でログインしてください。</p>
   </div>
 }
 
@@ -161,8 +161,8 @@ function AiSettings({data:{settings},update}:AppProps){
             {enabled?'オン':'オフ'}<span aria-hidden="true"/>
           </button>
         </div>
-        {enabled?<><ModelSettings settings={settings} update={update}/><ConnectionCheck/></>:
-          <p>このブラウザでの設定です。Codex CLI のログイン状態は変わりません。</p>}
+        {enabled?<CodexSetup><ModelSettings settings={settings} update={update}/><ConnectionCheck/></CodexSetup>:
+          <p>Codex CLI のログイン状態は変わりません。</p>}
       </div>
     </section>
     <aside className="card ap-transfer-aside ap-ai-info">
@@ -201,7 +201,7 @@ function Backup({ data, update, go }: AppProps) {
   return <section className="card ap-transfer-main">
     <h2>学習データのバックアップ</h2>
     <div className="ap-transfer-body">
-      <p>学習データはこのブラウザに保存されています。別のブラウザやPCに移すときは、ZIP ファイルを保存してください。</p>
+      <p>学習データはお使いのアプリやブラウザごとに保存されます。別の環境に移すときは、ZIP ファイルを保存してください。</p>
       <ul className="ap-transfer-items">
         {counts(data).map(([label, count]) => <li key={label}>
           <CheckCircle size={18}/>{label}<span>{count.toLocaleString()} 件</span>
@@ -250,7 +250,7 @@ function Restore({questions, restore, go}: AppProps) {
       await restore(preview)
       setDone(true)
     } catch {
-      setError('復元できませんでした。このブラウザの空き容量と保存設定を確認してください。')
+      setError('復元できませんでした。このPCの空き容量と保存設定を確認してください。')
     } finally {
       setBusy(false)
     }
@@ -302,7 +302,7 @@ export default function Settings(props: AppProps) {
         {isRestore ? <Restore {...props}/> : <Backup {...props}/>}
         <aside className="card ap-transfer-aside">
           <h2><HardDrive size={23}/>このPCに保存</h2>
-          <p>学習データは、このブラウザに保存されます。ブラウザのデータを削除する前にバックアップしてください。</p>
+          <p>学習データはアプリやブラウザごとに保存されます。データを削除する前にバックアップしてください。</p>
           <div>前回のバックアップ</div>
           <strong>{dateTime(data.lastBackup)}</strong>
           <button className="ap-transfer-link" onClick={() => go(isRestore ? 'backup' : 'restore')}>

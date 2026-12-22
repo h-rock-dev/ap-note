@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {dataRoot,publicRoot} from './paths.mjs'
 import {tmpdir} from 'node:os'
 import {preflight,preflightWithModels,listModels,askCodex,TutorError} from './codex.mjs'
+import {setupCodex} from './codex-setup.mjs'
 
 const object=properties=>({type:'object',properties,additionalProperties:false,required:Object.keys(properties)})
 const text={type:'string'}
@@ -114,12 +115,13 @@ export async function tutor(q,body,signal,dependencies={}) {
   }finally{await rm(cwd,{recursive:true,force:true})}
 }
 
-export function tutorMiddleware(run=tutor,checkPreflight=preflight,loadModels=listModels){
+export function tutorMiddleware(run=tutor,checkPreflight=preflight,loadModels=listModels,setup=setupCodex){
   let busy=false
   return async (req,res,next)=>{
     const statusRequest=req.url==='/api/ap-tutor/status'
     const modelsRequest=req.url==='/api/ap-tutor/models'
-    if(req.url!=='/api/ap-tutor'&&!statusRequest&&!modelsRequest)return next()
+    const setupRequest=req.url==='/api/ap-tutor/setup'
+    if(req.url!=='/api/ap-tutor'&&!statusRequest&&!modelsRequest&&!setupRequest)return next()
     const send=(code,value)=>{
       if(!res.destroyed)res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(value))
     }
@@ -129,7 +131,7 @@ export function tutorMiddleware(run=tutor,checkPreflight=preflight,loadModels=li
       h['content-type']!=='application/json'||h['x-ap-note']!=='study'||h['sec-fetch-site']!=='same-origin'){
       return send(403,{error:'このPCの AP 演習ノートから実行してください。'})
     }
-    const busyRequest=!modelsRequest
+    const busyRequest=!modelsRequest&&!setupRequest
     if(busyRequest&&busy)return send(429,{error:'別の問題を処理中です。完了後にお試しください。'})
     const controller=new AbortController()
     res.on('close',()=>controller.abort())
@@ -142,6 +144,17 @@ export function tutorMiddleware(run=tutor,checkPreflight=preflight,loadModels=li
         if(raw.length>36000)return send(413,{error:'解答のサイズが大きすぎます。'})
       }
       const body=JSON.parse(raw)
+      if(setupRequest){
+        if(!body||Object.keys(body).length!==1||!['inspect','install','login'].includes(body.action))
+          return send(400,{error:'AI連携の設定内容を確認してください。'})
+        const change=body.action!=='inspect'
+        if(change&&busy)return send(429,{error:'別の処理が完了するまでお待ちください。'})
+        if(change)busy=true
+        try{
+          const result=await setup(body.action,controller.signal)
+          return send(200,result)
+        }finally{if(change)busy=false}
+      }
       if(statusRequest||modelsRequest){
         if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==0){
           const title=modelsRequest?'モデル一覧':'接続確認'

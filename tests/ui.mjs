@@ -23,6 +23,7 @@ try{
   const selections=[]
   const checks=[]
   const catalogs=[]
+  const setupActions=[]
   const aiSwitch=page.getByRole('switch',{name:'AI連携',exact:true})
   const model=page.getByRole('combobox',{name:'使用するモデル',exact:true})
   const effort=page.getByRole('combobox',{name:'推論強度',exact:true})
@@ -34,6 +35,17 @@ try{
     catalogs.push(route.request().postDataJSON())
     if(catalogs.length===1)return route.fulfill({status:503,json:{error:'モデル一覧を取得できませんでした。'}})
     await route.fulfill({json:{models}})
+  })
+  await page.route('**/api/ap-tutor/setup',async route=>{
+    const {action}=route.request().postDataJSON()
+    setupActions.push(action)
+    if(action==='inspect'&&setupActions.filter(value=>value==='inspect').length>1){
+      await new Promise(resolve=>setTimeout(resolve,900))
+    }
+    const state=action==='inspect'?{installed:setupActions.includes('install'),loggedIn:setupActions.includes('login'),managed:setupActions.includes('install')}:
+      action==='install'?{installed:true,loggedIn:false,managed:true}:
+      {installed:true,loggedIn:true,managed:true}
+    try{await route.fulfill({json:state})}catch{}
   })
   await page.route('**/api/ap-tutor/status',async route=>{
     checks.push(route.request().postDataJSON())
@@ -52,6 +64,13 @@ try{
   await shot('first')
   await goto('settings')
   await click('AI連携')
+  await page.getByText('Codex CLI が見つかりません',{exact:true}).waitFor()
+  assert.equal(catalogs.length,0)
+  await shot('codex-install')
+  await click('Codex CLI をインストール')
+  await page.getByText('ChatGPT へのログインが必要です',{exact:true}).waitFor()
+  await shot('codex-login')
+  await click('ChatGPT にログイン')
   await click('モデル一覧を再取得')
   await model.locator('option[value="model-one"]').waitFor({state:'attached'})
   assert.equal(await model.inputValue(),'')
@@ -66,6 +85,7 @@ try{
   await model.locator('option[value="model-one"]').waitFor({state:'attached'})
   assert.equal(await model.inputValue(),'model-two')
   assert.equal(await effort.inputValue(),'xhigh')
+  assert.deepEqual(setupActions,['inspect','install','login','inspect'])
   assert.deepEqual(catalogs,[{},{},{}])
   await goto('home')
   await click('午前の解説')
@@ -93,12 +113,18 @@ try{
   assert.equal(await aiSwitch.isChecked(),true)
   assert.deepEqual(checks,[])
   await click('接続を確認')
-  await page.getByText(/ChatGPT にログイン済み/).waitFor()
+  await page.getByText(/プラン内の利用枠を確認できました/).waitFor()
   assert.deepEqual(checks,[{}])
+  await click('状態を再確認')
+  await page.getByText('設定を確認しています…',{exact:true}).waitFor()
+  await click('中止')
+  await page.getByText(/処理を中止しました/).waitFor()
+  assert.equal(setupActions.at(-1),'inspect')
   await shot('ai-on')
   await model.selectOption('model-one')
   await effort.selectOption('high')
   const catalogCount=catalogs.length
+  const setupCount=setupActions.length
   await aiSwitch.click()
   await page.getByText(/AIへの送信を停止/).waitFor()
   await page.reload()
@@ -107,6 +133,7 @@ try{
   assert.equal(await btn('接続を確認').count(),0)
   assert.equal(await model.count(),0)
   assert.equal(catalogs.length,catalogCount)
+  assert.equal(setupActions.length,setupCount)
   await shot('ai-off')
   await goto('manage/morning')
   await page.getByRole('searchbox').fill('令和6年 秋期 午前 問31')
