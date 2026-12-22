@@ -6,11 +6,6 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd -P)"
 PARENT_DIR="$(dirname "$PROJECT_DIR")"
 APP_PATH="$PARENT_DIR/AP 演習ノート.app"
-if [ "${1:-}" = --release ]; then
-  APP_PATH="$PROJECT_DIR/release/mac/AP 演習ノート.app"
-  mkdir -p "$PROJECT_DIR/release/mac"
-  if [ -e "$APP_PATH" ]; then echo "既にビルド済みです: $APP_PATH" >&2; exit 1; fi
-fi
 TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ap-note-launcher.XXXXXX")"
 TEMP_APP="$TEMP_DIR/AP 演習ノート.app"
 ICON_PATH="$TEMP_APP/Contents/Resources/ap-note.icns"
@@ -50,19 +45,9 @@ PLIST
 
 /usr/bin/swiftc -module-cache-path "$TEMP_DIR/swift-cache" "$SCRIPT_DIR/launcher-icon.swift" -framework AppKit -o "$TEMP_DIR/make-icon"
 "$TEMP_DIR/make-icon" "$ICON_PATH" "$PROJECT_DIR/public/ap.svg"
-if [ "${1:-}" = --release ]; then
-  STAGE="$PROJECT_DIR/release/stage"
-  VERSION="$("$STAGE/node" -p "require('./release/stage/package.json').version")"
-  /usr/bin/plutil -replace CFBundleShortVersionString -string "$VERSION" "$TEMP_DIR/Info.plist"
-  /usr/bin/plutil -replace CFBundleVersion -string "$VERSION" "$TEMP_DIR/Info.plist"
-  /usr/bin/plutil -replace CFBundleIdentifier -string jp.hrockdev.ap-note "$TEMP_DIR/Info.plist"
-  /bin/cp -cR "$STAGE" "$TEMP_APP/Contents/Resources/runtime"
-  /usr/bin/codesign --force --sign - "$TEMP_APP"/Contents/Resources/runtime/node_modules/@napi-rs/canvas-darwin-*/*.node
-else
-  /usr/bin/plutil -insert APNoteGeneratedLauncher -bool YES "$TEMP_DIR/Info.plist"
-  /usr/bin/plutil -insert APNoteProjectDirectory -string "$(basename "$PROJECT_DIR")" "$TEMP_DIR/Info.plist"
-  /usr/bin/plutil -insert APNoteNodePath -string "$(node -p process.execPath)" "$TEMP_DIR/Info.plist"
-fi
+/usr/bin/plutil -insert APNoteGeneratedLauncher -bool YES "$TEMP_DIR/Info.plist"
+/usr/bin/plutil -insert APNoteProjectDirectory -string "$(basename "$PROJECT_DIR")" "$TEMP_DIR/Info.plist"
+/usr/bin/plutil -insert APNoteNodePath -string "$(node -p process.execPath)" "$TEMP_DIR/Info.plist"
 /bin/cp "$TEMP_DIR/Info.plist" "$TEMP_APP/Contents/Info.plist"
 /usr/bin/codesign --force --sign - "$TEMP_APP"
 /usr/bin/codesign --verify --strict --deep "$TEMP_APP"

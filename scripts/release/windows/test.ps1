@@ -53,11 +53,10 @@ if (Test-Path -LiteralPath $installDirectory) {
 
 try {
     Install-App
-    $launcher = Join-Path $installDirectory ".launcher\APNoteLauncher.exe"
     $uninstaller = Join-Path $installDirectory "uninstall.exe"
     foreach ($required in @(
-        $launcher,
-        (Join-Path $installDirectory "node.exe"),
+        (Join-Path $installDirectory "APNote.exe"),
+        (Join-Path $installDirectory "resources\app\package.json"),
         (Join-Path $installDirectory "APNote.install"),
         $shortcut,
         $uninstaller
@@ -121,7 +120,8 @@ try {
     if (-not (Test-Path -LiteralPath $dataFile -PathType Leaf)) {
         throw "Uninstall removed the user's study data."
     }
-    if ((Test-Path -LiteralPath $launcher) -or (Test-Path -LiteralPath "$installDirectory\node.exe")) {
+    if ((Test-Path -LiteralPath (Join-Path $installDirectory "APNote.exe")) -or
+        (Test-Path -LiteralPath (Join-Path $installDirectory "resources\app\package.json"))) {
         throw "Uninstall left the installed runtime behind."
     }
     if (Test-Path -LiteralPath $shortcut) {

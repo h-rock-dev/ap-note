@@ -1,0 +1,13 @@
+{
+  "name": "ap-note-packaging",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@electron/packager": "20.3.1",
+    "plist": "file:./plist-compat",
+    "plist-modern": "npm:plist@5.2.2"
+  },
+  "overrides": {
+    "plist": "$plist"
+  }
+}

@@ -40,16 +40,13 @@ final class LauncherModel: ObservableObject {
         guard !started else { return }
         started = true
         let bundle = Bundle.main
-        let project: URL
-        let node: URL
-        if let folder = bundle.object(forInfoDictionaryKey: "APNoteProjectDirectory") as? String,
-           let path = bundle.object(forInfoDictionaryKey: "APNoteNodePath") as? String {
-            project = bundle.bundleURL.deletingLastPathComponent().appendingPathComponent(folder, isDirectory: true)
-            node = URL(fileURLWithPath: path)
-        } else {
-            project = bundle.bundleURL.appendingPathComponent("Contents/Resources/runtime", isDirectory: true)
-            node = project.appendingPathComponent("node")
+        guard let folder = bundle.object(forInfoDictionaryKey: "APNoteProjectDirectory") as? String,
+              let path = bundle.object(forInfoDictionaryKey: "APNoteNodePath") as? String else {
+            fail("起動アプリの設定を確認できません。", "起動アプリを作り直してください。")
+            return
         }
+        let project = bundle.bundleURL.deletingLastPathComponent().appendingPathComponent(folder, isDirectory: true)
+        let node = URL(fileURLWithPath: path)
         let entry = project.appendingPathComponent("scripts/desktop.mjs")
         guard FileManager.default.fileExists(atPath: entry.path),
               FileManager.default.isExecutableFile(atPath: node.path) else {

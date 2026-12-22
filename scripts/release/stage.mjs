@@ -22,16 +22,14 @@ await build({publicDir:false,build:{outDir:join(stage,'public'),copyPublicDir:fa
 await copy(process.execPath,node)
 await chmod(join(stage,node),0o755)
 const {name,version,type}=manifest
-await writeFile(join(stage,'package.json'),JSON.stringify({name,version,type,apNotePackaged:true})+'\n')
+await writeFile(join(stage,'package.json'),JSON.stringify({name,version,type,productName:'AP 演習ノート',main:'gui/main.mjs',apNotePackaged:true})+'\n')
 for(const name of ['LICENSE','NOTICE','server','scripts/desktop.mjs','scripts/sync-ipa.mjs',
   'scripts/auto-import-public-morning.mjs','scripts/import-written.mjs','public/ipa/sources.json',
   'public/ipa/audit.json','public/morning.json','public/written.json','public/explanations.json','public/ap.svg']){
   await copy(name)
 }
-if(platform==='linux'){
-  await copy('scripts/launcher-linux.py')
-  await copy('scripts/icons/ap-note.png')
-}
+await copy('scripts/gui','gui')
+await copy('scripts/icons/ap-note.png','gui/ap-note.png')
 
 for(const folder of ['cmaps','wasm','iccs','standard_fonts','LICENSE']){
   await copy('node_modules/pdfjs-dist/'+folder,'public/pdfjs/'+folder)

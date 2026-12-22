@@ -11,7 +11,7 @@ if [[ -z "${DISPLAY:-}" ]]; then
   exec xvfb-run -a "$BASH" "$0" "$@"
 fi
 
-for command_name in dpkg-deb dpkg-query rpm desktop-file-validate xvfb-run; do
+for command_name in dpkg-deb dpkg-query rpm desktop-file-validate xvfb-run timeout stat; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     echo "Test dependency is missing: $command_name" >&2
     exit 1
@@ -43,17 +43,24 @@ for path in /opt/ap-note /usr/bin/ap-note /usr/share/applications/ap-note.deskto
   fi
 done
 
-rpm -qpl "$rpm_file" | grep -Fx '/opt/ap-note/node' >/dev/null
+rpm -qpl "$rpm_file" | grep -Fx '/opt/ap-note/APNote' >/dev/null
+rpm -qpl "$rpm_file" | grep -Fx '/opt/ap-note/chrome-sandbox' >/dev/null
 rpm -qpl "$rpm_file" | grep -Fx '/usr/bin/ap-note' >/dev/null
 rpm -qpl "$rpm_file" | grep -Fx '/usr/share/applications/ap-note.desktop' >/dev/null
-rpm -qp --requires "$rpm_file" | grep -Fx 'python3 >= 3.10' >/dev/null
-rpm -qp --requires "$rpm_file" | grep -Fx 'python3-tkinter' >/dev/null
+rpm -qpl "$rpm_file" | grep -Fx '/usr/share/icons/hicolor/256x256/apps/ap-note.png' >/dev/null
+rpm -qp --requires "$rpm_file" | grep -Fx 'gtk3' >/dev/null
+rpm -qp --requires "$rpm_file" | grep -Fx 'nss' >/dev/null
+rpm -qp --requires "$rpm_file" | grep -Fx 'libXScrnSaver' >/dev/null
 echo "RPM contents and runtime requirements verified."
 
 test "$(dpkg-deb -f "$deb_file" Architecture)" = amd64
-test "$(dpkg-deb -f "$deb_file" Depends)" = 'python3 (>= 3.10), python3-tk'
+depends="$(dpkg-deb -f "$deb_file" Depends)"
+for dependency in libgtk-3-0 libnss3 libxss1 libgbm1; do
+  grep -F "$dependency" <<<"$depends" >/dev/null
+done
 dpkg-deb --contents "$deb_file" | grep -F 'usr/share/applications/ap-note.desktop' >/dev/null
-dpkg-deb --contents "$deb_file" | grep -F 'opt/ap-note/node' >/dev/null
+dpkg-deb --contents "$deb_file" | grep -F 'opt/ap-note/APNote' >/dev/null
+dpkg-deb --contents "$deb_file" | grep -F 'usr/share/icons/hicolor/256x256/apps/ap-note.png' >/dev/null
 echo "Debian architecture, runtime requirements and desktop files verified."
 
 cleanup() {
@@ -66,10 +73,12 @@ trap cleanup EXIT INT TERM
 sudo dpkg -i "$deb_file"
 desktop-file-validate /usr/share/applications/ap-note.desktop
 test -x /usr/bin/ap-note
-test -x /opt/ap-note/node
-test -f /opt/ap-note/scripts/desktop.mjs
+test -x /opt/ap-note/APNote
+test -f /opt/ap-note/resources/app/package.json
+test "$(stat -c '%u:%g:%a' /opt/ap-note/chrome-sandbox)" = '0:0:4755'
 
-/usr/bin/ap-note
+timeout 90 /usr/bin/ap-note 2>&1 | tee "$output_dir/gui.log"
+grep -F 'AP_NOTE_GUI_VERIFIED' "$output_dir/gui.log" >/dev/null
 if curl --silent --show-error --fail --max-time 2 http://127.0.0.1:5173/ >/dev/null 2>&1; then
   echo "The launcher left its local server running." >&2
   exit 1
@@ -77,8 +86,8 @@ fi
 test -d "$AP_NOTE_DATA_DIR"
 sudo dpkg --purge ap-note
 trap - EXIT INT TERM
-for path in /opt/ap-note /usr/bin/ap-note /usr/share/applications/ap-note.desktop \
-  /usr/share/icons/hicolor/256x256/apps/ap-note.png; do
+for path in /opt/ap-note/APNote /opt/ap-note/chrome-sandbox /usr/bin/ap-note \
+  /usr/share/applications/ap-note.desktop /usr/share/icons/hicolor/256x256/apps/ap-note.png; do
   if [[ -e "$path" || -L "$path" ]]; then
     echo "Package removal left a system file: $path" >&2
     exit 1

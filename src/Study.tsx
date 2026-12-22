@@ -47,7 +47,7 @@ function Home({app}:{app:AppProps}){
       <h2>最初の演習を始めましょう</h2>
       <p>分野を選んで解答すると、学習記録と復習待ちの問題がここに表示されます。</p>
       <div className="actions"><button className="btn primary" onClick={()=>go('fields')}>分野から選ぶ <ArrowRight size={17}/></button><button className="btn" onClick={()=>go('years')}>年度から選ぶ</button></div>
-      <div className="welcome-foot">別のブラウザで使っていた方<button className="text-link" onClick={()=>go('restore')}>バックアップから復元する <ArrowRight size={16}/></button></div>
+      <div className="welcome-foot">旧版や別の環境で使っていた方<button className="text-link" onClick={()=>go('restore')}>バックアップから復元する <ArrowRight size={16}/></button></div>
     </div>
   </>
   const count=drafts?.current.items.filter(i=>i.value.trim()).length||0,max=drafts?.current.items.length||1

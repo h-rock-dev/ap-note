@@ -1,7 +1,7 @@
 {
   "name": "ap-note",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "repository": "github:h-rock-dev/ap-note",
   "type": "module",
@@ -11,6 +11,7 @@
     "launcher": "node scripts/install-launcher.mjs",
     "launcher:mac": "bash scripts/create-macos-launcher.sh",
     "release:stage": "node scripts/release/stage.mjs",
+    "release:gui": "node scripts/release/gui.mjs",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "ipa:sync": "node scripts/sync-ipa.mjs",
     "build": "npm run ipa:sync && tsc -b && vite build",

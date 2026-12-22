@@ -23,7 +23,7 @@ InstallDirRegKey HKCU "${APP_KEY}" "InstallLocation"
 !insertmacro MUI_LANGUAGE "Japanese"
 
 Function LaunchApp
-  Exec '"$INSTDIR\.launcher\APNoteLauncher.exe" "$INSTDIR" "$INSTDIR\node.exe"'
+  Exec '"$INSTDIR\APNote.exe"'
 FunctionEnd
 
 Function .onInit
@@ -34,22 +34,42 @@ Function .onInit
       MessageBox MB_ICONSTOP|MB_OK "既存のフォルダーを上書きできません。$INSTDIR を確認してください。" /SD IDOK
       Abort
     ${EndIf}
-  ${ElseIf} $0 != $INSTDIR
-  ${OrIfNot} ${FileExists} "$INSTDIR\APNote.install"
-    MessageBox MB_ICONSTOP|MB_OK "以前のインストール先を確認できません。" /SD IDOK
-    Abort
+  ${Else}
+    ${If} $0 != $INSTDIR
+      MessageBox MB_ICONSTOP|MB_OK "以前のインストール先と異なります。アプリ一覧からインストール済みのAP演習ノートを削除してください。" /SD IDOK
+      Abort
+    ${EndIf}
+    ${IfNot} ${FileExists} "$INSTDIR\APNote.install"
+    ${OrIfNot} ${FileExists} "$INSTDIR\uninstall.exe"
+      MessageBox MB_ICONSTOP|MB_OK "以前のインストールを確認できません。ファイルは変更していません。" /SD IDOK
+      Abort
+    ${EndIf}
+    ; Run in place so ExecWait waits for the actual uninstaller, even when
+    ; the path has spaces. NSIS consumes the unquoted remainder after _?=.
+    ClearErrors
+    ExecWait '"$INSTDIR\uninstall.exe" /S _?=$INSTDIR' $1
+    ${If} ${Errors}
+    ${OrIf} $1 != 0
+      MessageBox MB_ICONSTOP|MB_OK "以前のバージョンを削除できませんでした。AP演習ノートを終了してから再試行してください。" /SD IDOK
+      Abort
+    ${EndIf}
+    ${If} ${FileExists} "$INSTDIR\APNote.install"
+      MessageBox MB_ICONSTOP|MB_OK "以前のバージョンの終了を確認できません。アプリを終了して再試行してください。" /SD IDOK
+      Abort
+    ${EndIf}
+    Delete "$INSTDIR\uninstall.exe"
   ${EndIf}
 FunctionEnd
 
 Section
   SetOutPath "$INSTDIR"
-  File /r "${STAGE_DIR}\*"
+  File /r "${GUI_DIR}\*"
   FileOpen $0 "$INSTDIR\APNote.install" w
   FileWrite $0 "${APP_VERSION}"
   FileClose $0
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "${APP_KEY}" "DisplayName" "${APP_NAME}"
-  WriteRegStr HKCU "${APP_KEY}" "DisplayIcon" "$INSTDIR\.launcher\APNoteLauncher.exe"
+  WriteRegStr HKCU "${APP_KEY}" "DisplayIcon" "$INSTDIR\APNote.exe"
   WriteRegStr HKCU "${APP_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr HKCU "${APP_KEY}" "Publisher" "AP Note contributors"
   WriteRegStr HKCU "${APP_KEY}" "InstallLocation" "$INSTDIR"
@@ -57,13 +77,8 @@ Section
   WriteRegDWORD HKCU "${APP_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${APP_KEY}" "NoRepair" 1
 
-  ClearErrors
-  ExecWait '"$INSTDIR\.launcher\APNoteLauncher.exe" --install "$INSTDIR" "$INSTDIR\node.exe" "$SMPROGRAMS\${APP_NAME}"' $0
-  ${If} ${Errors}
-  ${OrIf} $0 != 0
-    MessageBox MB_ICONSTOP|MB_OK "スタートメニューに登録できませんでした。インストール済みアプリから削除できます。" /SD IDOK
-    Abort
-  ${EndIf}
+  CreateDirectory "$SMPROGRAMS\${APP_NAME}"
+  CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\APNote.exe" "" "$INSTDIR\APNote.exe"
 SectionEnd
 
 Section "Uninstall"
@@ -74,7 +89,7 @@ Section "Uninstall"
     MessageBox MB_ICONSTOP|MB_OK "インストール先が一致しないため、削除を中止します。" /SD IDOK
     Abort
   ${EndIf}
-  ExecWait '"$INSTDIR\.launcher\APNoteLauncher.exe" --remove-shortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\.launcher\APNoteLauncher.exe"'
+  Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
   RMDir "$SMPROGRAMS\${APP_NAME}"
   !include "${REMOVE_LIST}"
   DeleteRegKey HKCU "${APP_KEY}"

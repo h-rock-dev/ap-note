@@ -31,6 +31,10 @@ async function serve(req,res,assets,data){
     const info=await file.stat()
     if(!info.isFile())return res.writeHead(404).end()
     res.writeHead(200,{
+      ...(url.pathname.endsWith('/index.html')?{'Content-Security-Policy':
+        "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; "+
+        "frame-src https://pasuteku.com; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "+
+        "worker-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self' data: blob:"}:{}),
       'Content-Type':types[extname(url.pathname)]??'application/octet-stream',
       'Content-Length':info.size,
       'Cache-Control':'no-cache',
