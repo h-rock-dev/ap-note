@@ -143,6 +143,11 @@ function validateAttempt(a: Attempt, q: Question | undefined) {
     indexes.add(i.index)
     requireValid(text(i.value) && text(i.memo) && text(i.next) && strings(i.tags))
     requireValid(i.grade === undefined || ['ok','part','no'].includes(i.grade))
+    if(i.assessment!==undefined){
+      const v=i.assessment
+      requireValid(q.mode==='written' && isRecord(v) && ['ok','part','no'].includes(v.grade))
+      requireValid([v.reason,v.correction,v.tip].every(s=>text(s)&&s.length<=4000))
+    }
     requireValid(Array.isArray(i.annotations))
     for (const note of i.annotations) {
       requireValid(text(note.text) && (note.side === 'answer' || note.side === 'model'))
@@ -170,6 +175,9 @@ export function readBackup(bytes: Uint8Array, questions: Question[]): StudyData 
   requireValid(s && ['小','標準','大'].includes(s.size) && [0,100,125].includes(s.zoom))
   requireValid([s.timer,s.keywords,s.remind].every(x => typeof x === 'boolean'))
   requireValid(s.pdfContinuous===undefined||typeof s.pdfContinuous==='boolean')
+  requireValid(s.aiEnabled===undefined||typeof s.aiEnabled==='boolean')
+  requireValid(s.aiModel===undefined||(typeof s.aiModel==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(s.aiModel)))
+  requireValid(s.aiEffort===undefined||(typeof s.aiEffort==='string'&&/^[a-z][a-z0-9_-]{0,31}$/.test(s.aiEffort)))
   requireValid(strings(d.favorites) && d.favorites.every(id => bank.has(id)))
   function knownPart(key: string) {
     const cut = key.lastIndexOf(':')
@@ -179,6 +187,13 @@ export function readBackup(bytes: Uint8Array, questions: Question[]): StudyData 
   requireValid(strings(d.review) && d.review.every(knownPart))
   requireValid(isRecord(d.keywords))
   for (const [key,words] of Object.entries(d.keywords)) requireValid(knownPart(key) && strings(words))
+  if(d.explanations!==undefined){
+    requireValid(isRecord(d.explanations))
+    for(const [qid,x] of Object.entries(d.explanations)){
+      requireValid(bank.get(qid)?.mode==='choice' && isRecord(x))
+      requireValid([x.reason,x.options,x.tip].every(s=>text(s)&&s.length<=4000))
+    }
+  }
   const ids = new Set<string>()
   for (const a of d.attempts) {
     validateAttempt(a, bank.get(a.qid))

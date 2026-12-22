@@ -1,8 +1,8 @@
-import {createStore, getMany, type UseStore} from 'idb-keyval'
+import {createStore, get, getMany, type UseStore} from 'idb-keyval'
 import type {StudyData} from './types'
 import {emptyStudy} from './model'
 
-const collections=['attempts','custom','deleted'] as const
+const collections=['attempts','custom','deleted','explanations'] as const
 type Collections=Pick<StudyData,typeof collections[number]>
 type Saved={revision:number;data:Omit<StudyData,keyof Collections>;split?:boolean}
 let db:UseStore
@@ -13,21 +13,21 @@ let busy=0
 
 export async function loadStudy():Promise<StudyData>{
   db=createStore('ap-study-v1','study')
-  const [saved,attempts,custom,deleted]=await getMany(['state',...collections],db) as
-    [Saved|undefined,StudyData['attempts'],StudyData['custom'],StudyData['deleted']]
+  const [saved,attempts,custom,deleted,explanations]=await getMany(['state',...collections],db) as
+    [Saved|undefined,StudyData['attempts'],StudyData['custom'],StudyData['deleted'],StudyData['explanations']]
   if(!saved)return emptyStudy()
   // Read the original single-record format and split it on the next save.
-  const data=saved.split?{...saved.data,attempts,custom,deleted}:saved.data as StudyData
-  if(data.version!==1||collections.some(k=>!Array.isArray(data[k])))throw new Error('保存形式を確認してください。')
+  const data=saved.split?{...saved.data,attempts,custom,deleted,explanations}:saved.data as StudyData
+  if(data.version!==1||![data.attempts,data.custom,data.deleted].every(Array.isArray))throw new Error('保存形式を確認してください。')
   revision=saved.revision
-  stored=saved.split?{attempts,custom,deleted}:undefined
+  stored=saved.split?{attempts,custom,deleted,explanations}:undefined
   return data
 }
 
 // Keep timer ticks and draft keystrokes independent of uploaded PDF size.
 // All changed records, including imports, commit in a single transaction.
 async function write(data:StudyData){
-  const {attempts,custom,deleted,...core}=data
+  const {attempts,custom,deleted,explanations,...core}=data
   await db('readwrite',store=>new Promise<void>((resolve,reject)=>{
     const tx=store.transaction
     tx.oncomplete=()=>resolve()
@@ -46,7 +46,7 @@ async function write(data:StudyData){
       }
     }
   }))
-  stored={attempts,custom,deleted}
+  stored={attempts,custom,deleted,explanations}
   revision++
 }
 
@@ -57,3 +57,11 @@ export function saveStudy(data:StudyData){
   return task
 }
 export function saving(){return busy>0}
+
+// Another tab may have disabled AI or changed models since the question opened.
+export async function readAiSettings(){
+  await pending
+  const saved=await get<Saved>('state',db)
+  const settings=saved?.data.settings
+  return {enabled:settings?.aiEnabled!==false,model:settings?.aiModel,effort:settings?.aiEffort}
+}

@@ -1,5 +1,7 @@
 export type Mode = 'written' | 'choice'
 export type Grade = 'ok'|'part'|'no'
+export interface Assessment { grade:Grade; reason:string; correction:string; tip:string }
+export interface Explanation { reason:string; options:string; tip:string }
 export interface Part {
   label: string
   prompt?: string
@@ -40,6 +42,7 @@ export interface ResponseItem {
   index:number // index within question.parts
   value:string
   grade?:Grade
+  assessment?:Assessment
   annotations:Annotation[]
   memo:string
   next:string
@@ -70,7 +73,12 @@ export interface StudyData {
   favorites:string[] // question IDs
   review:string[] // key(qid,index)
   keywords:Record<string,string[]>
-  settings:{size:'小'|'標準'|'大';zoom:number;pdfContinuous?:boolean;timer:boolean;keywords:boolean;remind:boolean}
+  explanations?:Record<string,Explanation>
+  settings:{
+    size:'小'|'標準'|'大';zoom:number;pdfContinuous?:boolean
+    aiEnabled?:boolean;aiModel?:string;aiEffort?:string
+    timer:boolean;keywords:boolean;remind:boolean
+  }
   lastBackup:number
   session?:Session
 }

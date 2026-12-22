@@ -33,6 +33,9 @@ function fixture(){
 test('ZIP backup round-trips settings, annotated attempts, draft and archived attachments',()=>{
   const study=fixture()
   study.settings.pdfContinuous=true
+  study.settings.aiEnabled=false
+  study.settings.aiModel='test-model-1.2'
+  study.settings.aiEffort='xhigh'
   const snapshot=structuredClone(study)
   const bytes=createBackup(study)
   const files=unzipSync(bytes)
@@ -68,6 +71,11 @@ test('No untrusted links, invalid references or out-of-range offsets survive res
     data=>{data.review.push('ap-test:2')},
     data=>{data.settings.timer=1},
     data=>{data.settings.pdfContinuous='false'},
+    data=>{data.settings.aiEnabled='true'},
+    data=>{data.settings.aiModel='--debug'},
+    data=>{data.settings.aiModel=['test-model']},
+    data=>{data.settings.aiEffort='high"'},
+    data=>{data.settings.aiEffort=false},
     data=>{data.session.current.qid=official.id},
     data=>{data.session.activePart=1},
     data=>{data.session.tasks[0].indexes=[-1]},
