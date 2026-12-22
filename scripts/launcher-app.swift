@@ -66,7 +66,7 @@ final class LauncherModel: ObservableObject {
         process.terminationHandler = { [weak self] ended in
             Task { @MainActor in
                 guard let self, !self.stoppingForQuit else { return }
-                self.fail("起動アプリの処理が終了しました。", "起動ログを確認してください。")
+                self.fail("起動アプリの処理が終了しました。", "起動ログを確認してください（終了コード \(ended.terminationStatus)）。")
             }
         }
         do {

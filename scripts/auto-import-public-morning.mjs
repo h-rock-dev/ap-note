@@ -410,7 +410,7 @@ async function main() {
   else console.log(status.message)
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (import.meta.main ?? (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)) {
   main().catch(async error=>{
     const status = {
       checkedAt:new Date().toISOString(), source:PAST_INDEX_URL, status:'check-failed',

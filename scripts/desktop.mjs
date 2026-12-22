@@ -110,4 +110,6 @@ async function main(){
   }
 }
 
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await main()
+// macOS can start us through /var -> /private/var or a normalized DMG path.
+// Node's module identity handles those aliases. Fall back on early Node 24.
+if(import.meta.main??(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)))await main()
