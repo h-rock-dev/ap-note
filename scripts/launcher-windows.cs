@@ -140,9 +140,10 @@ internal sealed class LauncherForm : Form
         return result.ToString();
     }
 
-    private static void CreateShortcut(string root, string node)
+    private static void CreateShortcut(string root, string node, string programs)
     {
-        string programs = Environment.GetEnvironmentVariable("AP_NOTE_PROGRAMS_DIR");
+        if (String.IsNullOrWhiteSpace(programs))
+            programs = Environment.GetEnvironmentVariable("AP_NOTE_PROGRAMS_DIR");
         if (String.IsNullOrWhiteSpace(programs))
             programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         if (String.IsNullOrWhiteSpace(programs))
@@ -168,6 +169,20 @@ internal sealed class LauncherForm : Form
         link.SetIconLocation(launcher, 0);
         link.SetDescription("過去問を解いて、復習を記録します。");
         file.Save(path, true);
+    }
+
+    private static void RemoveShortcut(string path, string expectedTarget)
+    {
+        if (!File.Exists(path)) return;
+        Type shellLink = Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"));
+        IShellLinkW link = (IShellLinkW)Activator.CreateInstance(shellLink);
+        IPersistFile file = (IPersistFile)link;
+        file.Load(path, 0);
+        StringBuilder target = new StringBuilder(32768);
+        const uint SLGP_RAWPATH = 4;
+        link.GetPath(target, target.Capacity, IntPtr.Zero, SLGP_RAWPATH);
+        if (String.Equals(target.ToString(), expectedTarget, StringComparison.OrdinalIgnoreCase))
+            File.Delete(path);
     }
 
     private void StartNode()
@@ -371,7 +386,27 @@ internal sealed class LauncherForm : Form
     {
         if (args.Length == 3 && args[0] == "--install")
         {
-            try { CreateShortcut(args[1], args[2]); }
+            try { CreateShortcut(args[1], args[2], null); }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error.Message);
+                Environment.ExitCode = 1;
+            }
+            return;
+        }
+        if (args.Length == 4 && args[0] == "--install")
+        {
+            try { CreateShortcut(args[1], args[2], args[3]); }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error.Message);
+                Environment.ExitCode = 1;
+            }
+            return;
+        }
+        if (args.Length == 3 && args[0] == "--remove-shortcut")
+        {
+            try { RemoveShortcut(args[1], args[2]); }
             catch (Exception error)
             {
                 Console.Error.WriteLine(error.Message);
