@@ -1,5 +1,7 @@
 # AP 演習ノート
 
+[インストーラーをダウンロード](https://github.com/h-rock-dev/ap-note/releases/latest) · [開発に参加する](CONTRIBUTING.md) · [不具合の報告・改善の提案](https://github.com/h-rock-dev/ap-note/issues/new/choose)
+
 応用情報技術者試験（AP）の過去問を自分のPCで解くWebアプリです。午前は四択の即時採点と問題別の解説、午後は原本の図表を見ながらの解答と自己採点ができます。通常の演習にログインは不要です。希望する場合は、ChatGPTにログインしたCodex CLIで記述式の採点・添削や四択の解説作成もできます。
 
 ![左側に原本PDF、右側に設問ごとの解答欄と字数表示が並ぶ記述式演習](docs/written.png)
@@ -8,29 +10,21 @@
 
 ## PCで起動する
 
-### 初回のセットアップ
+### 初回のインストール
 
-[Node.js](https://nodejs.org/ja) 24 以降と、Chrome または Edge などのブラウザを用意してください。プロジェクトは自分が書き込める場所に置きます。GitHub の **Code → Download ZIP** で展開するか、次のコマンドで取得します。
+次の表からPCに合ったインストーラーを1つダウンロードします。Node.jsは同梱されています。インストールから通常の演習まで、コマンド入力やログインは不要です。
 
-```sh
-git clone https://github.com/h-rock-dev/ap-note.git
-cd ap-note
-```
-
-| OS | 起動アプリの作成に必要なもの | 作成後の起動場所 |
+| お使いのPC | ダウンロード | インストールと起動 |
 | --- | --- | --- |
-| Windows 10 / 11 | Windows 標準の .NET Framework 4.x | スタートメニューの「AP 演習ノート」 |
-| Linux デスクトップ | Python 3.10 以降と Tkinter。Ubuntu / Debian は `sudo apt install python3-tk`、Fedora は `sudo dnf install python3-tkinter` | アプリ一覧の「AP 演習ノート」 |
-| macOS 13 以降 | Xcode または Command Line Tools | プロジェクトの隣の「AP 演習ノート.app」 |
+| Mac（Appleシリコン） | [Mac用 DMG](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-macOS-arm64.dmg) | DMGを開き、アプリを「Applications」にドラッグして開きます。 |
+| Mac（Intel） | [Intel Mac用 DMG](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-macOS-x86_64.dmg) | DMGを開き、アプリを「Applications」にドラッグして開きます。 |
+| Windows 10 / 11（x64） | [Windows用 EXE](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-Windows-x64.exe) | ダブルクリックしてインストールし、スタートメニューから開きます。 |
+| Ubuntu 22.04以降・Debian 12以降（amd64） | [Linux用 DEB](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-Linux-amd64.deb) | ソフトウェアのインストール用アプリで開き、導入後はアプリ一覧から開きます。 |
+| Fedora（x86_64） | [Linux用 RPM](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-Linux-x86_64.rpm) | 「ソフトウェア」で開いてインストールし、アプリ一覧から開きます。 |
 
-プロジェクトのフォルダーで次の2行を実行します。Windows ではコマンドプロンプトを使えます。
+MacはmacOS 13.5以降に対応します。Appleメニューの「このMacについて」で「チップ」がApple MシリーズならAppleシリコン版を選びます。LinuxはPython 3.10以降とTkinterをパッケージの依存関係として取得します。
 
-```sh
-npm ci
-npm run launcher
-```
-
-ユーザーごとに起動アプリを登録します。Windows ではタスクバー、Linux ではお気に入り、macOS では Dock にピン留めすると、次回から1クリックで起動できます。プロジェクトのフォルダーは削除せず、macOS では作成したアプリと同じ場所に置いてください。
+Mac版はDeveloper IDによる署名・公証を行っていません。Windows版も発行元の署名がないため、初回に警告が出る場合があります。入手元とファイルを確認し、信頼できる場合のみ開いてください。[Appleの案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)と[配布ページのチェックサム](https://github.com/h-rock-dev/ap-note/releases/latest/download/SHA256SUMS.txt)を参照できます。
 
 ### アプリから使う
 
@@ -40,9 +34,17 @@ npm run launcher
 
 学習記録はブラウザごとに保存されます。別のPCへ移す手順は[保存とバックアップ](#保存とバックアップ)を参照してください。AI連携を使うPCでは、別途 Codex CLI に ChatGPT でログインします。
 
-### ターミナルから使う
+### 更新・削除
 
-起動アプリを作成しない場合は、初回に `npm ci` を実行し、毎回 `npm start` で起動します。準備が終わったら [http://127.0.0.1:5173/](http://127.0.0.1:5173/) を開きます。終了するときは「保存して中断」してからターミナルで **Ctrl + C** を押します。通常の演習と自己採点はPDF取得後オフラインでも利用できます。
+更新時は起動ウィンドウの「終了」を押してから、新しいバージョンを同じ手順でインストールします。削除するときはMacでは「アプリケーション」からゴミ箱に移し、Windows・LinuxではOSのアプリ管理画面からアンインストールします。
+
+学習記録はブラウザ側に残ります。公式PDFや自動追加した問題は以下の場所に残るので、再インストール時に再利用できます。ソースコードから起動していた方が配布版に初めて移行するときは、PDFが改めてダウンロードされます。移行前にバックアップを取ってください。
+
+| OS | 配布版のPDFと自動追加データの保存場所 |
+| --- | --- |
+| Mac | `~/Library/Application Support/ap-note/data/` |
+| Windows | `%LOCALAPPDATA%\ap-note\data\` |
+| Linux | `~/.local/share/ap-note/data/`（`XDG_DATA_HOME` を指定した場合はその下の `ap-note/data/`） |
 
 ## 午前の解説を読む
 
@@ -129,12 +131,44 @@ AIボタンを押すと、その問題の画像と解答例、記述式の場合
 
 ## 起動時に困ったら
 
-- **PDFの取得が途中で止まった**　接続状況を確認して `npm start` を再実行します。取得済みのファイルは検証して再利用し、不足分だけを取得します。
-- **原本が一致しない**　表示されたファイルを `public/ipa/` から別の場所に移し、`npm run ipa:sync` を実行します。再取得しても一致しない場合はIPA側の更新が考えられます。取得元と検証情報を確認してください。
+- **PDFの取得が途中で止まった**　接続状況を確認して起動ウィンドウを閉じ、アプリを開き直します。取得済みのファイルは検証して再利用し、不足分だけを取得します。
+- **原本が一致しない**　アプリを閉じ、ログに表示されたファイルを別の場所に移してから、もう一度起動します。再取得しても一致しない場合はIPA側の更新が考えられます。取得元と検証情報を確認してください。
 - **ポート5173を使用中**　確認処理が進んでいる場合は完了を待ちます。別のアプリで使っている場合は、そのアプリの設定を確認してください。保存先を変えないため、ポートは固定しています。
 - **記録が見つからない**　最初に使ったURLとブラウザのプロファイルを確認してください。別の環境で使い始めた場合は、元の環境でバックアップを取り、新しい環境に復元します。
 
 ## 開発とテスト
+
+小さな修正や解説の改善も歓迎します。事前のIssue作成は不要です。[開発への参加手順](CONTRIBUTING.md)には、フォークからPR作成までの流れをまとめています。`npm ci` の後に `npm run check` を実行すれば、公式PDFを取得せずに型チェックとテストを実行できます。
+
+### ソースコードから使う場合
+
+[Node.js](https://nodejs.org/ja) 24 以降と、Chrome または Edge などのブラウザを用意してください。プロジェクトは自分が書き込める場所に置きます。GitHub の **Code → Download ZIP** で展開するか、次のコマンドで取得します。
+
+```sh
+git clone https://github.com/h-rock-dev/ap-note.git
+cd ap-note
+```
+
+| OS | 起動アプリの作成に必要なもの | 作成後の起動場所 |
+| --- | --- | --- |
+| Windows 10 / 11 | Windows 標準の .NET Framework 4.x | スタートメニューの「AP 演習ノート」 |
+| Linux デスクトップ | Python 3.10 以降と Tkinter。Ubuntu / Debian は `sudo apt install python3-tk`、Fedora は `sudo dnf install python3-tkinter` | アプリ一覧の「AP 演習ノート」 |
+| macOS 13.5 以降 | Xcode または Command Line Tools | プロジェクトの隣の「AP 演習ノート.app」 |
+
+プロジェクトのフォルダーで次の2行を実行します。Windows ではコマンドプロンプトを使えます。
+
+```sh
+npm ci
+npm run launcher
+```
+
+ユーザーごとに起動アプリを登録します。Windows ではタスクバー、Linux ではお気に入り、macOS では Dock にピン留めすると、次回から1クリックで起動できます。プロジェクトのフォルダーは削除せず、macOS では作成したアプリと同じ場所に置いてください。
+
+### ターミナルから使う
+
+起動アプリを作成しない場合は、初回に `npm ci` を実行し、毎回 `npm start` で起動します。準備が終わったら [http://127.0.0.1:5173/](http://127.0.0.1:5173/) を開きます。終了するときは「保存して中断」してからターミナルで **Ctrl + C** を押します。通常の演習と自己採点はPDF取得後オフラインでも利用できます。
+
+### 開発用コマンド
 
 React、TypeScript、Vite、PDF.js、IndexedDBを使っています。初回の `npm ci` でPDF表示に必要なフォントなどもローカルに配置されます。
 
@@ -145,6 +179,7 @@ React、TypeScript、Vite、PDF.js、IndexedDBを使っています。初回の 
 | `npm run launcher` | 利用中のOSに合わせて起動アプリを作成・登録 |
 | `npm run launcher:mac` | Mac用起動アプリを親フォルダーに再作成。Swiftを含むXcodeまたはCommand Line Toolsが必要 |
 | `npm run dev` | PDF取得済みの環境で開発サーバーを起動 |
+| `npm run check` | 原本PDFを使わないテストと型チェック。PRでも自動実行 |
 | `npm test` | PDF取得後に、問題索引・絞り込み・重要語句・バックアップをテスト |
 | `npm run test:ui` | 起動中のアプリをChromiumで操作し、解答、再開、採点、登録、復習、復元を検証 |
 | `npm run build` | 原本の確認、型チェック、配布用ファイルの生成 |
@@ -153,3 +188,7 @@ React、TypeScript、Vite、PDF.js、IndexedDBを使っています。初回の 
 ブラウザテストは `npm start` を実行したまま、別のターミナルで `npx playwright install chromium`、続いて `npm run test:ui` を実行します。必要に応じて `CHROME` にブラウザの実行ファイル、`BASE_URL` にテスト先を指定できます。毎回新しいブラウザ環境で実行し、結果を `test-results/` に出力します。
 
 索引生成用のPythonスクリプトは `scripts/` にあります。再生成する場合に限り、PyMuPDF 1.26.6、NumPy、SciPyが必要です。`morning.py` が午前の切り出し座標と正答を、`ipa_written.py` が午後の設問・解答例と原本の検証情報を生成します。過去の回答は問題IDと解答欄の位置を参照するため、索引の順序を変更する場合は既存データとの対応を確認してください。
+
+## ライセンス
+
+自作コードは[MITライセンス](LICENSE)で公開しています。IPAの問題・解答例・採点講評、それらに由来するデータや画面例、第三者のライブラリや素材にはそれぞれの利用条件が適用されます。[出典と適用範囲](NOTICE)をご確認ください。配布版には同梱ソフトウェアのライセンス表示も含めています。

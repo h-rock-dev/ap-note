@@ -1,0 +1,112 @@
+name: Installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 全OSの検証後、package.jsonのバージョンでGitHub Releasesに公開する
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.24.0
+      - run: npm ci
+      - run: npm run check
+      - run: npm run release:stage
+      - run: node tests/release-smoke.mjs
+      - name: Install packaging tools on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y dpkg-dev rpm python3-tk xvfb xauth desktop-file-utils
+      - name: Install NSIS on Windows
+        if: runner.os == 'Windows'
+        run: choco install nsis -y --no-progress
+      - name: Build installers and test the installed app
+        env:
+          AP_NOTE_DATA_DIR: ${{ github.workspace }}/release/AP 起動テスト
+          AP_NOTE_LAUNCHER_NO_BROWSER: '1'
+          AP_NOTE_LAUNCHER_QUIT_AFTER_READY: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            macOS) bash scripts/release/macos.sh ;;
+            Windows)
+              pwsh -NoProfile -File scripts/release/windows/build.ps1
+              pwsh -NoProfile -File scripts/release/windows/test.ps1
+              ;;
+            Linux)
+              bash scripts/release/linux/build.sh
+              bash scripts/release/linux/test.sh
+              ;;
+          esac
+      - name: Install and launch the RPM on Fedora
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/release:/release:ro" registry.fedoraproject.org/fedora:44 bash -ec '
+            dnf install -y --setopt=install_weak_deps=False /release/out/*.rpm xorg-x11-server-Xvfb xorg-x11-xauth
+            export AP_NOTE_LAUNCHER_NO_BROWSER=1 AP_NOTE_LAUNCHER_QUIT_AFTER_READY=1
+            export AP_NOTE_DATA_DIR="/release/AP 起動テスト"
+            timeout 60 xvfb-run -a /usr/bin/ap-note
+            rpm -e ap-note
+            test ! -e /opt/ap-note/node
+          '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-${{ matrix.os }}
+          path: release/out/AP-Note-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  publish:
+    needs: build
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: release/out
+      - name: Publish verified installers and SHA-256 checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(jq -r .version package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          assets=(AP-Note-macOS-arm64.dmg AP-Note-macOS-x86_64.dmg AP-Note-Windows-x64.exe AP-Note-Linux-amd64.deb AP-Note-Linux-x86_64.rpm)
+          cd release/out
+          for file in "${assets[@]}"; do test -s "$file"; done
+          sha256sum "${assets[@]}" > SHA256SUMS.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --title "AP 演習ノート $tag" \
+            --notes-file ../../docs/release.md "${assets[@]}" SHA256SUMS.txt
