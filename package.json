@@ -6,6 +6,7 @@
   "scripts": {
     "start": "npm run ipa:sync && npm run ipa:update && npm run dev",
     "ipa:update": "node scripts/auto-import-public-morning.mjs",
+    "launcher": "node scripts/install-launcher.mjs",
     "launcher:mac": "bash scripts/create-macos-launcher.sh",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "ipa:sync": "node scripts/sync-ipa.mjs",
