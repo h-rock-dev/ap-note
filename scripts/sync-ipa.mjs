@@ -1,11 +1,17 @@
 // Fetch only the IPA originals matching this release's question index.
 import { createHash, randomUUID } from 'node:crypto'
-import { constants, copyFile, readFile, unlink, writeFile } from 'node:fs/promises'
+import { constants, copyFile, mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import http from 'node:http'
+import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
+import { dataRoot, publicRoot, packaged } from '../server/paths.mjs'
 
-const file = name => new URL('../public/ipa/' + name, import.meta.url)
-const json = async name => JSON.parse(await readFile(file(name), 'utf8'))
+const file = name => new URL('ipa/' + name, dataRoot)
+// Installer smoke tests run the installed GUI with one local fixture, without
+// contacting IPA. Normal launches always use the bundled verification data.
+const testing = process.env.AP_NOTE_LAUNCHER_QUIT_AFTER_READY === '1' &&
+  process.env.AP_NOTE_LAUNCHER_NO_BROWSER === '1' && process.env.AP_NOTE_DATA_DIR
+const json = async name => JSON.parse(await readFile(new URL('ipa/'+name, testing ? dataRoot : publicRoot), 'utf8'))
 const matches = (bytes, entry) => bytes.length === entry.bytes &&
   createHash('sha256').update(bytes).digest('hex') === entry.sha256
 
@@ -39,6 +45,7 @@ async function download({name, url, entry}) {
 }
 
 async function sync() {
+  await mkdir(file(''), {recursive:true})
   const audit = await json('audit.json')
   const sources = await json('sources.json')
   const missing = []
@@ -54,7 +61,7 @@ async function sync() {
       throw new Error('PDF一覧を確認してください（' + name + '）')
     try {
       if (!matches(await readFile(file(name)), entry))
-        throw new Error('public/ipa/' + name + ' が原本と一致しません。別の場所に退避してから再実行してください。')
+        throw new Error(fileURLToPath(file(name)) + ' が原本と一致しません。別の場所に退避してから再実行してください。')
     } catch (err) {
       if (err.code !== 'ENOENT') throw err
       missing.push({name, url, entry})
@@ -85,6 +92,6 @@ async function sync() {
 
 sync().catch(err => {
   console.error(err.message)
-  console.error('取得済みのPDFはそのまま使えます。問題を解消して npm run ipa:sync を再実行してください。')
+  console.error('取得済みのPDFは保持しています。問題を解消して' + (packaged ? 'アプリを開き直してください。' : ' npm run ipa:sync を再実行してください。'))
   process.exitCode = 1
 })

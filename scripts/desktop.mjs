@@ -6,6 +6,7 @@ import {once} from 'node:events'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {projectId} from '../server/instance.mjs'
+import {packaged} from '../server/paths.mjs'
 
 const project=fileURLToPath(new URL('../',import.meta.url))
 const host='127.0.0.1'
@@ -31,12 +32,12 @@ async function isSameProject(root,port){
 }
 
 export async function startDesktop({root=project,port=5173,signal,prepareFiles=prepare}){
-  let vite
+  let vite,handler
   // Reserve the fixed origin before touching the PDF cache. A second click
   // during a download cannot start another importer or use a different port.
   const server=createServer((req,res)=>{
-    if(!vite)return res.writeHead(503,{'Retry-After':'2'}).end()
-    vite.middlewares(req,res)
+    if(!handler)return res.writeHead(503,{'Retry-After':'2'}).end()
+    handler(req,res)
   })
   const close=async()=>{
     server.close()
@@ -55,12 +56,18 @@ export async function startDesktop({root=project,port=5173,signal,prepareFiles=p
   try{
     await prepareFiles(root,signal)
     signal.throwIfAborted()
-    const {createServer:createVite}=await import('vite')
-    vite=await createVite({root,server:{host,port,strictPort:true,middlewareMode:true,hmr:{server}}})
-    signal.throwIfAborted()
-    // Complete the first transform before the window announces readiness.
-    await vite.transformRequest('/src/main.tsx')
-    await vite.waitForRequestsIdle()
+    if(packaged){
+      const {installedSite}=await import('../server/site.mjs')
+      handler=installedSite(root)
+    }else{
+      const {createServer:createVite}=await import('vite')
+      vite=await createVite({root,server:{host,port,strictPort:true,middlewareMode:true,hmr:{server}}})
+      signal.throwIfAborted()
+      // Complete the first transform before the window announces readiness.
+      await vite.transformRequest('/src/main.tsx')
+      await vite.waitForRequestsIdle()
+      handler=vite.middlewares
+    }
     signal.throwIfAborted()
     const bound=server.address().port
     if(!await isSameProject(root,bound))throw new Error('AP 演習ノートの起動を確認できませんでした。')

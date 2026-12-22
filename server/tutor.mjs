@@ -1,5 +1,7 @@
 import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises'
-import {join,resolve} from 'node:path'
+import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {dataRoot,publicRoot} from './paths.mjs'
 import {tmpdir} from 'node:os'
 import {preflight,preflightWithModels,listModels,askCodex,TutorError} from './codex.mjs'
 
@@ -63,9 +65,10 @@ export async function renderPages(q,cwd,signal){
     throw new TutorError('この問題形式ではAIを利用できません。')
   }
   const pdf=await import('pdfjs-dist/legacy/build/pdf.mjs')
-  const data=Uint8Array.from(await readFile(resolve('public'+q.pdf)))
-  const task=pdf.getDocument({data,standardFontDataUrl:resolve('public/pdfjs/standard_fonts')+'/',
-    cMapUrl:resolve('public/pdfjs/cmaps')+'/',cMapPacked:true,wasmUrl:resolve('public/pdfjs/wasm')+'/'})
+  const data=Uint8Array.from(await readFile(new URL(q.pdf.slice(1),dataRoot)))
+  const resource=name=>fileURLToPath(new URL('pdfjs/'+name,publicRoot))+'/'
+  const task=pdf.getDocument({data,standardFontDataUrl:resource('standard_fonts'),
+    cMapUrl:resource('cmaps'),cMapPacked:true,wasmUrl:resource('wasm')})
   const images=[]
   try{
     const doc=await task.promise
@@ -153,10 +156,10 @@ export function tutorMiddleware(run=tutor,checkPreflight=preflight,loadModels=li
         return send(200,modelsRequest?{models:result}:{ready:true})
       }
       const name=body?.qid?.includes('-pm-')?'written':'morning'
-      const bank=JSON.parse(await readFile(resolve('public',name+'.json'),'utf8'))
+      const bank=JSON.parse(await readFile(new URL(name+'.json',publicRoot),'utf8'))
       let q=bank.find(v=>v.id===body.qid)
       if(!q){
-        const extras=await readFile(resolve('public',name+'-extra.json'),'utf8').catch(()=>'[]')
+        const extras=await readFile(new URL(name+'-extra.json',dataRoot),'utf8').catch(()=>'[]')
         q=JSON.parse(extras).find(v=>v.id===body.qid)
       }
       if(!q)return send(400,{error:'この問題はAIに対応していません。'})

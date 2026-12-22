@@ -3,8 +3,8 @@
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 
-const root=new URL('../public/',import.meta.url)
-const known=JSON.parse(await readFile(new URL('written.json',root),'utf8'))
+import {dataRoot,publicRoot} from '../server/paths.mjs'
+const known=JSON.parse(await readFile(new URL('written.json',publicRoot),'utf8'))
 const reference=known.filter(q=>q.id.startsWith('2025r07a-'))
 const official='https://www.ipa.go.jp'
 export function findWrittenPapers(pages){
@@ -116,7 +116,7 @@ function score(pixels,pattern){
 
 export async function writtenPages(doc){
   if(doc.numPages<30||doc.numPages>100)throw Error('問題冊子が想定外の形式です。')
-  const template=await withPdf(await readFile(new URL('ipa/2025r07a_ap_pm_qs.pdf',root)),async d=>glyph(await margin(d,6)))
+  const template=await withPdf(await readFile(new URL('ipa/2025r07a_ap_pm_qs.pdf',dataRoot)),async d=>glyph(await margin(d,6)))
   const starts=[]
   for(let n=4;n<doc.numPages;n++){
     const confidence=score(await margin(doc,n),template)
@@ -144,7 +144,7 @@ export async function indexWritten(period,term,source,bytes){
 export async function importWritten(pages,status,options={}){
   const {fetchOfficial,periodLabel,writeJson}=await import('./auto-import-public-morning.mjs')
   const get=options.get??(url=>fetchOfficial(url,'pdf'))
-  const base=options.base??root
+  const base=options.base??dataRoot
   const index=new URL('written-extra.json',base)
   let extra=[]
   try{extra=JSON.parse(await readFile(index,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}

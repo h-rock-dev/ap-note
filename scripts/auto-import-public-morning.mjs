@@ -5,11 +5,12 @@ import {access, mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs'
+import {dataRoot} from '../server/paths.mjs'
 
 export const PAST_INDEX_URL = 'https://www.ipa.go.jp/shiken/mondai-kaiotu/index.html'
-export const AUTO_PDF_ROOT = new URL('../public/ipa/auto/', import.meta.url)
-export const EXTRA_INDEX_URL = new URL('../public/morning-extra.json', import.meta.url)
-export const STATUS_URL = new URL('../public/ipa/update-status.json', import.meta.url)
+export const AUTO_PDF_ROOT = new URL('ipa/auto/', dataRoot)
+export const EXTRA_INDEX_URL = new URL('morning-extra.json', dataRoot)
+export const STATUS_URL = new URL('ipa/update-status.json', dataRoot)
 const OFFICIAL_HOST = 'www.ipa.go.jp'
 const maxPdfBytes = 128 * 1024 * 1024
 const timeoutMs = 12_000
@@ -206,7 +207,7 @@ function detectMarkers(image,template) {
 
 export async function locateQuestionPages(questionBytes,period) {
   const questionTask=getDocument({data:new Uint8Array(questionBytes),useSystemFonts:true})
-  const templateTask=getDocument({data:new Uint8Array(await readFile(new URL('../public/ipa/2025r07a_ap_am_qs.pdf',import.meta.url))),useSystemFonts:true})
+  const templateTask=getDocument({data:new Uint8Array(await readFile(new URL('ipa/2025r07a_ap_am_qs.pdf',dataRoot))),useSystemFonts:true})
   let questionDocument,templateDocument
   try {
     ;[questionDocument,templateDocument]=await Promise.all([questionTask.promise,templateTask.promise])
