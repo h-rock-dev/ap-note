@@ -112,7 +112,7 @@ export async function tutor(q,body,signal,dependencies={}) {
     const images=await render(q,cwd,signal)
     const result=await ask(cwd,plan.prompt,plan.schema,images,signal,selection)
     return validateResult(q,plan,result)
-  }finally{await rm(cwd,{recursive:true,force:true})}
+  }finally{await rm(cwd,{recursive:true,force:true,maxRetries:5})}
 }
 
 export function tutorMiddleware(run=tutor,checkPreflight=preflight,loadModels=listModels,setup=setupCodex){
@@ -165,7 +165,7 @@ export function tutorMiddleware(run=tutor,checkPreflight=preflight,loadModels=li
         let result
         try{
           result=await check(cwd,controller.signal)
-        }finally{await rm(cwd,{recursive:true,force:true})}
+        }finally{await rm(cwd,{recursive:true,force:true,maxRetries:5})}
         return send(200,modelsRequest?{models:result}:{ready:true})
       }
       const name=body?.qid?.includes('-pm-')?'written':'morning'

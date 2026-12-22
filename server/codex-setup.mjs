@@ -78,5 +78,5 @@ export async function setupCodex(action,signal,{
     if(login&&timeout.aborted)throw new TutorError('ログインの待ち時間を過ぎました。もう一度お試しください。')
     if(login&&error instanceof TutorError)throw error
     throw new TutorError(login?loginError:'Codex CLI の状態を確認できませんでした。')
-  }finally{await rm(cwd,{recursive:true,force:true})}
+  }finally{await rm(cwd,{recursive:true,force:true,maxRetries:5})}
 }

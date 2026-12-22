@@ -99,6 +99,7 @@ function connectAppServer(cwd,signal,timeout=15000) {
   const proc=spawn(cli.command,[...cli.args,'app-server','--stdio'],{
     env:cliEnv(),cwd,timeout,signal,stdio:['pipe','pipe','ignore'],shell:false,windowsHide:true
   })
+  const closed=new Promise(resolve=>proc.once('close',resolve))
   // Requests are sequential. Notifications can arrive between replies.
   const lines=createInterface({input:proc.stdout})
   const replies=lines[Symbol.asyncIterator]()
@@ -133,9 +134,11 @@ function connectAppServer(cwd,signal,timeout=15000) {
       }
     },
     notify(method,params={}){send(method,params)},
-    close(){
+    async close(){
+      // Windows locks the working directory until the CLI has actually exited.
       proc.stdin.end()
-      if(signal.aborted)proc.kill()
+      const force=setTimeout(()=>proc.kill('SIGKILL'),3000).unref()
+      try{await closed}finally{clearTimeout(force)}
     }
   }
 }
@@ -146,7 +149,7 @@ export async function withAppServer(cwd,signal,createClient=connectAppServer,run
     await client.request('initialize',{clientInfo:{name:'ap_note',title:'AP 演習ノート',version:manifest.version}})
     client.notify('initialized',{})
     return await run(client)
-  }finally{client.close()}
+  }finally{await client.close()}
 }
 
 const modelIdPattern=/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/

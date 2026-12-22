@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Readable} from 'node:stream'
 import {EventEmitter} from 'node:events'
+import {existsSync} from 'node:fs'
+import {setTimeout as delay} from 'node:timers/promises'
 import {authorizationUrl,setupCodex} from '../server/codex-setup.mjs'
 import {managedCodexPath} from '../server/codex-install.mjs'
 import {tutorMiddleware} from '../server/tutor.mjs'
@@ -45,6 +47,21 @@ test('Inspection never installs or opens a browser, installation never starts si
   assert.deepEqual(events,[])
   assert.deepEqual(await setupCodex('install',signal,deps),{installed:true,loggedIn:false,managed:true})
   assert.deepEqual(events,['install','initialize','account/read','close'])
+})
+test('Setup keeps the working directory until the CLI releases it',async()=>{
+  const {deps}=fixture({present:true})
+  const create=deps.createClient
+  let directory,existedDuringClose=false
+  deps.createClient=cwd=>{
+    directory=cwd
+    return {...create(),async close(){
+      await delay(20)
+      existedDuringClose=existsSync(cwd)
+    }}
+  }
+  await setupCodex('inspect',signal,deps)
+  assert.equal(existedDuringClose,true)
+  assert.equal(existsSync(directory),false)
 })
 test('ChatGPT login checks completion and the account and returns only booleans',async()=>{
   const {deps,events}=fixture({present:true})
