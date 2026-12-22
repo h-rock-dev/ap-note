@@ -40,8 +40,9 @@ function Home({app}:{app:AppProps}){
   const week=new Date(now)
   week.setDate(week.getDate()-(week.getDay()+6)%7);week.setHours(0,0,0,0)
   const seconds=summary(attempts.filter(a=>a.time>=+week)).seconds
+  const explanations=<button className="btn" onClick={()=>go('manage','morning')}><BookOpen size={17}/>午前の解説</button>
   if(!attempts.length&&!drafts)return <>
-    <div className="page-title"><h1>ホーム</h1></div>
+    <div className="page-title"><h1>ホーム</h1>{explanations}</div>
     <div className="card welcome"><BookOpen size={64} strokeWidth={1.7} color="var(--blue)"/>
       <h2>最初の演習を始めましょう</h2>
       <p>分野を選んで解答すると、学習記録と復習待ちの問題がここに表示されます。</p>
@@ -56,7 +57,8 @@ function Home({app}:{app:AppProps}){
   ] as const
   const backupDue=data.settings.remind&&attempts.length>0&&Date.now()-(data.lastBackup||attempts[attempts.length-1].time)>=7*864e5
   return <>
-    <div className="page-title"><div className="flex items-baseline gap-6"><h1>ホーム</h1><small>{labelDate(now)}</small></div><button className="btn primary" onClick={()=>go('fields')}>演習を始める <ArrowRight size={16}/></button></div>
+    <div className="page-title"><div className="flex items-baseline gap-6"><h1>ホーム</h1><small>{labelDate(now)}</small></div>
+      <div className="flex flex-wrap gap-3">{explanations}<button className="btn primary" onClick={()=>go('fields')}>演習を始める <ArrowRight size={16}/></button></div></div>
     {backupDue&&<div className="hint amber">学習データを定期的に保存しましょう。<button className="text-link" onClick={()=>go('backup')}>バックアップを作成</button></div>}
     <div className="resume">
       <section><div className="flex items-center gap-3"><BookOpen size={20} color="#74c3fb"/>{resume?'前回の続き':'最近の演習'}</div>

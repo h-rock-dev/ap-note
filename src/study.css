@@ -89,6 +89,7 @@
 .filter-columns aside .text-link{margin:18px auto 0;display:flex;color:var(--sub)}
 .hint{display:flex;align-items:center;gap:12px;background:var(--tint);color:var(--blue);border-radius:6px;font-weight:500;margin-top:20px;padding:13px 17px}
 .hint.amber{background:#fff3da;color:var(--gold);margin:0 0 18px;flex-wrap:wrap}
+.hint+.study-tools{margin-top:18px}
 .no-matches{color:var(--gold);margin:18px 0}
 @media(max-height:820px){.welcome h2{margin:26px 0 22px}.actions{margin:50px 0}.metric{min-height:92px;padding-block:13px;gap:6px}.resume{min-height:144px;padding-block:18px}.resume h2{margin:12px 0}.field-card{min-height:120px;gap:14px;padding-bottom:21px}}
 @media(max-width:1210px){.study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-row{grid-template-columns:1fr}.home-grid td,.home-grid th{padding-inline:10px}.resume-end{gap:16px}.metric{padding-inline:13px}}

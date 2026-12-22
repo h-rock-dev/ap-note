@@ -1,0 +1,15 @@
+.ap-tutor {display:grid;gap:13px;min-width:0}
+.ap-tutor .btn {width:100%;min-height:40px;height:auto;white-space:normal}
+.ap-references {display:grid;gap:7px}
+.ap-references>a {display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500;line-height:1.6;padding:9px 12px;background:var(--light);border:1px solid var(--line);border-radius:6px}
+.mg-preview .ap-tutor :is(p,h3) {margin-bottom:0}
+.nt-section .ap-tutor {margin:16px 0}
+.ex-explanation p {white-space:pre-wrap;overflow-wrap:anywhere}
+.ap-reader {width:min(900px,96vw);height:min(94dvh,1060px);max-height:none;max-width:none;margin:auto;overflow:hidden;color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.ap-reader[open] {display:flex;flex-direction:column}
+.ap-reader::backdrop {background:rgba(12,29,51,.48)}
+.ap-reader-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
+.ap-reader-tools div {flex:1}
+.ap-reader-tools small {display:block}
+.ap-reader-tools a,.ap-reader-tools button {display:flex;align-items:center;gap:5px;padding:6px;border:0}
+.ap-reader iframe {flex:1;width:100%;min-height:0;border:0}

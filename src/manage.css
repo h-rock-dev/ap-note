@@ -112,6 +112,7 @@ body:has(.mg dialog[open]) { overflow:hidden; }
 .mg-preview-foot { background:white; border-top:1px solid var(--line); padding-inline:5.4%; gap:14px; }
 .mg-preview-foot span { color:var(--mut); font-size:13px; margin:0 auto 0 10px; }
 .mg-preview-foot .btn { min-width:162px; }
+.mg-preview-foot>div .btn { min-width:0; width:40px; padding:0; }
 .mg-preview-foot .btn.primary { min-width:216px; height:44px; }
 @media(max-width:1180px) {
   .mg-filters .tabs button { min-width:85px; }
@@ -134,7 +135,7 @@ body:has(.mg dialog[open]) { overflow:hidden; }
   .mg .page-title .btn,.mg form .page-title .btn { flex:1; min-width:auto; }
   .mg .mg-actions { gap:8px; }
   .mg .mg-filters .tabs { width:100%; }
-  .mg .mg-filters .tabs button { flex:1; min-width:0; }
+  .mg .mg-filters .tabs button { flex:1; min-width:0; padding-inline:5px; font-size:13px; }
   .mg-option { grid-template-columns:16px minmax(0,1fr) 100px; gap:8px; }
   .mg-delete .btn { flex:1; min-width:0; }
   .mg-preview-head { gap:10px; padding-inline:14px; }

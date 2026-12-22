@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ArrowLeft, CheckCircle, ChevronLeft, ChevronRight, MessageSquare, X } from 'lucide-react'
 import { key, modeLabel, topics } from './types'
+import { ChoiceHelp } from './Tutor'
 import type { AppProps, Mode, Part, Question, StudyData } from './types'
 import './manage.css'
 
@@ -15,7 +16,7 @@ const writtenPart = (): Part => ({ label:'設問 1', answer:'', keywords:[], lim
 const choicePart = (): Part => ({ label:'問 1', answer:'', choices:['','','',''] })
 
 export default function Manage(props: AppProps) {
-  if (props.route==='manage') return <ProblemList {...props} />
+  if (props.route==='manage') return <ProblemList key={props.arg} {...props} />
   const existing=props.data.custom.find(q=>q.id===props.arg)
   if(!existing && !['written','choice'].includes(props.arg)) {
     return <div className="card mg-empty">この問題は見つかりません。<button className="btn" onClick={()=>props.go('manage')}>問題管理へ</button></div>
@@ -23,23 +24,34 @@ export default function Manage(props: AppProps) {
   return <Editor key={props.arg} {...props} existing={existing}/>
 }
 
-function ProblemList({questions,go,start,data}:AppProps) {
-  const [source,setSource]=useState(0)
+function ProblemList({questions,go,start,data,update,arg}:AppProps) {
+  const [source,setSource]=useState(arg==='morning'?3:0)
   const [search,setSearch]=useState('')
   const [field,setField]=useState('')
   const [page,setPage]=useState(0)
   const [preview,setPreview]=useState<Question>()
-  const query=normalized(search)
+  const query=search.trim().split(/\s+/).map(normalized).filter(Boolean)
   const results=[...data.custom,...questions.filter(q=>!q.custom)].filter(q=>{
     if (source===1 && (q.custom||q.sample)) return false
     if (source===2 && !q.custom) return false
+    if (source===3 && (q.custom||q.mode!=='choice')) return false
     if (field && q.field!==field) return false
-    return !query||normalized([q.title,q.field,modeLabel(q),q.term,q.year,q.number?'問'+q.number:'',q.text].join(' ')).includes(query)
+    if(!query.length)return true
+    const content=normalized([q.title,q.field,modeLabel(q),q.term,q.year,q.number?'問'+q.number:'',q.text,
+      q.mode==='choice'?q.parts[0].explanation:''].join(' '))
+    return query.every(word=>content.includes(word))
   })
   const count=Math.ceil(results.length/pageSize)
   const current=Math.min(page,Math.max(count-1,0))
   const offset=current*pageSize
   const open=(q:Question)=> q.custom ? setPreview(q) : start([{qid:q.id}])
+  const position=preview?results.findIndex(q=>q.id===preview.id):-1
+  const move=(delta:number)=>{
+    const next=position+delta
+    if(position<0||!results[next])return
+    setPage(Math.floor(next/pageSize))
+    setPreview(results[next])
+  }
   return <div className="mg">
     <div className="page-title">
       <h1>問題管理</h1>
@@ -49,13 +61,13 @@ function ProblemList({questions,go,start,data}:AppProps) {
       </div>
     </div>
     <div className="mg-filters">
-      <div className="tabs">{['すべて','IPA 過去問','自作問題'].map((s,i)=>
+      <div className="tabs">{['すべて','IPA 過去問','自作問題','午前の解説'].map((s,i)=>
         <button key={s} className={i===source?'active':''} aria-pressed={i===source}
-          onClick={()=>{setPage(0);setSource(i)}}>{s}</button>)}</div>
+          onClick={()=>{setPage(0);if(i===3)setField('');setSource(i)}}>{s}</button>)}</div>
       <input type="search" aria-label="問題名・年度で検索" placeholder="問題名・年度で検索" value={search} onChange={e=>{setPage(0);setSearch(e.target.value)}}/>
       <select aria-label="分野で絞り込み" value={field} onChange={e=>{setPage(0);setField(e.target.value)}}>
         <option value="">すべての分野</option>
-        {fields(questions).map(s=><option key={s}>{s}</option>)}
+        {(source===3?[...new Set(questions.filter(q=>!q.custom&&q.mode==='choice').map(q=>q.field))]:fields(questions)).map(s=><option key={s}>{s}</option>)}
       </select>
     </div>
     <div className="card mg-table">
@@ -63,10 +75,11 @@ function ProblemList({questions,go,start,data}:AppProps) {
         <thead><tr><th>問題名</th><th>形式</th><th>分野</th><th>出典</th><th>操作</th></tr></thead>
         <tbody>
           {results.slice(offset,offset+pageSize).map(q=><tr key={q.id}>
-            <td><button type="button" onClick={()=>open(q)}>{q.term?q.term+'　'+(q.mode==='choice'?'午前':'午後')+' 問'+q.number:q.title}</button></td>
+            <td><button type="button" onClick={()=>source===3?setPreview(q):open(q)}>{q.term?q.term+'　'+(q.mode==='choice'?'午前':'午後')+' 問'+q.number:q.title}</button></td>
             <td>{modeLabel(q)}</td><td>{q.field}</td>
             <td><span className={'badge '+(q.custom?'mg-blue':'mg-gray')}>{q.custom?'自作':q.sample?'例題':'IPA'}</span></td>
-            <td><button className="mg-text" onClick={()=>open(q)}>開く</button>
+            <td><button className="mg-text" onClick={()=>open(q)}>{source===3?'演習':'開く'}</button>
+              {!q.custom&&q.mode==='choice'&&<button className="mg-text" onClick={()=>setPreview(q)}>解説</button>}
               {q.custom&&<button className="mg-text" onClick={()=>go('edit',q.id)}>編集</button>}</td>
           </tr>)}
         </tbody>
@@ -80,8 +93,13 @@ function ProblemList({questions,go,start,data}:AppProps) {
           </>}
         </div>}
     </div>
-    <div className="mg-info"><MessageSquare size={18}/>IPA の公開問題は年度別演習からも参照できます。自作問題は端末内に保存されます。</div>
-    {preview&&<Preview q={preview} zoom={data.settings.zoom} onBack={()=>setPreview(undefined)} onEdit={()=>go('edit',preview.id)} onStart={()=>start([{qid:preview.id}])}/>}
+    <div className="mg-info"><MessageSquare size={18}/>{source===3?'問題名を押すと正答と解説を確認できます。閲覧のみの場合は学習記録に残りません。':'IPA の公開問題は年度別演習からも参照できます。自作問題は端末内に保存されます。'}</div>
+    {preview&&(preview.custom?
+      <Preview q={preview} zoom={data.settings.zoom} onBack={()=>setPreview(undefined)} onEdit={()=>go('edit',preview.id)} onStart={()=>start([{qid:preview.id}])}/>:
+      <MorningPreview key={preview.id} q={preview} data={data} update={update}
+        previous={source===3&&position>0?()=>move(-1):undefined}
+        next={source===3&&position>=0&&position<results.length-1?()=>move(1):undefined}
+        close={()=>setPreview(undefined)} run={()=>{setPreview(undefined);start([{qid:preview.id}])}}/>)}
   </div>
 }
 
@@ -93,6 +111,37 @@ function useDialog() {
     return ()=>dlg.close()
   },[])
   return ref
+}
+
+function MorningPreview({q,data,update,close,run,previous,next}:Pick<AppProps,'data'|'update'>&{
+  q:Question;close:()=>void;run:()=>void;previous?:()=>void;next?:()=>void
+}){
+  const ref=useDialog()
+  const part=q.parts[0]
+  return <dialog ref={ref} className="mg-preview" onCancel={close} aria-label="午前の解説">
+    <div className="mg-preview-head">
+      <button aria-label="一覧に戻る" onClick={close}><ArrowLeft size={20}/></button>
+      <h2>午前の解説</h2><span>{q.title}</span>
+      <button aria-label="閉じる" onClick={close}><X size={20}/></button>
+    </div>
+    <div className="mg-preview-grid four">
+      <section className="card"><h2>{q.field}　問{q.number}</h2>
+        <div className="mg-preview-pad"><Suspense fallback="問題を読み込んでいます…"><Pdf q={q} zoom={data.settings.zoom}/></Suspense></div>
+      </section>
+      <section className="card"><h2>正答　{part.answer}</h2><div className="mg-preview-pad">
+        {part.explanation&&<p>{part.explanation}</p>}
+        <ChoiceHelp q={q} data={data} update={update}/>
+      </div></section>
+    </div>
+    <div className="mg-preview-foot"><button className="btn" onClick={close}>一覧に戻る</button>
+      {(previous||next)&&<div className="flex gap-1">
+        <button className="btn" aria-label="前の解説" title="前の解説" disabled={!previous} onClick={previous}><ChevronLeft size={17}/></button>
+        <button className="btn" aria-label="次の解説" title="次の解説" disabled={!next} onClick={next}><ChevronRight size={17}/></button>
+      </div>}
+      <span>解説の閲覧は演習回数に含まれません。</span>
+      <button className="btn primary" onClick={run}>この問題を解く →</button>
+    </div>
+  </dialog>
 }
 
 function Remove({q,cancel,confirm}:{q:Question;cancel:()=>void;confirm:()=>void}){

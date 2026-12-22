@@ -337,7 +337,7 @@ button.ex-result-row:hover {background:var(--ex-tint)}
   .ex-options:not(.compact) button {min-height:58px;gap:8px;padding:10px;flex-wrap:wrap}
   .ex-options.compact {gap:4px}
   .ex-options.compact button {padding:5px}
-  .ex-options.compact button small {white-space:normal}
+  .ex-options.compact button small {white-space:normal;flex-shrink:1;line-height:1.4}
   .ex-note-edit .btn {padding:6px 9px;font-size:13px}
   .ex-annotate span {flex-basis:72%}
   .ex-annotate .btn {width:100%}

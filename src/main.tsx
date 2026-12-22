@@ -143,7 +143,11 @@ async function readBank(name:string):Promise<Question[]>{
   if(!response.ok)throw new Error(name+' の問題データを取得できませんでした。')
   const records=await response.json()
   if(!Array.isArray(records)||!records.length)throw new Error('問題データを確認してください。')
-  return mergeCatalog(records,await optionalFile<Question[]>(name+'-extra'))
+  const [extra,texts]=await Promise.all([
+    optionalFile<Question[]>(name+'-extra'),
+    name==='morning'?optionalFile<Record<string,string>>('explanations'):undefined
+  ])
+  return mergeCatalog(records,extra,texts)
 }
 Promise.all([loadStudy(),readBank('written'),readBank('morning')])
   .then(([initial,a,b])=>root.render(<App initial={initial} bank={[...a,...b]}/>))

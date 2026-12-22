@@ -4,6 +4,7 @@ import { key, grades, short, type AppProps, type Annotation, type Attempt, type 
 import { makeAttempt } from './model'
 import { checkKeywords, charCount, defaultKeywords, mistakeTags } from './keywords'
 import Pdf from './Pdf'
+import {ChoiceHelp} from './Tutor'
 import './exam.css'
 
 type ExamProps = AppProps & { session:Session; q:Question }
@@ -504,6 +505,7 @@ function Choice({q,session:s,data,update,changeItem,finish,onPause}:Controls) {
             {ok?'○　正解です':'×　不正解です'}　 正答　{part.answer}　{part.choices?.[kana.indexOf(part.answer)]}
           </div>
           {part.explanation&&<div className="ex-explanation"><h3>解説</h3><p>{part.explanation}</p></div>}
+          <ChoiceHelp q={q} data={data} update={update}/>
           {prev&&<p className="ex-prior-choice">前回の解答　{prev.value}　{prev.grade&&grades[prev.grade]}{prev.memo&&<><br/>{prev.memo}</>}</p>}
           <Memo item={item} set={patch=>changeItem(item,patch)}/>
           {!ok?<button className="btn" onClick={()=>finish(true)}>メモを保存して復習へ</button>:

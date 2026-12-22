@@ -4,6 +4,7 @@ import { grades, key, modeLabel, short } from './types'
 import type { Annotation, AppProps, Attempt, Question, ResponseItem, Task } from './types'
 import { checkKeywords, defaultKeywords, mistakeTags } from './keywords'
 import Pdf from './Pdf'
+import {ChoiceHelp} from './Tutor'
 import './notes.css'
 
 type RecordItem = { q: Question; a: Attempt; item: ResponseItem }
@@ -393,6 +394,7 @@ function Detail({app,record,archived}: {app:AppProps;record:RecordItem;archived:
         <h2>{q.mode==='choice'?'正答':'解答例'}</h2>
         <MarkedAnswer record={record} side="model" onSelectRange={setSelection}/>
         {part.explanation&&<p className="nt-wrap">{part.explanation}</p>}
+        {q.mode==='choice'&&<ChoiceHelp q={q} data={data} update={update}/>}
         {q.answerPdf&&<a className="nt-link" href={q.answerPdf+'#page='+(q.answerPage||1)} target="_blank" rel="noreferrer">IPA 解答例を開く ↗</a>}
       </div>
       <KeywordList app={app} record={record}/>
