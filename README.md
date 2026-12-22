@@ -19,7 +19,7 @@ cd ap-note
 
 | OS | 起動アプリの作成に必要なもの | 作成後の起動場所 |
 | --- | --- | --- |
-| Windows 10 / 11 | Windows 標準の .NET Framework 4.x と Windows PowerShell | スタートメニューの「AP 演習ノート」 |
+| Windows 10 / 11 | Windows 標準の .NET Framework 4.x | スタートメニューの「AP 演習ノート」 |
 | Linux デスクトップ | Python 3.10 以降と Tkinter。Ubuntu / Debian は `sudo apt install python3-tk`、Fedora は `sudo dnf install python3-tkinter` | アプリ一覧の「AP 演習ノート」 |
 | macOS 13 以降 | Xcode または Command Line Tools | プロジェクトの隣の「AP 演習ノート.app」 |
 

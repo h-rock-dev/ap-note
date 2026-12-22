@@ -24,24 +24,6 @@ function hash(bytes) {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
-export function quoteWindowsArgument(value) {
-  const input = String(value)
-  let result = '"'
-  let slashes = 0
-  for (const character of input) {
-    if (character === '\\') {
-      slashes++
-    } else if (character === '"') {
-      result += '\\'.repeat(slashes * 2 + 1) + '"'
-      slashes = 0
-    } else {
-      result += '\\'.repeat(slashes) + character
-      slashes = 0
-    }
-  }
-  return result + '\\'.repeat(slashes * 2) + '"'
-}
-
 function compilerPath(env, exists) {
   const windowsDir = env.WINDIR || env.SystemRoot
   if (!windowsDir || !win32.isAbsolute(windowsDir)) {
@@ -54,30 +36,6 @@ function compilerPath(env, exists) {
     throw new Error('.NET Framework 4.x の C# コンパイラーが見つかりません。Windows の標準機能を確認してください。')
   }
   return compiler
-}
-
-export function windowsShortcutCommand() {
-  return [
-    "$ErrorActionPreference = 'Stop'",
-    '$programs = $env:AP_NOTE_PROGRAMS_DIR',
-    "if ([String]::IsNullOrWhiteSpace($programs)) { $programs = Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs' }",
-    'New-Item -ItemType Directory -Force -Path $programs | Out-Null',
-    "$path = Join-Path $programs 'AP 演習ノート.lnk'",
-    '$shell = New-Object -ComObject WScript.Shell',
-    'if (Test-Path -LiteralPath $path) {',
-    '  $previous = $shell.CreateShortcut($path)',
-    '  if (-not [String]::Equals([IO.Path]::GetFullPath($previous.TargetPath), [IO.Path]::GetFullPath($env:AP_NOTE_LAUNCHER), [StringComparison]::OrdinalIgnoreCase)) {',
-    "    throw 'AP 演習ノートの既存ショートカットが別のアプリを参照しています。上書きしません。'",
-    '  }',
-    '}',
-    '$shortcut = $shell.CreateShortcut($path)',
-    '$shortcut.TargetPath = $env:AP_NOTE_LAUNCHER',
-    '$shortcut.Arguments = $env:AP_NOTE_ARGUMENTS',
-    '$shortcut.WorkingDirectory = $env:AP_NOTE_ROOT',
-    "$shortcut.IconLocation = $env:AP_NOTE_LAUNCHER + ',0'",
-    "$shortcut.Description = '過去問を解いて、復習を記録します。'",
-    '$shortcut.Save()',
-  ].join('\n')
 }
 
 export async function installWindows({
@@ -142,20 +100,6 @@ export async function installWindows({
     ], {windowsHide:true, maxBuffer:1024*1024, env})
     if (!(await existingFile(temporaryExe))) throw new Error('起動アプリのコンパイル結果が作成されませんでした。')
 
-    const launcherArguments = [projectRoot, node].map(quoteWindowsArgument).join(' ')
-    const shortcutEnv = {
-      ...env,
-      AP_NOTE_LAUNCHER: outputExe,
-      AP_NOTE_ARGUMENTS: launcherArguments,
-      AP_NOTE_ROOT: projectRoot,
-    }
-    await execFileImpl('powershell.exe', [
-      '-NoProfile',
-      '-NonInteractive',
-      '-Command',
-      windowsShortcutCommand(),
-    ], {windowsHide:true, maxBuffer:1024*1024, env:shortcutEnv})
-
     const bytes = await readFile(temporaryExe)
     await rename(temporaryExe, outputExe)
     await writeFile(markerPath, JSON.stringify({
@@ -164,6 +108,7 @@ export async function installWindows({
       root:projectRoot,
       sha256:hash(bytes),
     }) + '\n', {encoding:'utf8'})
+    await execFileImpl(outputExe, ['--install', projectRoot, node], {windowsHide:true, timeout:15000, env})
     return outputExe
   } catch (error) {
     if (error.stdout) console.error(error.stdout)

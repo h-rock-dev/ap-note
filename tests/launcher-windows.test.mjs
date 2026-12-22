@@ -3,22 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtemp,mkdir,readFile,rm,writeFile,stat} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {installWindows,quoteWindowsArgument,windowsShortcutCommand} from '../scripts/install-windows.mjs'
-
-test('Windows argument quoting preserves spaces, quotes and trailing separators',()=>{
-  assert.equal(quoteWindowsArgument('C:\\Apps\\AP 演習\\'), String.raw`"C:\Apps\AP 演習\\"`)
-  assert.equal(quoteWindowsArgument('C:\\Apps\\AP "Test"'), String.raw`"C:\Apps\AP \"Test\""`)
-})
-
-test('Start menu shortcut script reads paths from the environment and refuses unrelated shortcuts',()=>{
-  const command=windowsShortcutCommand()
-  assert.ok(command.includes('\n'))
-  assert.ok(command.includes('Test-Path -LiteralPath $path'))
-  assert.ok(command.includes('[IO.Path]::GetFullPath($previous.TargetPath)'))
-  assert.ok(command.includes("$shortcut.IconLocation = $env:AP_NOTE_LAUNCHER + ',0'"))
-  assert.ok(command.includes('$shortcut.Arguments = $env:AP_NOTE_ARGUMENTS'))
-  assert.ok(command.includes('AP_NOTE_PROGRAMS_DIR'))
-})
+import {installWindows} from '../scripts/install-windows.mjs'
 
 test('Windows installer compiles the GUI and creates a per-user shortcut with Unicode paths',async()=>{
   const root=await mkdtemp(join(tmpdir(),'AP 演習 ノート '))
@@ -40,7 +25,10 @@ test('Windows installer compiles the GUI and creates a per-user shortcut with Un
         const output=args.find(arg=>arg.startsWith('/out:'))?.slice('/out:'.length)
         assert.ok(output)
         await writeFile(output,'compiled launcher')
-      }else assert.equal(file,'powershell.exe')
+      }else{
+        assert.equal(file,join(dir,'APNoteLauncher.exe'))
+        assert.equal(await readFile(file,'utf8'),'compiled launcher')
+      }
       return {stdout:'',stderr:''}
     }
     const env={WINDIR:'C:\\Windows',AP_NOTE_PROGRAMS_DIR:join(root,'Start Menu')}
@@ -61,13 +49,9 @@ test('Windows installer compiles the GUI and creates a per-user shortcut with Un
     assert.ok(compiler.args.includes('/reference:System.Drawing.dll'))
     assert.ok(compiler.args.indexOf('/main:LauncherForm') < compiler.args.indexOf(join(scripts,'launcher-windows.cs')))
     const shortcut=calls[1]
-    assert.equal(shortcut.file,'powershell.exe')
-    assert.deepEqual(shortcut.args.slice(0,3),['-NoProfile','-NonInteractive','-Command'])
+    assert.equal(shortcut.file,result)
+    assert.deepEqual(shortcut.args,['--install',root,node])
     assert.equal(shortcut.options.env.AP_NOTE_PROGRAMS_DIR,env.AP_NOTE_PROGRAMS_DIR)
-    assert.equal(shortcut.options.env.AP_NOTE_ROOT,root)
-    assert.equal(shortcut.options.env.AP_NOTE_LAUNCHER,result)
-    assert.ok(shortcut.options.env.AP_NOTE_ARGUMENTS.includes(root))
-    assert.ok(shortcut.options.env.AP_NOTE_ARGUMENTS.includes(node))
     await stat(join(dir,'.windows-launcher.json'))
   }finally{await rm(root,{recursive:true,force:true})}
 })

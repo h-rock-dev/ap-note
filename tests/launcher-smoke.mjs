@@ -35,12 +35,15 @@ try{
     console.log(result.stdout.trim())
   }
   if(process.platform==='win32'){
-    // Use the target, arguments and working directory actually saved in the .lnk.
+    // Let Windows resolve the registered .lnk, including its Unicode paths.
     await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',[
       "$ErrorActionPreference = 'Stop'",
       "$file = Get-ChildItem -LiteralPath $env:AP_NOTE_PROGRAMS_DIR -Filter '*.lnk' | Select-Object -First 1",
-      '$link = (New-Object -ComObject WScript.Shell).CreateShortcut($file.FullName)',
-      '$process = Start-Process -FilePath $link.TargetPath -ArgumentList $link.Arguments -WorkingDirectory $link.WorkingDirectory -PassThru',
+      '$info = New-Object System.Diagnostics.ProcessStartInfo',
+      '$info.UseShellExecute = $true',
+      '$info.FileName = $file.FullName',
+      '$process = [System.Diagnostics.Process]::Start($info)',
+      'if ($null -eq $process) { throw "Shortcut did not start the launcher" }',
       'if (-not $process.WaitForExit(30000)) { throw "Launcher timeout" }',
       'exit $process.ExitCode',
     ].join('\n')],opts)

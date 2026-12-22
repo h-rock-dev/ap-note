@@ -2,8 +2,36 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Windows.Forms;
+
+// Use the wide-character shell interface even on non-Japanese Windows.
+// COM methods must be declared in the order of the IShellLinkW vtable.
+[ComImport, Guid("000214F9-0000-0000-C000-000000000046")]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal interface IShellLinkW
+{
+    void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size, IntPtr data, uint flags);
+    void GetIDList(out IntPtr idList);
+    void SetIDList(IntPtr idList);
+    void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int size);
+    void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string text);
+    void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size);
+    void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string path);
+    void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int size);
+    void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+    void GetHotkey(out short key);
+    void SetHotkey(short key);
+    void GetShowCmd(out int command);
+    void SetShowCmd(int command);
+    void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size, out int index);
+    void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
+    void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
+    void Resolve(IntPtr window, uint flags);
+    void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+}
 
 internal sealed class LauncherForm : Form
 {
@@ -110,6 +138,36 @@ internal sealed class LauncherForm : Form
         result.Append('\\', slashes * 2);
         result.Append('"');
         return result.ToString();
+    }
+
+    private static void CreateShortcut(string root, string node)
+    {
+        string programs = Environment.GetEnvironmentVariable("AP_NOTE_PROGRAMS_DIR");
+        if (String.IsNullOrWhiteSpace(programs))
+            programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+        if (String.IsNullOrWhiteSpace(programs))
+            throw new IOException("スタートメニューの保存先を確認できません。");
+        Directory.CreateDirectory(programs);
+        string path = Path.Combine(programs, "AP 演習ノート.lnk");
+        string launcher = Application.ExecutablePath;
+        Type shellLink = Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"));
+        IShellLinkW link = (IShellLinkW)Activator.CreateInstance(shellLink);
+        IPersistFile file = (IPersistFile)link;
+        if (File.Exists(path))
+        {
+            file.Load(path, 0);
+            StringBuilder previous = new StringBuilder(32768);
+            const uint SLGP_RAWPATH = 4;
+            link.GetPath(previous, previous.Capacity, IntPtr.Zero, SLGP_RAWPATH);
+            if (!String.Equals(previous.ToString(), launcher, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("既存のショートカットが別のアプリを参照しています。上書きしません。");
+        }
+        link.SetPath(launcher);
+        link.SetArguments(QuoteArgument(root) + " " + QuoteArgument(node));
+        link.SetWorkingDirectory(root);
+        link.SetIconLocation(launcher, 0);
+        link.SetDescription("過去問を解いて、復習を記録します。");
+        file.Save(path, true);
     }
 
     private void StartNode()
@@ -311,6 +369,16 @@ internal sealed class LauncherForm : Form
     [STAThread]
     private static void Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--install")
+        {
+            try { CreateShortcut(args[1], args[2]); }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error.Message);
+                Environment.ExitCode = 1;
+            }
+            return;
+        }
         if (args.Length != 2)
         {
             MessageBox.Show("起動アプリの設定が正しくありません。", "AP 演習ノート");
