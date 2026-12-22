@@ -10,6 +10,7 @@
     "ipa:update": "node scripts/auto-import-public-morning.mjs",
     "launcher": "node scripts/install-launcher.mjs",
     "launcher:mac": "bash scripts/create-macos-launcher.sh",
+    "release:stage": "node scripts/release/stage.mjs",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "ipa:sync": "node scripts/sync-ipa.mjs",
     "build": "npm run ipa:sync && tsc -b && vite build",

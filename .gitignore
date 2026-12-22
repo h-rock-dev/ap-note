@@ -19,3 +19,4 @@ public/written-extra.json
 *.log
 .DS_Store
 .launcher/
+/release/
