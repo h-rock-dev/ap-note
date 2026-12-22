@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "npm run ipa:sync && npm run dev",
+    "start": "npm run ipa:sync && npm run ipa:update && npm run dev",
+    "ipa:update": "node scripts/auto-import-public-morning.mjs",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "ipa:sync": "node scripts/sync-ipa.mjs",
     "build": "npm run ipa:sync && tsc -b && vite build",

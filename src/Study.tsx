@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
+import {optionalFile,type UpdateStatus} from './catalog'
 import {ArrowRight,BookOpen,Clock,FileText,Target,RotateCcw,ChevronRight,Layers,CircleCheck,Database,Grid2x2,ChartNoAxesColumn,PanelLeft,HardDrive,Calendar,Settings,List,MessageSquare,ExternalLink} from 'lucide-react'
 import {type AppProps, type Question, type Mode, type Attempt, type Task, topics, grades, short, modeLabel} from './types'
 import {timeText,dateKey,summary,recentReviews,defaults,type Filter,type Target as Pool,selectTasks,getTasks,categories} from './model'
@@ -116,6 +117,8 @@ function Fields({app,mode,set,setup}:{app:AppProps;mode:Mode;set:(m:Mode)=>void;
   </>
 }
 function Years({app,mode,set,setup}:{app:AppProps;mode:Mode;set:(m:Mode)=>void;setup:(f:Partial<Filter>)=>void}){
+  const [status,setStatus]=useState<UpdateStatus>()
+  useEffect(()=>{void optionalFile<UpdateStatus>('ipa/update-status').then(setStatus)},[])
   const [field,filter]=useState(''),[order,sort]=useState('新しい年度順'),[page,turn]=useState(0)
   const qs=app.questions.filter(q=>q.mode===mode&&q.term)
   const terms=Array.from(new Set(qs.filter(q=>!field||q.field===field).map(q=>q.term!)))
@@ -125,6 +128,9 @@ function Years({app,mode,set,setup}:{app:AppProps;mode:Mode;set:(m:Mode)=>void;s
   const read=new Set(app.data.attempts.map(a=>a.qid))
   return <>
     <div className="page-title"><h1>年度別演習</h1></div>
+    {typeof status?.message==='string'&&<div className={'hint '+(['needs-review','check-failed'].includes(status.status)?'amber':'')}>
+      <MessageSquare size={17}/><div>{status.message} <small>確認日　{new Date(status.checkedAt).toLocaleDateString('ja-JP')}</small></div>
+    </div>}
     <div className="study-tools"><PairTabs mode={mode} set={m=>{set(m);turn(0);filter('')}}/><div className="grow"/>
       <select aria-label="分野で絞り込み" value={field} onChange={e=>{filter(e.target.value);turn(0)}}><option value="">すべての分野</option>{Array.from(new Set(qs.map(q=>q.field))).map(f=><option key={f}>{f}</option>)}</select>
       <select aria-label="年度順" value={order} onChange={e=>{sort(e.target.value);turn(0)}}><option>新しい年度順</option><option>古い年度順</option></select></div>

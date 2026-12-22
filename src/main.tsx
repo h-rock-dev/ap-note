@@ -6,6 +6,7 @@ import './style.css'
 import type {AppProps, Route, Question, StudyData, Task} from './types'
 import {makeAttempt,summary,timeText,dateKey} from './model'
 import {loadStudy,saveStudy,saving} from './storage'
+import {mergeCatalog,optionalFile} from './catalog'
 import Study from './Study'
 
 const Exam=lazy(()=>import('./Exam'))
@@ -137,7 +138,7 @@ async function readBank(name:string):Promise<Question[]>{
   if(!response.ok)throw new Error(name+' の問題データを取得できませんでした。')
   const records=await response.json()
   if(!Array.isArray(records)||!records.length)throw new Error('問題データを確認してください。')
-  return records
+  return mergeCatalog(records,await optionalFile<Question[]>(name+'-extra'))
 }
 Promise.all([loadStudy(),readBank('written'),readBank('morning')])
   .then(([initial,a,b])=>root.render(<App initial={initial} bank={[...a,...b]}/>))

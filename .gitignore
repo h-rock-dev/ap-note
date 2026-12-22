@@ -8,6 +8,11 @@ public/pdfjs/
 public/ipa/*.pdf
 public/ipa/*.tmp
 public/ipa/*.part
+public/ipa/auto/
+public/ipa/update-status.json
+public/morning-extra.json
+public/ipa/auto-written/
+public/written-extra.json
 .env
 .env.*
 *.zip
