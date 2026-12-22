@@ -46,6 +46,7 @@ PLIST
 
 /usr/bin/swiftc -module-cache-path "$TEMP_DIR/swift-cache" "$SCRIPT_DIR/launcher-icon.swift" -framework AppKit -o "$TEMP_DIR/make-icon"
 "$TEMP_DIR/make-icon" "$ICON_PATH" "$PROJECT_DIR/public/ap.svg"
+/usr/bin/plutil -insert APNoteProjectDirectory -string "$(basename "$PROJECT_DIR")" "$TEMP_DIR/Info.plist"
 /bin/cp "$TEMP_DIR/Info.plist" "$TEMP_APP/Contents/Info.plist"
 /usr/bin/codesign --force --deep --sign - "$TEMP_APP"
 

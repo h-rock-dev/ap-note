@@ -24,12 +24,13 @@ final class LauncherModel: ObservableObject {
         guard !started else { return }
         started = true
 
+        let folder = Bundle.main.object(forInfoDictionaryKey: "APNoteProjectDirectory") as? String ?? "ap-note"
         let project = Bundle.main.bundleURL
             .deletingLastPathComponent()
-            .appendingPathComponent("ap-note", isDirectory: true)
+            .appendingPathComponent(folder, isDirectory: true)
             .standardizedFileURL
         guard FileManager.default.fileExists(atPath: project.appendingPathComponent("package.json").path) else {
-            fail("プロジェクトが見つかりません。", "AP 演習ノート.app と ap-note フォルダーを同じ場所に置いてください。")
+            fail("プロジェクトが見つかりません。", "AP 演習ノート.app と \(folder) フォルダーを同じ場所に置いてください。")
             return
         }
 
