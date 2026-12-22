@@ -12,8 +12,8 @@ InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 InstallDirRegKey HKCU "${APP_KEY}" "InstallLocation"
 !define MUI_ICON "..\..\icons\ap-note.ico"
 !define MUI_UNICON "..\..\icons\ap-note.ico"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\.launcher\APNoteLauncher.exe"
-!define MUI_FINISHPAGE_RUN_PARAMETERS '"$INSTDIR" "$INSTDIR\node.exe"'
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
 !define MUI_FINISHPAGE_RUN_TEXT "AP 演習ノートを起動する"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -21,6 +21,10 @@ InstallDirRegKey HKCU "${APP_KEY}" "InstallLocation"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Japanese"
+
+Function LaunchApp
+  Exec '"$INSTDIR\.launcher\APNoteLauncher.exe" "$INSTDIR" "$INSTDIR\node.exe"'
+FunctionEnd
 
 Function .onInit
   SetShellVarContext current
