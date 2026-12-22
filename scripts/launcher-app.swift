@@ -19,7 +19,22 @@ final class LauncherModel: ObservableObject {
         || ProcessInfo.processInfo.environment["AP_NOTE_LAUNCHER_QUIT_AFTER_READY"] == "1"
     private let input = Pipe()
 
-    var shutdownForTermination: (@escaping () -> Void) -> Void = { done in done() }
+    func prepareForTermination() -> NSApplication.TerminateReply {
+        guard let child = serverProcess, child.isRunning else { return .terminateNow }
+        if stoppingForQuit { return .terminateLater }
+        stoppingForQuit = true
+        try? input.fileHandleForWriting.close()
+        DispatchQueue.global(qos: .userInitiated).async {
+            child.waitUntilExit()
+            // AppKit waits for a termination reply in a nested modal run loop.
+            // The main dispatch queue can be occupied by the original quit action.
+            RunLoop.main.perform(inModes: [.modalPanel, .default]) {
+                NSApp.reply(toApplicationShouldTerminate: true)
+            }
+            CFRunLoopWakeUp(CFRunLoopGetMain())
+        }
+        return .terminateLater
+    }
 
     func startIfNeeded() {
         guard !started else { return }
@@ -54,15 +69,6 @@ final class LauncherModel: ObservableObject {
         let output = Pipe()
         process.standardOutput = output
         process.standardError = output
-        shutdownForTermination = { [weak self] done in
-            guard let self, let child = self.serverProcess, child.isRunning else { done(); return }
-            self.stoppingForQuit = true
-            try? self.input.fileHandleForWriting.close()
-            DispatchQueue.global(qos: .userInitiated).async {
-                child.waitUntilExit()
-                DispatchQueue.main.async { done() }
-            }
-        }
         process.terminationHandler = { [weak self] ended in
             Task { @MainActor in
                 guard let self, !self.stoppingForQuit else { return }
@@ -114,14 +120,12 @@ final class LauncherModel: ObservableObject {
 }
 
 final class LauncherDelegate: NSObject, NSApplicationDelegate {
-    var shutdown: ((@escaping () -> Void) -> Void)?
+    var shutdown: (() -> NSApplication.TerminateReply)?
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let shutdown else { return .terminateNow }
-        shutdown { NSApp.reply(toApplicationShouldTerminate: true) }
-        return .terminateLater
+        shutdown?() ?? .terminateNow
     }
 }
 
@@ -136,7 +140,7 @@ struct APNoteLauncherApp: App {
                 .frame(minWidth: 460, idealWidth: 500, minHeight: 360, idealHeight: 390)
                 .onAppear {
                     model.startIfNeeded()
-                    delegate.shutdown = model.shutdownForTermination
+                    delegate.shutdown = model.prepareForTermination
                 }
         }
         .windowResizability(.contentSize)
