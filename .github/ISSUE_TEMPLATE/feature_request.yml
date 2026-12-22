@@ -1,0 +1,21 @@
+name: 改善を提案
+description: 追加したい機能や、使いやすくする案を共有する
+title: "[提案] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: どんなことで困っていますか
+      description: 今の使い方や、困っていることを書いてください。
+      placeholder: 例）復習待ちの問題を年度ごとに見比べたいです。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: どんな改善があるとよいですか
+      description: 思いついた範囲で構いません。画像があれば添付できます。
+    validations:
+      required: false

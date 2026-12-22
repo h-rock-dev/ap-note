@@ -1,0 +1,37 @@
+name: バグを報告
+description: 期待どおりに動作しない箇所を知らせる
+title: "[バグ] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        問題の調査に必要な範囲で記入してください。公開できない学習記録や個人情報を含めないでください。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 起きたこと
+      description: どの画面で何が起きたかを書いてください。
+      placeholder: 例）記述式の解答を保存すると、画面が最初の問題に戻ります。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現方法
+      description: 再現に必要な手順を書いてください。分からない場合は空欄で構いません。
+      placeholder: |
+        1. …を開く
+        2. …を選ぶ
+        3. …を押す
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: 環境
+      description: OSと、分かればアプリのバージョンを記入してください。
+      placeholder: Windows 11、バージョン …
+    validations:
+      required: false

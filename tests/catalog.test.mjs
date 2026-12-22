@@ -57,7 +57,7 @@ test('IPA catalog covers all 33 AP sessions, in newest-first order, with complet
   }
 })
 
-test('All 165 source PDFs are referenced, local and consistent with the IPA manifest',()=>{
+test('[IPA-PDF] All 165 source PDFs are referenced, local and consistent with the IPA manifest',()=>{
   const used = new Set([...morning,...written].flatMap(q=>[q.pdf,q.answerPdf,q.commentPdf].filter(Boolean).map(p=>p.slice(5))))
   assert.equal(used.size,165)
   assert.deepEqual(new Set(Object.keys(sources)),used)

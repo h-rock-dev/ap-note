@@ -278,7 +278,7 @@ test('Model list requests do not hold the shared tutor busy lock',async()=>{
   assert.deepEqual(listing.res.value,{models})
 })
 
-test('Render one cropped question from the real IPA scan without sending data',async()=>{
+test('[IPA-PDF] Render one cropped question from the real IPA scan without sending data',async()=>{
   const cwd=await mkdtemp(join(tmpdir(),'ap-render-test-'))
   try{
     const signal=new AbortController().signal

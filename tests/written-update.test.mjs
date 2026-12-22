@@ -12,7 +12,7 @@ const pages=[{url:'https://www.ipa.go.jp/shiken/mondai-kaiotu/2025r07.html',html
   '<a href="https://example.org/2025r07a_ap_pm_qs.pdf">対象外</a>'}]
 const official=JSON.parse(await readFile('public/written.json','utf8'))
 
-test('A previously missing AP written session imports locally from the original scan, once',async()=>{
+test('[IPA-PDF] A previously missing AP written session imports locally from the original scan, once',async()=>{
   const base=pathToFileURL((await mkdtemp(join(tmpdir(),'ap-written-')) )+'/')
   try{
     const key='2025r07h'

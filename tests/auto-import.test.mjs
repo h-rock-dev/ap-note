@@ -52,7 +52,7 @@ test('answer parsing and generated records cover all 80 questions in a newly pub
   assert.equal(questions[17].page,12)
 })
 
-test('current official answer PDF is parsed into the same 80 answer letters as the bank',async()=>{
+test('[IPA-PDF] current official answer PDF is parsed into the same 80 answer letters as the bank',async()=>{
   const [bytes,bank] = await Promise.all([
     readFile(pdf('ipa/2025r07a_ap_am_ans.pdf')),
     readFile(pdf('morning.json'),'utf8'),
@@ -63,7 +63,7 @@ test('current official answer PDF is parsed into the same 80 answer letters as t
   assert.equal(actual.pageCount,1)
 })
 
-test('question marker extraction preserves per-question booklet pages and crops',async()=>{
+test('[IPA-PDF] question marker extraction preserves per-question booklet pages and crops',async()=>{
   const [bytes,bank] = await Promise.all([
     readFile(pdf('ipa/2025r07a_ap_am_qs.pdf')),
     readFile(pdf('morning.json'),'utf8'),
@@ -78,7 +78,7 @@ test('question marker extraction preserves per-question booklet pages and crops'
   }
 })
 
-test('A new session is discovered, saved once, then offered before older questions',async()=>{
+test('[IPA-PDF] A new session is discovered, saved once, then offered before older questions',async()=>{
   const base=pathToFileURL((await mkdtemp(join(tmpdir(),'ap-morning-')) )+'/')
   try{
     const bank=JSON.parse(await readFile(pdf('morning.json'),'utf8'))

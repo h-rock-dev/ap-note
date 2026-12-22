@@ -2,6 +2,8 @@
   "name": "ap-note",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
+  "repository": "github:h-rock-dev/ap-note",
   "type": "module",
   "scripts": {
     "start": "npm run ipa:sync && npm run ipa:update && npm run dev",
@@ -12,6 +14,7 @@
     "ipa:sync": "node scripts/sync-ipa.mjs",
     "build": "npm run ipa:sync && tsc -b && vite build",
     "preview": "vite preview",
+    "check": "tsc -b && node --test --test-skip-pattern=IPA-PDF tests/*.test.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:ui": "node tests/ui.mjs && node tests/roundtrip.mjs",
     "postinstall": "node scripts/pdf-resources.mjs"

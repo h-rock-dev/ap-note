@@ -1,0 +1,11 @@
+AP 演習ノート  https://github.com/h-rock-dev/ap-note
+
+The MIT license in LICENSE applies to original source code and other original files in this
+repository. It does not apply to IPA examination materials, data derived from
+those materials, screenshots containing them, or third-party assets and
+dependencies. Those materials remain subject to their respective terms and
+rights. Refer to the sources recorded in public/ipa/sources.json and the
+project documentation.
+
+本プロジェクトの自作部分にはMITライセンスを適用します。IPAの試験問題・解答例・採点講評、それらを基にしたデータや画面例、第三者の素材およびライブラリにはそれぞれの利用条件が適用されます。
+出典  独立行政法人情報処理推進機構「過去問題」 https://www.ipa.go.jp/shiken/mondai-kaiotu/index.html
