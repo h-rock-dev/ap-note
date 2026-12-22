@@ -58,6 +58,10 @@ export async function startDesktop({root=project,port=5173,signal,prepareFiles=p
     const {createServer:createVite}=await import('vite')
     vite=await createVite({root,server:{host,port,strictPort:true,middlewareMode:true,hmr:{server}}})
     signal.throwIfAborted()
+    // Complete the first transform before the window announces readiness.
+    await vite.transformRequest('/src/main.tsx')
+    await vite.waitForRequestsIdle()
+    signal.throwIfAborted()
     const bound=server.address().port
     if(!await isSameProject(root,bound))throw new Error('AP 演習ノートの起動を確認できませんでした。')
     return {port:bound,reused:false,close}
@@ -69,7 +73,13 @@ export async function startDesktop({root=project,port=5173,signal,prepareFiles=p
 
 async function main(){
   const controller=new AbortController()
-  const stop=()=>controller.abort()
+  const stop=()=>{
+    if(controller.signal.aborted)return
+    controller.abort()
+    // Vite can keep its initial dependency scan alive if the user closes
+    // immediately after startup. Only this launcher's own process may exit.
+    setTimeout(()=>process.exit(process.exitCode??0),3000).unref()
+  }
   process.stdin.once('end',stop)
   process.stdin.once('error',stop)
   process.once('SIGTERM',stop)
