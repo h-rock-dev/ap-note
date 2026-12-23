@@ -1,4 +1,4 @@
-import {chromium} from '@playwright/test'
+import {chromium,expect} from '@playwright/test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import {existsSync} from 'node:fs'
@@ -17,6 +17,13 @@ const click=async s=>btn(s).click()
 const shot=async s=>{await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(220);await page.screenshot({path:out+'/'+s+'.png'});console.log(s,await page.title())}
 const text=s=>page.getByText(s,{exact:true}).first()
 const goto=async r=>{await page.goto(base+'#'+r);await page.waitForTimeout(280)}
+// Reload bypasses the pending-write dialog. Wait for the IndexedDB transaction
+// as well as the React render before asserting that a setting survived.
+async function reload(){
+  await expect(page.locator('#root')).not.toHaveAttribute('aria-busy','true')
+  await expect(page.locator('.write-error')).toHaveCount(0)
+  await page.reload()
+}
 try{
   // These tests must never consume a real ChatGPT allowance.
   const calls=[]
@@ -81,7 +88,7 @@ try{
   assert.equal(await effort.locator('option[value="high"]').count(),0)
   await page.getByText(/前の推論強度を使えない/).waitFor()
   await effort.selectOption('xhigh')
-  await page.reload()
+  await reload()
   await model.locator('option[value="model-one"]').waitFor({state:'attached'})
   assert.equal(await model.inputValue(),'model-two')
   assert.equal(await effort.inputValue(),'xhigh')
@@ -127,7 +134,7 @@ try{
   const setupCount=setupActions.length
   await aiSwitch.click()
   await page.getByText(/AIへの送信を停止/).waitFor()
-  await page.reload()
+  await reload()
   await aiSwitch.waitFor()
   assert.equal(await aiSwitch.isChecked(),false)
   assert.equal(await btn('接続を確認').count(),0)
@@ -161,7 +168,7 @@ try{
   await page.locator('#response-1').fill('社外のメールサーバから送信されたメールを中継する処理')
   await shot('written')
   await page.waitForTimeout(350)
-  await page.reload()
+  await reload()
   await page.locator('canvas').waitFor()
   assert.equal(await page.locator('textarea').first().inputValue(),'L3SW0')
   const book=page.locator('.booklet').first()
@@ -270,7 +277,7 @@ try{
   await click('この大問をAIで採点')
   await text('採点テスト').waitFor()
   assert.deepEqual(selections,[['model-two','xhigh'],['model-one','high']])
-  await page.reload()
+  await reload()
   await text('採点テスト').waitFor()
   assert.equal(await btn('△ 部分正解').getAttribute('aria-pressed'),'true')
   assert.deepEqual(calls,['2024r06a-am-30','2025r07a-pm-1'])

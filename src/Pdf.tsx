@@ -37,6 +37,7 @@ const Viewer=memo(function Viewer({q,zoom}:Props){
   const pane=useRef<HTMLDivElement>(null)
   const {continuous}=useContext(PdfMode)
   const anchor=useRef({page:q.page||1,offset:0})
+  const lastLayout=useRef({stacked:false,width:0,top:0})
   const [ratios,setRatios]=useState<Record<number,number>>({})
   const [nearby,setNearby]=useState<Set<number>>(()=>new Set())
   const measure=useCallback((n:number,ratio:number)=>{
@@ -89,6 +90,7 @@ const Viewer=memo(function Viewer({q,zoom}:Props){
     // The top of the viewport can still show the preceding page when its
     // midpoint has crossed onto the next one. Preserve that negative offset.
     anchor.current={page:n,offset:(node.scrollTop-sheetTop(node,sheet))/sheet.offsetHeight}
+    lastLayout.current.top=node.scrollTop
     if(page!==n)turn(n)
   }
   // Keep the same point on the paper when the view mode, zoom or pane width
@@ -96,11 +98,16 @@ const Viewer=memo(function Viewer({q,zoom}:Props){
   useLayoutEffect(()=>{
     const node=pane.current
     if(!node||!multiple)return
+    // PDF measurements may arrive after the user scrolled and before the
+    // browser dispatched scroll. Do not restore the previous page over it.
+    const previous=lastLayout.current
+    if(previous.stacked===stacked&&previous.width===paperWidth&&node.scrollTop!==previous.top)return
     const {page:n,offset}=anchor.current
     const sheet=node.children[stacked?n-first:0] as HTMLElement
     if(!sheet?.dataset.page)return
     const target=sheetTop(node,sheet)+offset*sheet.offsetHeight
     if(Math.abs(node.scrollTop-target)>1)node.scrollTop=target
+    lastLayout.current={stacked,width:paperWidth,top:node.scrollTop}
   },[stacked,first,multiple,paperWidth,ratios,hasWidth])
   function changePage(n:number){
     const target=Math.max(first,Math.min(last,n))
