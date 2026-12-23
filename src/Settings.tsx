@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, CheckCircle, FileText, HardDrive, MessageSquare, ShieldCheck, Sparkles, X } from 'lucide-react'
 import type { AppProps, StudyData } from './types'
-import { backupLimit, createBackup, readBackup } from './backup'
+import { backupLimit, downloadBackup, readBackup } from './backup'
 import {PdfModeButtons} from './PdfMode'
 import {CodexSetup} from './CodexSetup'
 import AppUpdates from './AppUpdates'
@@ -182,17 +182,8 @@ function Backup({ data, update, go }: AppProps) {
   function exportFile() {
     setError('')
     const now = Date.now()
-    const name = 'ap-note-' + dateTime(now).replace(/\D/g, '').slice(0,8) + '.zip'
     try {
-      const zip = createBackup({...data, lastBackup: now})
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(new Blob([zip], {type:'application/zip'}))
-      link.download = name
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      setTimeout(() => URL.revokeObjectURL(link.href), 30_000)
-      setDownload(name)
+      setDownload(downloadBackup({...data,lastBackup:now}))
       update({lastBackup:now})
     } catch (err) {
       setError(err instanceof Error ? err.message : '書き出しに失敗しました。')

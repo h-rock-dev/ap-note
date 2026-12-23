@@ -38,7 +38,7 @@ export interface Question {
 }
 export const topics=['ネットワーク','情報セキュリティ','データベース','プログラミング','経営戦略','システムアーキテクチャ','組込みシステム開発','情報システム開発','プロジェクトマネジメント','サービスマネジメント','システム監査']
 
-export type Route = 'home'|'fields'|'years'|'setup'|'stats'|'review'|'notes'|'detail'|'history'|'manage'|'edit'|'settings'|'ai'|'backup'|'restore'|'exam'|'results'
+export type Route = 'home'|'fields'|'years'|'setup'|'stats'|'review'|'notes'|'detail'|'history'|'manage'|'edit'|'settings'|'ai'|'backup'|'restore'|'exam'|'results'|'cbt'|'cbt-run'|'cbt-result'
 export interface Annotation { side:'answer'|'model'; start:number; end:number; text:string }
 export interface ResponseItem {
   index:number // index within question.parts

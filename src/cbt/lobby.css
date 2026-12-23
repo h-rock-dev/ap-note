@@ -1,0 +1,13 @@
+.cb-lobby .tabs,.cb-lobby .resume{margin-bottom:22px}
+.cb-lobby dialog{margin:auto}
+.cb-lobby dialog::backdrop{background:#12213b66}
+.cb-lobby .resume section>div{display:flex;gap:8px;align-items:center}
+.cb-lobby .filter-row input[type=number]{width:88px}
+.cb-facts{padding:0 22px 25px;color:var(--sub);line-height:1.9}
+.cb-facts h3{font-size:14px;margin-bottom:6px}
+.cb-lobby .filter-columns>aside{align-self:start}
+.cb-lobby .study-log td{white-space:nowrap}
+@media(max-width:620px){
+  .cb-lobby .tabs{flex-wrap:wrap}
+  .cb-lobby .tabs button{padding-inline:8px;min-width:84px}
+}

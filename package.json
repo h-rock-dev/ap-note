@@ -19,7 +19,7 @@
     "docs:check": "node scripts/check-docs.mjs",
     "check": "npm run docs:check && tsc -b && node --test --test-skip-pattern=IPA-PDF tests/*.test.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:ui": "node tests/ui.mjs && node tests/roundtrip.mjs",
+    "test:ui": "node tests/ui.mjs && node tests/roundtrip.mjs && node tests/cbt-ui.mjs",
     "postinstall": "node scripts/pdf-resources.mjs"
   },
   "dependencies": {

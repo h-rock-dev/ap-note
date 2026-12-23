@@ -4,6 +4,7 @@ import {ArrowRight,BookOpen,Clock,FileText,Target,RotateCcw,ChevronRight,Layers,
 import {type AppProps, type Question, type Mode, type Attempt, type Task, topics, grades, short, modeLabel} from './types'
 import {timeText,dateKey,summary,recentReviews,defaults,type Filter,type Target as Pool,selectTasks,getTasks,categories} from './model'
 import './study.css'
+import {completePaper} from './cbt/model'
 
 const fieldIcons=[Layers,CircleCheck,Database,Grid2x2,ChartNoAxesColumn,PanelLeft,HardDrive,FileText,Calendar,Settings,List]
 const labelDate=(d:Date)=>d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'})
@@ -136,12 +137,15 @@ function Years({app,mode,set,setup}:{app:AppProps;mode:Mode;set:(m:Mode)=>void;s
     <div className="study-tools"><PairTabs mode={mode} set={m=>{set(m);turn(0);filter('')}}/><div className="grow"/>
       <select aria-label="分野で絞り込み" value={field} onChange={e=>{filter(e.target.value);turn(0)}}><option value="">すべての分野</option>{Array.from(new Set(qs.map(q=>q.field))).map(f=><option key={f}>{f}</option>)}</select>
       <select aria-label="年度順" value={order} onChange={e=>{sort(e.target.value);turn(0)}}><option>新しい年度順</option><option>古い年度順</option></select></div>
-    <div className="card year-list"><div className="scroll-table"><table><thead><tr><th>実施期</th><th>{mode==='written'?'演習した大問':'演習した問題'}</th><th>正答率</th><th>進捗</th><th>復習待ち</th><th/></tr></thead>
+    <div className="card year-list"><div className="scroll-table"><table><thead><tr><th>実施期</th><th>{mode==='written'?'演習した大問':'演習した問題'}</th><th>正答率</th><th>進捗</th><th>復習待ち</th><th>CBT演習</th><th/></tr></thead>
       <tbody>{terms.slice(page*8,page*8+8).map(t=>{
         const ids=new Set(qs.filter(q=>q.term===t&&(!field||field===q.field)).map(q=>q.id))
         const completed=Array.from(ids).filter(id=>read.has(id)).length
         const {rate}=summary(app.data.attempts.filter(a=>ids.has(a.qid)))
-        return <tr key={t} onClick={()=>setup({mode,term:t,field})}><td><button>{t}</button></td><td>{completed} / {ids.size} 問</td><td>{rate===null?'—':rate+' %'}</td><td><Progress n={completed/ids.size*100}/></td><td>{app.data.review.filter(k=>ids.has(k.slice(0,k.lastIndexOf(':')))).length} 問</td><td><ChevronRight size={16}/></td></tr>
+        const mock=mode==='choice'&&completePaper(qs.filter(q=>q.term===t),mode)
+        return <tr key={t} onClick={()=>setup({mode,term:t,field})}><td><button>{t}</button></td><td>{completed} / {ids.size} 問</td><td>{rate===null?'—':rate+' %'}</td><td><Progress n={completed/ids.size*100}/></td><td>{app.data.review.filter(k=>ids.has(k.slice(0,k.lastIndexOf(':')))).length} 問</td>
+          <td>{mock?<button className="text-link" aria-label={t+' CBT本番模試'} onClick={e=>{e.stopPropagation();app.go('cbt',mode+'/'+t)}}>本番模試</button>:'—'}</td>
+          <td><ChevronRight size={16}/></td></tr>
       })}</tbody></table></div>
       <div className="study-pages"><small>{Math.min(...years)} 〜 {Math.max(...years)} 年度　 /　{page*8+1} 〜 {Math.min(terms.length,(page+1)*8)} 件を表示</small>
         <div className="flex gap-2">{Array.from({length:pages},(_,i)=><button key={i} className={'btn '+(i===page?'subtle':'')} onClick={()=>turn(i)}>{i+1}</button>)}</div></div>

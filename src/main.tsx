@@ -10,18 +10,22 @@ import {mergeCatalog,optionalFile} from './catalog'
 import {validateCbt} from './cbt/validate'
 import {PdfMode} from './PdfMode'
 import Study from './Study'
+import {Monitor} from 'lucide-react'
 
+const CbtExam=lazy(()=>import('./cbt/Exam'))
+const Cbt=lazy(()=>import('./cbt/Lobby'))
 const Exam=lazy(()=>import('./Exam'))
 const Settings=lazy(()=>import('./Settings'))
 const Notes=lazy(()=>import('./Notes'))
 const Manage=lazy(()=>import('./Manage'))
 const nav=[
   ['home','ホーム',House],['fields','分野別演習',Grid2x2],['years','年度別演習',Calendar],
+  ['cbt','CBT演習',Monitor],
   ['review','復習',RotateCcw],['notes','間違いノート',BookOpen],['stats','学習記録',ChartNoAxesColumn],
   ['manage','問題管理',Database],['settings','設定',Gear]
 ] as const
-const labels:Record<Route,string>={home:'ホーム',fields:'分野別演習',years:'年度別演習',setup:'演習条件の設定',review:'復習',notes:'間違いノート',detail:'ノート詳細',history:'回答履歴',stats:'学習記録',manage:'問題管理',edit:'問題の登録・編集',settings:'設定',ai:'AI連携',backup:'バックアップ',restore:'データ復元',exam:'演習',results:'演習結果'}
-const parents:Partial<Record<Route,Route>>={setup:'fields',detail:'notes',history:'notes',edit:'manage',ai:'settings',backup:'settings',restore:'settings'}
+const labels:Record<Route,string>={home:'ホーム',fields:'分野別演習',years:'年度別演習',setup:'演習条件の設定',review:'復習',notes:'間違いノート',detail:'ノート詳細',history:'回答履歴',stats:'学習記録',manage:'問題管理',edit:'問題の登録・編集',settings:'設定',ai:'AI連携',backup:'バックアップ',restore:'データ復元',exam:'演習',results:'演習結果',cbt:'CBT演習','cbt-run':'CBT演習中','cbt-result':'CBT演習結果'}
+const parents:Partial<Record<Route,Route>>={setup:'fields',detail:'notes',history:'notes',edit:'manage',ai:'settings',backup:'settings',restore:'settings','cbt-result':'cbt','cbt-run':'cbt'}
 function locationInfo():[Route,string]{
   const [r,...arg]=location.hash.slice(1).split('/')
   try{if(Object.hasOwn(labels,r))return [r as Route,decodeURIComponent(arg.join('/'))]}catch{}
@@ -51,8 +55,8 @@ function Shell({route,data,go,children}:AppProps & {children:ReactNode}){
     <aside className="side">
       <button className="identity" aria-label="AP 演習ノート ホーム" onClick={()=>go('home')}><b>AP</b>
         <span>演習ノート<small>応用情報技術者試験</small></span></button>
-      <nav aria-label="メインナビゲーション">{nav.map(([r,t,I],i)=>
-        <div key={r}>{(i===3||i===6)&&<hr/>}
+      <nav aria-label="メインナビゲーション">{nav.map(([r,t,I])=>
+        <div key={r}>{(r==='review'||r==='manage')&&<hr/>}
         <button className={current===r?'selected':''} aria-label={t} title={t} aria-current={current===r?'page':undefined}
           onClick={()=>{go(r);if(innerWidth<800)fold(true)}}><I size={18}/><span>{t}</span>{r==='review'&&<b>{data.review.length}</b>}</button></div>)}</nav>
       <div className="side-end"><div className="flex items-center gap-3"><HardDrive size={18}/>このPCに保存</div>
@@ -75,13 +79,26 @@ function Shell({route,data,go,children}:AppProps & {children:ReactNode}){
   </div>
 }
 
+function Rescue({data}:{data:StudyData}){
+  const [message,report]=useState('')
+  async function download(){
+    try{
+      const {downloadBackup}=await import('./backup')
+      report('書き出し完了　'+downloadBackup({...data,lastBackup:Date.now()}))
+    }catch(e){report(e instanceof Error?e.message:'書き出しに失敗しました。')}
+  }
+  return <><button onClick={download}>バックアップを書き出す</button>{message&&<span role="status">{message}</span>}</>
+}
+
 function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   const [data,setData]=useState(initial)
   const ref=useRef(data)
   const [notice,toast]=useState('')
   const [error,setError]=useState('')
   const [want,setWant]=useState<{tasks:Task[];review:boolean}>()
-  const [[route,arg],navigate]=useState(locationInfo)
+  const [[requested,arg],navigate]=useState(locationInfo)
+  // Back / reload must not reveal explanations or suspend a running test.
+  const route=data.cbt&&data.cbt.since!==null?'cbt-run':requested==='cbt-run'&&!data.cbt?'cbt':requested
   const questions=useMemo(()=>[...data.custom,...bank],[data.custom,bank])
   const byId=useMemo(()=>new Map([...data.deleted,...questions].map(q=>[q.id,q])),[questions,data.deleted])
   const go=useCallback((r:Route,a='')=>{
@@ -96,9 +113,13 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   },[])
   useEffect(()=>{
     document.title=labels[route]+'｜AP 演習ノート'
+    if(route==='cbt-run'&&requested!==route){
+      history.replaceState(null,'','#cbt-run')
+      navigate(['cbt-run',''])
+    }
     document.documentElement.dataset.size=data.settings.size
     if((route==='exam'||route==='results')&&!data.session)go('home')
-  },[route,data.settings.size,!!data.session,go])
+  },[route,requested,data.settings.size,!!data.session,go])
   useEffect(()=>{
     function warn(e:BeforeUnloadEvent){if(saving()||error){e.preventDefault();e.returnValue=true}}
     window.addEventListener('beforeunload',warn)
@@ -139,12 +160,13 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   }),[data.settings.pdfContinuous,update])
   return <PdfMode.Provider value={pdfMode}>
     <Suspense fallback={<div className="loader" role="status">読み込んでいます…</div>}>
-      {exam?<Exam {...props}/>:<Shell {...props}>
-        {section==='settings'?<Settings {...props}/>:section==='manage'?<Manage {...props}/>:section==='review'||section==='notes'?<Notes key={route+arg} {...props}/>:<Study {...props}/>}
+      {route==='cbt-run'&&data.cbt?<CbtExam key={data.cbt.id} {...props} run={data.cbt}/>:exam?<Exam {...props}/>:<Shell {...props}>
+        {section==='cbt'?<Cbt key={route+arg} {...props}/>:section==='settings'?<Settings {...props}/>:section==='manage'?<Manage {...props}/>:section==='review'||section==='notes'?<Notes key={route+arg} {...props}/>:<Study {...props}/>}
       </Shell>}
     </Suspense>
     {notice&&<div className="app-toast" role="status">{notice}<button onClick={()=>toast('')} aria-label="通知を閉じる"><X size={16}/></button></div>}
-    {error&&<div role="alert" className="write-error"><TriangleAlert size={16}/>{error}<button onClick={()=>go('backup')}>バックアップ</button></div>}
+    {error&&<div role="alert" className="write-error"><TriangleAlert size={16}/>{error}
+      {data.cbt?<><button onClick={()=>update({})}>再保存</button><Rescue data={data}/></>:<button onClick={()=>go('backup')}>バックアップ</button>}</div>}
     {want&&<div className="app-scrim" onKeyDown={e=>{if(e.key==='Escape')setWant(undefined)}}>
       <div className="app-dialog card" role="dialog" aria-modal="true" aria-label="別の演習を始めますか？">
         <h2>別の演習を始めますか？</h2>
@@ -170,7 +192,14 @@ async function readBank(name:string):Promise<Question[]>{
 Promise.all([loadStudy(),readBank('written'),readBank('morning')])
   .then(([initial,a,b])=>{
     const bank=[...a,...b]
-    validateCbt(initial,new Map(bank.map(q=>[q.id,q])))
+    try{validateCbt(initial,new Map(bank.map(q=>[q.id,q])))}catch{
+      root.render(<div className="loader"><h2>CBT演習の記録を開けませんでした</h2>
+        <p>保存内容や参照先の過去問を確認してください。追加した過去問がある場合は、同じ問題を用意してから読み込み直してください。</p>
+        <p>保存済みのデータは変更していません。確認用にそのまま書き出せます。</p>
+        <div className="flex gap-4 justify-center items-center"><button className="btn" onClick={()=>location.reload()}>再読み込み</button>
+        <Rescue data={initial}/></div></div>)
+      return
+    }
     root.render(<App initial={initial} bank={bank}/>)
   })
   .catch(e=>root.render(<div className="loader"><h2>学習データを開けませんでした</h2><p>{e.message}</p><button className="btn" onClick={()=>location.reload()}>再読み込み</button></div>))

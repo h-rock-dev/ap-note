@@ -71,6 +71,20 @@ export function createBackup(data: StudyData) {
   return bytes
 }
 
+export function downloadBackup(data:StudyData) {
+  const date=new Date(data.lastBackup).toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'})
+  const name='ap-note-'+date.replace(/\D/g,'')+'.zip'
+  const zip=createBackup(data)
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([zip],{type:'application/zip'}))
+  link.download=name
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  return name
+}
+
 function extract(bytes: Uint8Array) {
   requireValid(bytes.length <= backupLimit)
   const names = new Set<string>()
