@@ -44,6 +44,26 @@
 .cb-page>div{position:absolute;inset:0}
 .cb-page canvas{display:block;width:100%;height:100%}
 .cb-page p,.cb-loading{text-align:center;padding:20px}
+.cb-tutorial-sheet{background:#fff;box-sizing:border-box;border:1px solid #e5e7eb}
+.cb-tutorial-doc{padding:6% 7%;line-height:1.75;color:#111}
+.cb-tutorial-doc h2{font-size:1.35em;font-weight:700;color:#103f7c;border-bottom:2px solid #103f7c;padding-bottom:.3em;margin-bottom:.7em}
+.cb-tutorial-doc .cb-tutorial-lead,.cb-tutorial-doc p{text-align:left;padding:0;margin:.5em 0}
+.cb-tutorial-doc section{margin-top:1.1em}
+.cb-tutorial-doc h3{font-size:1.08em;font-weight:700;color:#111;margin-bottom:.35em}
+.cb-tutorial-doc ul{padding-left:1.3em;list-style:disc;display:grid;gap:.35em}
+.cb-tutorial-diagram{margin-top:1.2em;border:1px solid #999;padding:.8em;background:#fafafa}
+.cb-tutorial-diagram figcaption{font-weight:700;margin-bottom:.5em}
+.cb-tutorial-diagram table{width:100%;border-collapse:collapse;font-size:.92em}
+.cb-tutorial-diagram th,.cb-tutorial-diagram td{border:1px solid #999;padding:.4em .6em;text-align:left;background:#fff;color:#111}
+.cb-tutorial-diagram th{background:#eef3f9;font-weight:700}
+.cb-tutorial-sample{margin-top:.8em;display:grid;gap:1em}
+.cb-tutorial-item{padding-top:.8em}
+.cb-tutorial-doc:has(.cb-tutorial-sample){padding:7% 12%;font-size:.88em}
+.cb-tutorial-sample>.cb-tutorial-item:first-of-type{margin-top:.5em}
+.cb-tutorial-item p{white-space:pre-wrap}
+.cb-tutorial-opts{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:28em;gap:.6em;margin-top:.8em}
+@media(max-width:760px){.cb-tutorial-doc:has(.cb-tutorial-sample){font-size:1.12em;padding:5% 7%}}
+.cb-guide-note{margin-top:14px;color:#444;line-height:1.8;font-size:.9em}
 .cb-loading button{margin-left:10px}
 .cb-choice{padding:6% 7%;font-size:1.25em}
 .cb-choice label{display:flex;align-items:center;font-weight:600;gap:10px}

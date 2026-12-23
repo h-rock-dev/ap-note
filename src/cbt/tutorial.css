@@ -1,0 +1,11 @@
+.cb-exam.cb-tour{background:white;overflow:auto;display:block;color:#333;font-size:clamp(14px,1.16vw,19px);line-height:1.65}
+.cb-tour>header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 4%;border-bottom:7px solid #1255a5}
+.cb-tour h1{font-size:1.25em;line-height:1.5;font-weight:500}
+.cb-tour>section{max-width:1000px;margin:clamp(24px,4vh,54px) auto;padding:0 5% 32px;box-sizing:content-box}
+.cb-tour h2{font-size:1.24em;font-weight:500;margin-bottom:18px;color:inherit}
+.cb-tour p{margin-bottom:1em}
+.cb-tour .cb-warning{color:#c90017}
+.cb-tour .cb-method{margin:28px auto}
+.cb-tour-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;background:#eee;padding:18px 24px}
+.cb-tour-row .cb-btn{background:#1f2270;padding:8px 18px}
+.cb-tour .cb-gray{padding:7px 14px}

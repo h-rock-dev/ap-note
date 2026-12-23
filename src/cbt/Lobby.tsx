@@ -7,6 +7,8 @@ import {displayScore,title} from './analysis'
 import Result from './Result'
 import {Trends} from './Report'
 import Modal from './Modal'
+import InputMethod from './InputMethod'
+import {tutorialMinutes} from './tutorial'
 import './lobby.css'
 
 function History({app}:{app:AppProps}){
@@ -37,6 +39,7 @@ export default function Lobby(app:AppProps){
   const [picked,pick]=useState(period??'')
   const [minutes,setMinutes]=useState(written?'30':'19')
   const [confirm,setConfirm]=useState(false)
+  const [kana,setKana]=useState(false)
   if(route==='cbt-result'){
     const r=data.cbtHistory?.find(x=>x.id===arg)
     if(r)return <Result app={app} result={r}/>
@@ -60,7 +63,7 @@ export default function Lobby(app:AppProps){
   function start(){
     if(draft||invalid)return
     const qs=practice?selectTasks(candidates,filter).map(x=>byId.get(x.qid)!):pool.filter(q=>q.term===term)
-    update({cbt:createRun(qs,practice?'practice':'mock',length)})
+    update({cbt:{...createRun(qs,practice?'practice':'mock',length),kana}})
     go('cbt-run')
   }
   return <div className="cb-lobby">
@@ -109,6 +112,11 @@ export default function Lobby(app:AppProps){
           <button className="btn primary" disabled={invalid||!!draft} onClick={()=>setConfirm(true)}>
             <Play size={16}/>{practice?'練習を開始':'本番模試を開始'}
           </button>
+          <div className="cb-tour-link">
+            <h3>試験画面を試す</h3>
+            <p>{rules[mode].label}の操作を{tutorialMinutes(mode)}分間練習できます。学習記録には残りません。</p>
+            <button className="btn" onClick={()=>go('cbt-tutorial',mode+'/'+(term??''))}>操作チュートリアル</button>
+          </div>
         </aside>
       </div>
       <p className="source-foot">出典　IPA 応用情報技術者試験 過去問題。令和8年度の公開資料に基づく非公式の演習です。</p>
@@ -116,6 +124,7 @@ export default function Lobby(app:AppProps){
     {confirm&&<Modal title="開始の確認" className="app-dialog card" close={()=>setConfirm(false)}>
         <h2>{rules[mode].label}　{practice?'CBT練習':term}</h2>
         <p>{amount}問{written&&!practice&&'中5問に解答'}、制限時間は{length}分です。{!practice&&'開始後は一時停止できません。'}</p>
+        <InputMethod kana={kana} select={setKana}/>
         <div className="flex justify-end gap-3"><button className="btn" onClick={()=>setConfirm(false)}>戻る</button>
           <button className="btn primary" onClick={start}>開始する</button></div>
     </Modal>}

@@ -218,7 +218,13 @@ export const forms:Record<string,Record<number,Row>>={
   },
 }
 
+const tutorialControls:Control[]=[
+  one(4),multi(4),{type:'dropdown',options:['1','2','3','4']},
+  {type:'line',accept:'integer',limit:10},{type:'paragraph',limit:100},
+]
+
 export function control(q:Question,index:number):Control {
+  if(q.id==='tutorial-b-8')return tutorialControls[index]
   const [term]=q.id.split('-')
   const {limit}=q.parts[index]
   return forms[term]?.[q.number!]?.[index+1]??{type:limit&&limit>10?'paragraph':'line',limit}

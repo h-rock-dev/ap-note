@@ -6,6 +6,7 @@ import {readBackup,createBackup} from '../src/backup.ts'
 import {applyAssessment,change,clock,completePaper,confirmGrades,createRun,finish,markSheet,remaining,required,saveResult,unmarked} from '../src/cbt/model.ts'
 import {breakdown,score,recentMocks} from '../src/cbt/analysis.ts'
 import {control,forms,normalize,toggle} from '../src/cbt/fields.ts'
+import {tutorialMinutes,tutorialPage,tutorialQuestions} from '../src/cbt/tutorial.ts'
 
 const read=name=>JSON.parse(readFileSync(new URL('../public/'+name+'.json',import.meta.url)))
 const morning=read('morning'), written=read('written')
@@ -16,6 +17,21 @@ const start=1000000,deadline=start+9000000
 const mock=()=>createRun(am,'mock',150,start)
 const answer=(s,value,now)=>change(s,{type:'answer',index:0,value},now)
 const select=(s,positions,now=start+100)=>change(s,{type:'select',positions},now)
+
+test('Tutorials use local pages, provide all controls and cannot become study records',()=>{
+  for(const [mode,count,minutes] of [['choice',5,3],['written',8,5]]){
+    const qs=tutorialQuestions(mode)
+    assert.equal(qs.length,count)
+    assert.equal(tutorialMinutes(mode),minutes)
+    const run=createRun(qs,'tutorial',minutes,start)
+    const local=new Map(qs.map(q=>[q.id,q]))
+    assert.ok(qs.every(q=>tutorialPage(q.id)&&!q.pdf&&!bank.has(q.id)))
+    if(mode==='written')assert.deepEqual(qs.at(-1).parts.map((_,i)=>control(qs.at(-1),i).type),
+      ['buttons','multi','dropdown','line','paragraph'])
+    assert.deepEqual(saveResult({...emptyStudy(),cbt:run},finish(run,local,deadline)),{})
+    assert.throws(()=>readBackup(createBackup({...emptyStudy(),cbt:run}),qs))
+  }
+})
 
 test('CBT analysis distinguishes cleared answers, first choices and actual return visits',()=>{
   const correct=am[0].parts[0].answer,wrong=correct==='ア'?'イ':'ア'

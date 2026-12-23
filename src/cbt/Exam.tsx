@@ -77,49 +77,62 @@ function Status({run,byId,jump}:{run:CbtRun;byId:Map<string,Question>;jump:(n:nu
   </section>
 }
 
-function Choice({run,send}:{run:CbtRun;send:Dispatch}){
+function Choice({run,q,send}:{run:CbtRun;q:Question;send:Dispatch}){
   const a=run.sheets[run.position].answers[0]
+  const tutorial=run.kind==='tutorial'
+  const label=tutorial?q.parts[0].label:'問'+(run.position+1)
   return <div className="cb-choice">
     <label><input type="checkbox" aria-label="この問題を後で見直す" checked={a.flag} onChange={()=>send({type:'flag'})}/>
-      問{run.position+1}</label>
-    <div className="cb-options">{choices.map(v=><button key={v} aria-pressed={v===a.value}
-      onClick={()=>send({type:'answer',index:0,value:v===a.value?'':v})}>{v}</button>)}</div>
+      {label}</label>
+    {tutorial&&!q.parts[0].choices?<p className="cb-guide-note">{q.parts[0].prompt}</p>:
+      <div className="cb-options">{choices.map(v=><button key={v} aria-pressed={v===a.value}
+        onClick={()=>send({type:'answer',index:0,value:v===a.value?'':v})}>{v}</button>)}</div>}
   </div>
 }
 
-export default function CbtExam({run,data,byId,update,go}:Props){
+export type ExamViewProps={
+  run:CbtRun
+  byId:Map<string,Question>
+  onChange:(next:CbtRun)=>void
+  onFinish:(run:CbtRun,timeout:boolean,inverted:boolean)=>void
+  initialInvert?:boolean
+  onPauseExit?:()=>void
+}
+
+export function CbtExamView({run,byId,onChange,onFinish,onPauseExit,initialInvert=false}:ExamViewProps){
   const [panel,open]=useState<Panel|undefined>(run.since===null?'pause':undefined)
   const [status,show]=useState(false)
-  const [invert,reverse]=useState(false)
+  const [invert,reverse]=useState(initialInvert)
   const [calc,calculate]=useState(false)
   const [extra,duplicate]=useState(false)
   const [notepad,write]=useState(false)
   const clip=useRef('')
   const note=run.memo??{text:'',marks:[]}
   const written=run.mode==='written'
+  const tutorial=run.kind==='tutorial'
   const [choosing,choose]=useState(selectable(run)&&!run.selectionConfirmed)
+  const [example,selectExample]=useState([0])
   const [target,focus]=useState<{index:number}>()
-  const [ratio,split]=useState(written?50:74)
+  const [ratio,split]=useState(written?(tutorial?66:50):74)
   const pos=run.position, sheet=run.sheets[pos], q=byId.get(sheet.qid)!
   const busy=useRef(false)
   const latest=useRef(run)
+  latest.current=run
   const all=sheet.answers.every(a=>a.flag)
   const resize=(pct:number)=>split(Math.min(80,Math.max(32,pct)))
 
-  function end(){
+  function end(timeout=false){
     if(busy.current)return
     busy.current=true
-    const record=finish(latest.current,byId,Date.now())
-    update(saveResult(data,record))
-    go('cbt-result',record.id)
+    onFinish(latest.current,timeout||remaining(latest.current,Date.now())===0,invert)
   }
   function send(action:Action){
     const now=Date.now()
     if(busy.current)return
-    if(remaining(latest.current,now)===0){end();return}
+    if(remaining(latest.current,now)===0){end(true);return}
     const next=change(latest.current,action,now)
     latest.current=next
-    update({cbt:next})
+    onChange(next)
   }
   function jump(position:number,index?:number){
     send({type:'move',position})
@@ -131,17 +144,17 @@ export default function CbtExam({run,data,byId,update,go}:Props){
     onContextMenu={e=>e.preventDefault()} onDragOver={e=>e.preventDefault()} onDrop={e=>e.preventDefault()}>
     <header className="cb-head">
       <div className="cb-brand">AP<small>演習ノート</small></div>
-      <div className="cb-title"><h1>応用情報技術者試験 {rules[run.mode].label}試験</h1>
-        <div>{run.sheets.length}問中{pos+1}問目</div></div>
+      <div className="cb-title"><h1>{tutorial?'受験者向け チュートリアル':'応用情報技術者試験 '+rules[run.mode].label+'試験'}</h1>
+        <div>{tutorial?run.sheets.length+'ページ中'+(pos+1)+'ページ目':run.sheets.length+'問中'+(pos+1)+'問目'}</div></div>
       <div className="cb-head-end">
-        <Countdown run={run} expire={end}/>
+        <Countdown run={run} expire={()=>end(true)}/>
         <div className="cb-row">
           <button className="cb-invert" role="switch" aria-checked={invert} onClick={()=>reverse(!invert)}>白黒反転<span/></button>
-          {selectable(run)&&<button className="cb-btn" onClick={()=>choose(true)}>問題選択</button>}
+          {(selectable(run)||tutorial&&written&&pos===2)&&<button className="cb-btn" onClick={()=>choose(true)}>問題選択</button>}
           <button className="cb-btn" aria-expanded={notepad} onClick={()=>write(!notepad)}>メモ</button>
           {run.kind==='practice'&&<button className="cb-btn" onClick={()=>{send({type:'pause'});open('pause')}}>一時停止</button>}
-          <button className="cb-btn cb-guide" onClick={()=>open('instructions')}>注意事項</button>
-          <button className="cb-btn" onClick={()=>open(run.selected.length<required(run)?'shortage':'finish')}>試験終了</button>
+          <button className="cb-btn cb-guide" onClick={()=>open('instructions')}>{tutorial?'参考資料':'注意事項'}</button>
+          <button className="cb-btn" onClick={()=>open(!tutorial&&run.selected.length<required(run)?'shortage':'finish')}>{tutorial?'確認終了':'試験終了'}</button>
         </div>
       </div>
     </header>
@@ -160,7 +173,7 @@ export default function CbtExam({run,data,byId,update,go}:Props){
             resize(100*(e.clientX-b.left)/b.width)
           }}/>
         <section aria-label="解答欄" className="cb-right" key={q.id}>
-          {written?<Written run={run} q={q} send={send} target={target}/>:<Choice run={run} send={send}/>}
+          {written?<Written run={run} q={q} send={send} target={target}/>:<Choice run={run} q={q} send={send}/>}
         </section>
       </div>
       {status&&<Status run={run} byId={byId} jump={jump}/>}
@@ -188,19 +201,34 @@ export default function CbtExam({run,data,byId,update,go}:Props){
         marks={note.marks} mark={marks=>send({type:'memo',memo:{...note,marks}})}
         change={value=>send({type:'memo',memo:rewrite(note,value)})}/>
     </Floating>}
-    {choosing&&<Picker run={run} byId={byId} commit={positions=>{send({type:'select',positions});choose(false)}}/>}
+    {choosing&&<Picker run={run} byId={byId} example={example} commit={positions=>{
+      if(tutorial)selectExample(positions)
+      else send({type:'select',positions})
+      choose(false)
+    }}/>}
     {(panel==='finish'||panel==='shortage')&&<Dialog key={panel} title="確認" close={()=>open(undefined)} actions={<>
-      <button className="cb-btn" onClick={panel==='shortage'?()=>open('finish'):end}>はい</button>
+      <button className="cb-btn" onClick={panel==='shortage'?()=>open('finish'):()=>end(false)}>はい</button>
       <button className="cb-btn" data-initial onClick={()=>open(undefined)}>いいえ</button></>}>
       {panel==='shortage'?<p>選択した問題数が不足しています（{run.selected.length} / {required(run)} 問）。<br/>
         選択していない問題は採点されません。よろしいですか？</p>:
+        tutorial?<p>チュートリアルを終了します。</p>:
         <p>試験を終了します。終了後は解答を変更できません。</p>}
     </Dialog>}
     {panel==='instructions'&&<Guide run={run} bank={byId} close={()=>open(undefined)}/>}
     {panel==='pause'&&<Dialog title="一時停止中" close={()=>{send({type:'resume'});open(undefined)}} actions={<>
       <button className="cb-btn" onClick={()=>{send({type:'resume'});open(undefined)}}>練習に戻る</button>
-      <button className="cb-btn" onClick={()=>go('cbt')}>保存して中断</button></>}>
+      <button className="cb-btn" onClick={()=>onPauseExit?.()}>保存して中断</button></>}>
       <p>中断した練習は「CBT演習」から再開できます。</p>
     </Dialog>}
   </div></EditorContext.Provider>
+}
+
+export default function CbtExam({run,data,byId,update,go}:Props){
+  return <CbtExamView run={run} byId={byId} onChange={next=>update({cbt:next})}
+    onFinish={final=>{
+      const record=finish(final,byId,Date.now())
+      update(saveResult(data,record))
+      go('cbt-result',record.id)
+    }}
+    onPauseExit={()=>go('cbt')}/>
 }

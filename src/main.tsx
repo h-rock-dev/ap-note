@@ -12,6 +12,7 @@ import {PdfMode} from './PdfMode'
 import Study from './Study'
 import {Monitor} from 'lucide-react'
 
+const CbtTutorial=lazy(()=>import('./cbt/TutorialScreen'))
 const CbtExam=lazy(()=>import('./cbt/Exam'))
 const Cbt=lazy(()=>import('./cbt/Lobby'))
 const Exam=lazy(()=>import('./Exam'))
@@ -24,7 +25,7 @@ const nav=[
   ['review','復習',RotateCcw],['notes','間違いノート',BookOpen],['stats','学習記録',ChartNoAxesColumn],
   ['manage','問題管理',Database],['settings','設定',Gear]
 ] as const
-const labels:Record<Route,string>={home:'ホーム',fields:'分野別演習',years:'年度別演習',setup:'演習条件の設定',review:'復習',notes:'間違いノート',detail:'ノート詳細',history:'回答履歴',stats:'学習記録',manage:'問題管理',edit:'問題の登録・編集',settings:'設定',ai:'AI連携',backup:'バックアップ',restore:'データ復元',exam:'演習',results:'演習結果',cbt:'CBT演習','cbt-run':'CBT演習中','cbt-result':'CBT演習結果'}
+const labels:Record<Route,string>={home:'ホーム',fields:'分野別演習',years:'年度別演習',setup:'演習条件の設定',review:'復習',notes:'間違いノート',detail:'ノート詳細',history:'回答履歴',stats:'学習記録',manage:'問題管理',edit:'問題の登録・編集',settings:'設定',ai:'AI連携',backup:'バックアップ',restore:'データ復元',exam:'演習',results:'演習結果',cbt:'CBT演習','cbt-run':'CBT演習中','cbt-result':'CBT演習結果','cbt-tutorial':'操作チュートリアル'}
 const parents:Partial<Record<Route,Route>>={setup:'fields',detail:'notes',history:'notes',edit:'manage',ai:'settings',backup:'settings',restore:'settings','cbt-result':'cbt','cbt-run':'cbt'}
 function locationInfo():[Route,string]{
   const [r,...arg]=location.hash.slice(1).split('/')
@@ -163,7 +164,8 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   }),[data.settings.pdfContinuous,update])
   return <PdfMode.Provider value={pdfMode}>
     <Suspense fallback={<div className="loader" role="status">読み込んでいます…</div>}>
-      {route==='cbt-run'&&data.cbt?<CbtExam key={data.cbt.id} {...props} run={data.cbt}/>:exam?<Exam {...props}/>:<Shell {...props}>
+      {route==='cbt-tutorial'?<CbtTutorial key={arg} arg={arg} go={go}/>:
+      route==='cbt-run'&&data.cbt?<CbtExam key={data.cbt.id} {...props} run={data.cbt}/>:exam?<Exam {...props}/>:<Shell {...props}>
         {section==='cbt'?<Cbt key={route+arg} {...props}/>:section==='settings'?<Settings {...props}/>:section==='manage'?<Manage {...props}/>:section==='review'||section==='notes'?<Notes key={route+arg} {...props}/>:<Study {...props}/>}
       </Shell>}
     </Suspense>

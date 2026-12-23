@@ -7,11 +7,13 @@ import Floating from './Floating'
 import './written.css'
 
 type Props={run:CbtRun;send:(action:Action)=>void}
-export function Picker({run,byId,commit}:{
-  run:CbtRun;byId:Map<string,Question>;commit:(positions:number[])=>void
+export function Picker({run,byId,commit,example}:{
+  run:CbtRun;byId:Map<string,Question>;commit:(positions:number[])=>void;example:number[]
 }){
-  const [draft,select]=useState(run.selected)
-  const max=required(run)
+  const tutorial=run.kind==='tutorial'
+  const [draft,select]=useState(tutorial?example:run.selected)
+  const max=tutorial?2:required(run)
+  const fields=tutorial?['情報セキュリティ','経営戦略','プログラミング']:run.sheets.map(s=>byId.get(s.qid)!.field)
   const excess=draft.length>max
   return <Floating name="問題選択" kind="picker" transparent footer={<>
     {excess&&<p className="cb-warning" role="alert">選択問題を {max} 問以内にしてください。</p>}
@@ -20,10 +22,10 @@ export function Picker({run,byId,commit}:{
     <p>解答する問題を選び、「選択」を押してください。試験時間内は何度でも変更できます。</p>
     <p className="cb-warning">「選択」を押すまでは変更が反映されません。</p>
     <strong>選択中：{draft.length} / {max} 問</strong>
-    {run.sheets.map((sheet,i)=><label key={sheet.qid}>
+    {fields.map((field,i)=><label key={i}>
       <input type="checkbox" checked={draft.includes(i)} disabled={i===0} aria-label={'問題'+(i+1)}
         onChange={e=>select(e.target.checked?[...draft,i].sort((a,b)=>a-b):draft.filter(n=>n!==i))}/>
-      問題{i+1}　{byId.get(sheet.qid)?.field} {i===0&&<small>（必須）</small>}
+      問題{i+1}　{field} {i===0&&<small>（必須）</small>}
     </label>)}
   </Floating>
 }
@@ -45,6 +47,7 @@ function Input({field,label,value,change}:{
 
 export function Written({run,q,send,target}:Props&{q:Question;target?:{index:number}}){
   const sheet=run.sheets[run.position]
+  const guide=run.kind==='tutorial'&&q.parts.length===1&&!!q.parts[0].prompt
   useLayoutEffect(()=>{
     if(target)document.getElementById('cb-part-'+target.index)?.focus()
   },[target])
@@ -53,7 +56,13 @@ export function Written({run,q,send,target}:Props&{q:Question;target?:{index:num
       {run.selected.includes(run.position)?'問題'+(run.position+1)+'　選択済み':
         'この問題は未選択です。画面右上の「問題選択」から選んでください。'}
     </p>}
-    {q.parts.map(({label},i)=>{
+    {guide?<div role="group" aria-label={q.parts[0].label} className="cb-part" id="cb-part-0" tabIndex={-1}>
+      <label className="cb-flag">
+        <input type="checkbox" aria-label={q.parts[0].label+'を後で見直す'} checked={sheet.answers[0].flag}
+          onChange={()=>send({type:'flag',index:0})}/>{q.parts[0].label}
+      </label>
+      <p className="cb-guide-note">{q.parts[0].prompt}</p>
+    </div>:q.parts.map(({label},i)=>{
       const a=sheet.answers[i]
       const field=control(q,i)
       return <div key={i} role="group" aria-label={label} className="cb-part" id={'cb-part-'+i} tabIndex={-1}>
