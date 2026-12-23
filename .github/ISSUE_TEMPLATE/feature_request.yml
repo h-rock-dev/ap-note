@@ -19,3 +19,10 @@ body:
       description: 思いついた範囲で構いません。画像があれば添付できます。
     validations:
       required: false
+  - type: textarea
+    id: open_questions
+    attributes:
+      label: 迷っている点や、今のまま残したい動作はありますか
+      description: 選択肢や、以前から使っている人が困りそうな点があれば教えてください。
+    validations:
+      required: false
