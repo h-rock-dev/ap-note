@@ -16,7 +16,8 @@
     "ipa:sync": "node scripts/sync-ipa.mjs",
     "build": "npm run ipa:sync && tsc -b && vite build",
     "preview": "vite preview",
-    "check": "tsc -b && node --test --test-skip-pattern=IPA-PDF tests/*.test.mjs",
+    "docs:check": "node scripts/check-docs.mjs",
+    "check": "npm run docs:check && tsc -b && node --test --test-skip-pattern=IPA-PDF tests/*.test.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:ui": "node tests/ui.mjs && node tests/roundtrip.mjs",
     "postinstall": "node scripts/pdf-resources.mjs"
