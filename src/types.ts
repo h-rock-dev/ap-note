@@ -1,3 +1,5 @@
+import type {CbtRun,CbtResult} from './cbt/model.ts'
+
 export type Mode = 'written' | 'choice'
 export type Grade = 'ok'|'part'|'no'
 export interface Assessment { grade:Grade; reason:string; correction:string; tip:string }
@@ -81,6 +83,8 @@ export interface StudyData {
   }
   lastBackup:number
   session?:Session
+  cbt?:CbtRun
+  cbtHistory?:CbtResult[]
 }
 export const key=(id:string,i:number)=>id+':'+i
 export const grades={ok:'○ 正解',part:'△ 部分正解',no:'× 不正解'}

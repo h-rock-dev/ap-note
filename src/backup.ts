@@ -1,5 +1,6 @@
 import { strToU8, unzipSync, zipSync, type Zippable, type Unzipped } from 'fflate'
 import type { Attempt, Question, StudyData } from './types'
+import {validateCbt} from './cbt/validate.ts'
 
 // The archive contains study.json, checksums.json, and the original binary uploads.
 // Public IPA booklets are shared across installations and referenced by question ID.
@@ -216,5 +217,6 @@ export function readBackup(bytes: Uint8Array, questions: Question[]): StudyData 
     validateAttempt(current, bank.get(current.qid))
     requireValid(integer(session.activePart) && session.activePart < current.items.length)
   }
+  validateCbt(d,bank)
   return d
 }

@@ -7,6 +7,7 @@ import type {AppProps, Route, Question, StudyData, Task} from './types'
 import {makeAttempt,summary,timeText,dateKey} from './model'
 import {loadStudy,saveStudy,saving} from './storage'
 import {mergeCatalog,optionalFile} from './catalog'
+import {validateCbt} from './cbt/validate'
 import {PdfMode} from './PdfMode'
 import Study from './Study'
 
@@ -167,5 +168,9 @@ async function readBank(name:string):Promise<Question[]>{
   return mergeCatalog(records,extra,texts)
 }
 Promise.all([loadStudy(),readBank('written'),readBank('morning')])
-  .then(([initial,a,b])=>root.render(<App initial={initial} bank={[...a,...b]}/>))
+  .then(([initial,a,b])=>{
+    const bank=[...a,...b]
+    validateCbt(initial,new Map(bank.map(q=>[q.id,q])))
+    root.render(<App initial={initial} bank={bank}/>)
+  })
   .catch(e=>root.render(<div className="loader"><h2>学習データを開けませんでした</h2><p>{e.message}</p><button className="btn" onClick={()=>location.reload()}>再読み込み</button></div>))

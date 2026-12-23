@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ChevronRight, Clock, Edit3, ExternalLink, Pause, Pencil, Star, X } from 'lucide-react'
 import { key, grades, short, type AppProps, type Annotation, type Attempt, type Grade, type Part, type Question, type ResponseItem, type Session, type StudyData } from './types'
-import { makeAttempt } from './model'
+import { makeAttempt, reviewed } from './model'
 import { checkKeywords, charCount, defaultKeywords, mistakeTags } from './keywords'
 import Pdf from './Pdf'
 import {ChoiceHelp,useAssessment} from './Tutor'
@@ -25,16 +25,6 @@ const previous = (a:Attempt[], current:Attempt, index:number) =>
 
 function withChange(a:Attempt, item:ResponseItem, changes:Partial<ResponseItem>):Attempt {
   return {...a,items:a.items.map(i=>i.index===item.index ? {...i,...changes} : i)}
-}
-
-function reviewed(existing:string[], attempt:Attempt) {
-  const next = new Set(existing)
-  for (const item of attempt.items) {
-    const k = key(attempt.qid,item.index)
-    if (item.grade==='ok') next.delete(k)
-    else if (item.grade) next.add(k)
-  }
-  return [...next]
 }
 
 function clock(s:number) {

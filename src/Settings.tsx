@@ -28,7 +28,8 @@ function counts(data: StudyData) {
   const records = data.attempts.concat(drafts)
   const notes = records.reduce((n, a) =>
     n + a.items.reduce((i, item) => i + Number(!!(item.memo || item.annotations.length || item.next || item.grade || item.tags.length)), 0), 0)
-  return [['演習履歴・途中の解答', records.length], ['メモ・注釈・自己採点', notes], ['自作問題・添付ファイル', data.custom.length], ['表示と演習の設定', 1]] as const
+  return [['演習履歴・途中の解答', records.length], ['CBT演習の履歴', data.cbtHistory?.length??0],
+    ['途中のCBT演習', data.cbt?1:0], ['メモ・注釈・自己採点', notes], ['自作問題・添付ファイル', data.custom.length], ['表示と演習の設定', 1]] as const
 }
 
 function Preferences({ data: {settings}, update }: AppProps) {

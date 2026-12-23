@@ -9,6 +9,16 @@ export function makeAttempt(task:Task,q:Question):Attempt {
     index,value:'',annotations:[],memo:'',next:'',tags:[]
   }))}
 }
+export function reviewed(existing:string[], attempt:Attempt) {
+  const next = new Set(existing)
+  for (const item of attempt.items) {
+    const k = key(attempt.qid,item.index)
+    if (item.grade==='ok') next.delete(k)
+    else if (item.grade) next.add(k)
+  }
+  return [...next]
+}
+
 export function summary(as:Attempt[]){
   let ok=0, part=0, no=0, seconds=0
   for(const a of as){
