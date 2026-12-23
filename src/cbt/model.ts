@@ -183,6 +183,22 @@ export function markSheet(r:CbtResult,position:number,marks:Mark[]):CbtResult {
   return {...r,sheets}
 }
 
+export function applyAssessment(r:CbtResult,position:number,items:(Assessment & {index:number})[]):CbtResult {
+  if(r.graded||r.mode!=='written'||!r.selected.includes(position)||!Array.isArray(items))return r
+  const sheet=r.sheets[position]
+  const marks:Mark[]=[]
+  for(const [index,a] of sheet.answers.entries()){
+    if(!a.value.trim())continue
+    const entry=items.find(x=>x?.index===index)
+    if(!entry||!['ok','part','no'].includes(entry.grade)||
+      ![entry.reason,entry.correction,entry.tip].every(v=>typeof v==='string'&&v.trim()&&v.length<=4000))
+      throw Error('AIの回答が不完全でした。採点と学習記録は変更していません。')
+    const {grade,reason,correction,tip}=entry
+    marks.push({index,grade:a.grade??grade,assessment:{grade,reason,correction,tip}})
+  }
+  return marks.length?markSheet(r,position,marks):r
+}
+
 export function unmarked(r:CbtResult){
   return r.selected.reduce((n,i)=>n+r.sheets[i].answers.filter(a=>!a.grade).length,0)
 }

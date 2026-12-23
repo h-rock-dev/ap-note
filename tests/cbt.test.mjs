@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {emptyStudy,makeAttempt} from '../src/model.ts'
 import {readBackup,createBackup} from '../src/backup.ts'
-import {change,clock,completePaper,confirmGrades,createRun,finish,markSheet,remaining,required,saveResult,unmarked} from '../src/cbt/model.ts'
+import {applyAssessment,change,clock,completePaper,confirmGrades,createRun,finish,markSheet,remaining,required,saveResult,unmarked} from '../src/cbt/model.ts'
 import {breakdown,score,recentMocks} from '../src/cbt/analysis.ts'
 import {control,forms,normalize,toggle} from '../src/cbt/fields.ts'
 
@@ -161,6 +161,50 @@ test('CBT B saves provisional marks, scores missing questions as zero and respec
   const backup=readBackup(createBackup(d),pm)
   backup.cbtHistory[0].sheets[1].answers[0].grade='ok'
   assert.throws(()=>readBackup(createBackup(backup),pm))
+})
+
+test('CBT B AI assessment respects manual grades, skips blanks and unselected sheets, and survives confirmation',()=>{
+  let s=createRun(pm,'mock',150,start)
+  s=change(s,{type:'answer',index:0,value:'手動優先の解答'},start+100)
+  s=change(s,{type:'answer',index:1,value:'AI採点の解答'},start+200)
+  s=change(s,{type:'move',position:1},start+300)
+  s=change(s,{type:'answer',index:0,value:'未選択の解答'},start+400)
+  const task={qid:written[0].id}
+  const current=makeAttempt(task,written[0])
+  current.items[0].value='通常演習の下書き'
+  const session={tasks:[task],position:0,stage:'answer',current,completed:[],review:false,activePart:0}
+  const d={...emptyStudy(),session,cbt:s}
+  const raw=finish(s,bank,start+500)
+  Object.assign(d,saveResult(d,raw))
+  const manual=markSheet(raw,0,[{index:0,grade:'ok'}])
+  Object.assign(d,saveResult(d,manual))
+  const proposals=[
+    {index:0,grade:'part',reason:'条件が一部不足',correction:'修正例0',tip:'ポイント0'},
+    {index:1,grade:'no',reason:'論点が異なる',correction:'修正例1',tip:'ポイント1'},
+  ]
+  assert.equal(applyAssessment(manual,1,proposals),manual)
+  assert.throws(()=>applyAssessment(manual,0,[proposals[0]]))
+  assert.throws(()=>applyAssessment(manual,0,[proposals[0],{...proposals[1],reason:'   '}]))
+  const assessed=applyAssessment(manual,0,proposals)
+  assert.equal(assessed.sheets[0].answers[0].grade,'ok')
+  assert.equal(assessed.sheets[0].answers[0].assessment.grade,'part')
+  assert.equal(assessed.sheets[0].answers[1].grade,'no')
+  assert.equal(assessed.sheets[0].answers[1].assessment.reason,'論点が異なる')
+  assert.equal(assessed.sheets[0].answers[2].grade,'no')
+  assert.equal(assessed.sheets[0].answers[2].assessment,undefined)
+  Object.assign(d,saveResult(d,assessed))
+  assert.deepEqual(readBackup(createBackup(d),pm).cbtHistory,[assessed])
+  const confirmed=confirmGrades(assessed)
+  assert.equal(applyAssessment(confirmed,0,proposals),confirmed)
+  Object.assign(d,saveResult(d,confirmed))
+  assert.deepEqual(d.session,session)
+  assert.equal(d.attempts.length,1)
+  assert.equal(d.attempts[0].items[0].grade,'ok')
+  assert.equal(d.attempts[0].items[0].assessment.correction,'修正例0')
+  assert.equal(d.attempts[0].items[1].assessment.tip,'ポイント1')
+  assert.equal(d.attempts[0].items[2].assessment,undefined)
+  assert.deepEqual(saveResult(d,confirmed),{})
+  assert.deepEqual(readBackup(createBackup(d),pm).attempts,d.attempts)
 })
 
 test('CBT A only offers complete official papers with every question once, in order',()=>{

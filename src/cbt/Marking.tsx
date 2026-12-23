@@ -1,8 +1,34 @@
 import {useState} from 'react'
-import {grades,short,type AppProps,type Grade} from '../types'
-import {attemptId,confirmGrades,markSheet,required,saveResult,unmarked,type CbtResult,type Mark} from './model'
+import {Sparkles} from 'lucide-react'
+import {grades,short,type AppProps,type Assessment,type Grade,type Question} from '../types'
+import {applyAssessment,attemptId,confirmGrades,markSheet,required,saveResult,unmarked,type CbtResult,type Mark} from './model'
+import {AssessmentText} from '../Tutor'
+import {useTutor} from '../useTutor'
 import Modal from './Modal'
 import './marking.css'
+
+type AiResponse={items:(Assessment & {index:number})[]}
+
+function SheetAi({app,result:r,pos,q}:{app:AppProps;result:CbtResult;pos:number;q:Question}){
+  const sheet=r.sheets[pos]
+  const filled=sheet.answers.flatMap((a,index)=>a.value.trim()?[{index,value:a.value}]:[])
+  const enabled=app.data.settings.aiEnabled!==false&&!r.graded&&r.selected.includes(pos)&&!q.custom&&!!q.pdf&&filled.length>0
+  const task=useTutor<AiResponse>(enabled,{qid:q.id,items:filled},res=>{
+    app.update(saveResult(app.data,applyAssessment(r,pos,res.items)))
+  })
+  if(app.data.settings.aiEnabled===false||r.graded||!r.selected.includes(pos)||q.custom||!q.pdf)return null
+  if(filled.length>0&&filled.every(({index})=>sheet.answers[index].assessment))return null
+  return <div className="cb-ai ap-tutor">
+    <h4>AI採点・添削</h4>
+    {filled.length?<div className="ap-tutor-action">
+      <p>この大問の問題画像・解答例と記入済みの答案（{filled.length}欄）をOpenAIに送ります。未採点の欄に判定を入れ、手動で付けた判定は維持します。ChatGPT の利用枠を使います。</p>
+      {task.busy?<div className="ap-tutor-progress" role="status">
+        <span>AIが確認中です…</span><button className="text-link" onClick={task.cancel}>中止</button>
+      </div>:<button className="btn subtle" onClick={task.request}><Sparkles size={16}/>この大問をAIで採点</button>}
+      {task.error&&<p role="alert">{task.error}</p>}
+    </div>:<p>解答がすべて空欄のため、AIには送信しません。</p>}
+  </div>
+}
 
 export default function Marking({app,result:r,pos,pick,done}:{
   app:AppProps;result:CbtResult;pos:number;pick:(pos:number)=>void;done:()=>void
@@ -36,6 +62,7 @@ export default function Marking({app,result:r,pos,pick,done}:{
       </div>
       <h3>{short(q)}　{q.field}　{q.title}</h3>
       {!selected&&<p>この問題は「問題選択」で確定していないので、採点・復習の対象外です。</p>}
+      <SheetAi key={r.id+'-'+pos} app={app} result={r} pos={pos} q={q}/>
       {sheet.answers.map((a,i)=><section key={sheet.qid+i} aria-label={q.parts[i].label}>
         <h4>{q.parts[i].label}{a.flag&&<small>後で見直す</small>}</h4>
         <div className="cb-compare">
@@ -48,6 +75,12 @@ export default function Marking({app,result:r,pos,pick,done}:{
               onClick={()=>grade([{index:i,grade:g}])}>{grades[g]}</button>):
             a.grade&&<span className={'badge '+a.grade}>{grades[a.grade]}</span>}
           {r.graded&&<button className="text-link" onClick={()=>app.go('detail',attemptId(r,pos)+'#'+i)}>ノートを開く</button>}
+        </div>}
+        {a.assessment&&<div className="cb-assessment ap-tutor">
+          <AssessmentText value={a.assessment}/>
+          {!r.graded&&selected&&a.grade!==a.assessment.grade&&<button className="btn subtle"
+            onClick={()=>grade([{index:i,grade:a.assessment!.grade}])}>提案の判定を使う</button>}
+          {!r.graded&&<p>参考判定です。上のボタンで変更できます。</p>}
         </div>}
       </section>)}
       {!r.graded&&<div className="cb-grades">

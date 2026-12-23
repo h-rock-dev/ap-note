@@ -15,4 +15,7 @@
 .cb-compare small{color:var(--sub)}
 .cb-compare p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--nav);margin-top:5px}
 .cb-mark-body>.cb-grades{margin:28px 0 4px;justify-content:flex-end}
+.cb-ai,.cb-assessment{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--light)}
+.cb-ai h4{font-size:14px;color:var(--nav)}
+.cb-mark .ap-tutor .btn{width:auto}
 @media(max-width:720px){.cb-compare{grid-template-columns:1fr}.cb-mark-head,.cb-mark-body{padding:16px}}

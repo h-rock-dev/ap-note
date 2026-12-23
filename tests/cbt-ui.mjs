@@ -11,10 +11,17 @@ const browser=await chromium.launch({executablePath})
 const desktop={width:1366,height:768}, phone={width:390,height:844}
 const page=await browser.newPage({viewport:desktop,locale:'ja-JP'})
 const errors=[],calls=[]
+let tutorHandler=null,expect503=false
 page.setDefaultTimeout(10000)
 page.on('pageerror',err=>errors.push(err.message))
-page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,250))})
+page.on('console',m=>{
+  if(m.type()!=='error')return
+  const text=m.text().slice(0,250)
+  if(expect503&&text.includes('503'))return
+  errors.push(text)
+})
 await page.route('**/api/ap-tutor**',async route=>{
+  if(tutorHandler)return tutorHandler(route)
   calls.push(route.request().url())
   await route.fulfill({json:{}})
 })
@@ -291,6 +298,9 @@ async function written(){
   await page.clock.fastForward(9000000)
   await heading('自己採点')
   await expect(btn(/問2.*対象外/)).toBeVisible()
+  await btn(/^問2\D/).click()
+  await expect(btn('この大問をAIで採点')).toHaveCount(0)
+  await btn(/^問1\D/).click()
   await expect(btn('採点を確定')).toBeDisabled()
   await role('region','設問1 a').getByRole('button',{name:'× 不正解'}).click()
   await reload()
@@ -319,10 +329,116 @@ async function written(){
   console.log('CBT B / selection, input fields, flags, timeout, saved marks and exclusions')
 }
 
+async function writtenAi(){
+  await page.goto(base+'#cbt')
+  await click('CBT練習')
+  await click('科目B（記述式）')
+  await role('combobox','実施期').selectOption({label:'令和7年 秋期'})
+  await page.getByLabel(/問題数/).fill('2')
+  await page.getByLabel(/制限時間/).fill('5')
+  await start(true)
+  await paper()
+  await role('combobox','設問1 aの解答').selectOption({label:'ア'})
+  await role('textbox','設問2 cの解答').fill('手動優先の解答')
+  await click('試験終了')
+  await click('はい')
+  await heading('自己採点')
+  const resultUrl=page.url()
+  await btn(/^問2\D/).click()
+  await expect(page.getByText('解答がすべて空欄のため、AIには送信しません。')).toBeVisible()
+  await expect(btn('この大問をAIで採点')).toHaveCount(0)
+  tutorHandler=async route=>{
+    const url=route.request().url()
+    if(url.endsWith('/setup'))return route.fulfill({json:{installed:true,loggedIn:true,source:'path',installable:true}})
+    if(url.endsWith('/models'))return route.fulfill({json:{models:[{id:'m1',name:'M1',efforts:['low'],defaultEffort:'low',isDefault:true}]}})
+    calls.push(url)
+    await route.fulfill({json:{}})
+  }
+  await page.goto(base+'#ai')
+  await role('switch','AI連携').click()
+  await expect(role('switch','AI連携')).toHaveAttribute('aria-checked','false')
+  await page.goto(resultUrl)
+  await heading('自己採点')
+  await expect(btn('この大問をAIで採点')).toHaveCount(0)
+  await page.goto(base+'#ai')
+  await role('switch','AI連携').click()
+  await expect(role('switch','AI連携')).toHaveAttribute('aria-checked','true')
+  await page.goto(resultUrl)
+  await heading('自己採点')
+
+  let requests=0
+  expect503=true
+  tutorHandler=async route=>{
+    requests++
+    await route.fulfill({status:503,json:{error:'テスト用のAI失敗'}})
+  }
+  await click('この大問をAIで採点')
+  await expect(page.getByRole('alert')).toHaveText('テスト用のAI失敗')
+  expect503=false
+  await expect(btn('採点を確定')).toBeDisabled()
+
+  let pendingBody=null
+  const gate=()=>{
+    let go,seen
+    const ready=new Promise(r=>{seen=r})
+    const wait=new Promise(r=>{go=r})
+    return {ready,wait,seen,go}
+  }
+  let g=gate()
+  tutorHandler=async route=>{
+    requests++
+    pendingBody=route.request().postDataJSON()
+    g.seen()
+    await g.wait
+    const items=pendingBody.items.map((it,i)=>({
+      index:it.index,grade:i===0?'part':'no',reason:'理由'+i,correction:'修正例'+i,tip:'ポイント'+i
+    }))
+    await route.fulfill({json:{items}})
+  }
+  await click('この大問をAIで採点')
+  await g.ready
+  await expect(page.getByText('AIが確認中です…')).toBeVisible()
+  await btn(/^問2\D/).click()
+  g.go()
+  await btn(/^問1\D/).click()
+  await expect(page.getByText('理由0')).toHaveCount(0)
+
+  g=gate()
+  await click('この大問をAIで採点')
+  await g.ready
+  assert.equal(pendingBody.items.length,2)
+  assert.ok(pendingBody.items.every(x=>x.value.trim()))
+  await role('region','設問1 a').getByRole('button',{name:'○ 正解'}).click()
+  g.go()
+  await expect(page.getByText('理由0')).toBeVisible()
+  await expect(page.getByText('理由1')).toBeVisible()
+  await expect(btn('この大問をAIで採点')).toHaveCount(0)
+  await expect(role('region','設問1 a').getByRole('button',{name:'○ 正解'})).toHaveAttribute('aria-pressed','true')
+  await expect(role('region','設問2 c').getByRole('button',{name:'× 不正解'})).toHaveAttribute('aria-pressed','true')
+  await role('region','設問1 a').getByRole('button',{name:'提案の判定を使う'}).click()
+  await expect(role('region','設問1 a').getByRole('button',{name:'△ 部分正解'})).toHaveAttribute('aria-pressed','true')
+  await expect(role('region','設問1 a').getByRole('button',{name:'提案の判定を使う'})).toHaveCount(0)
+  await shot('b-ai')
+  await click('採点を確定')
+  await click('確定する')
+  await heading('分野別の得点率')
+  await click('解答・採点結果')
+  await expect(page.getByText('理由0')).toBeVisible()
+  await expect(btn('この大問をAIで採点')).toHaveCount(0)
+  await role('region','設問1 a').getByRole('button',{name:'ノートを開く'}).click()
+  await expect(page.getByText('理由0')).toBeVisible()
+  await expect(page.getByText('修正例0')).toBeVisible()
+  assert.equal(requests,3)
+  tutorHandler=null
+  console.log('CBT B AI / off, blank, error, abort on switch, manual precedence and persisted feedback')
+}
+
 try{
   await page.clock.install()
   await choice()
   await written()
+  assert.deepEqual(calls,[])
+  await writtenAi()
   assert.deepEqual(calls,[])
   assert.deepEqual(errors,[])
 } catch(e) {
