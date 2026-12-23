@@ -4,7 +4,7 @@
 
 ## 要約
 
-配布版はElectronのウィンドウで動きます。画面はPC内のNode.jsサーバーが配信し、学習記録は画面側のIndexedDBに保存します。問題の追加とアプリ本体の更新はそれぞれ独立した処理です。
+配布版はPC内のNode.jsサーバーが配信する画面をElectronのウィンドウに表示します。学習記録の保存先は画面側のIndexedDBです。問題の追加とアプリ本体の更新はそれぞれ独立した処理です。
 
 ```mermaid
 flowchart TD
@@ -30,7 +30,7 @@ flowchart TD
 | 原本・追加問題 | [OS別のデータ領域](../server/paths.mjs) | `public/` |
 | アプリ本体 | [署名付き自動更新](specs/updates.md) | ソースを更新して再起動 |
 
-デスクトップ起動処理は[固定ポートを確保](../scripts/desktop.mjs)し、PDF同期、公開回の確認、配信の順に準備します。ポート使用中は[同じプロジェクトかを確認](../server/instance.mjs)し、別のアプリを停止したり別ポートに切り替えたりしません。
+デスクトップから起動すると、アプリは[固定ポートを確保](../scripts/desktop.mjs)してPDFを同期し、公開回を確認してから画面を配信します。ポートが使用中の場合は[同じプロジェクトかを確認](../server/instance.mjs)し、別のアプリを停止したり別のポートに切り替えたりしません。
 
 ## 変更したい場所から探す
 
@@ -40,12 +40,14 @@ flowchart TD
 | 出題・解答・採点 | [出題条件](../src/Study.tsx)、[解答画面](../src/Exam.tsx)、[集計](../src/model.ts)、[重要語句](../src/keywords.ts) | [演習と復習](../README.md#演習と復習) |
 | 間違いノート・自作問題 | [ノート](../src/Notes.tsx)、[登録・編集](../src/Manage.tsx) | [学習データ](specs/data.md) |
 | PDF・解説 | [PDF表示](../src/Pdf.tsx)、[表示切替](../src/PdfMode.tsx)、[外部解説](../src/explanationLinks.ts) | [午前の解説](../README.md#午前の解説を読む) |
-| 過去問 | [原本同期](../scripts/sync-ipa.mjs)、[自動取込](../scripts/auto-import-public-morning.mjs)、[索引の統合](../src/catalog.ts) | [カタログ](specs/catalog.md) |
+| 過去問 | [原本の同期](../scripts/sync-ipa.mjs)、[公開回の自動取り込み](../scripts/auto-import-public-morning.mjs)、[索引の統合](../src/catalog.ts) | [カタログ](specs/catalog.md) |
 | 設定・バックアップ | [設定画面](../src/Settings.tsx)、[保存](../src/storage.ts)、[ZIP](../src/backup.ts) | [復元と互換性](specs/data.md) |
 | AI連携 | [導入・認証画面](../src/CodexSetup.tsx)、[解説・採点](../src/Tutor.tsx)、[ローカルAPI](../server/tutor.mjs) | [AI仕様](specs/ai.md) |
-| アプリ更新 | [設定画面](../src/AppUpdates.tsx)、[画面とアプリの橋渡し](../scripts/gui/preload.cjs)、[制御](../scripts/gui/updates.mjs)、[適用](../scripts/gui/update-worker.mjs) | [更新仕様](specs/updates.md) |
+| アプリの更新 | [設定画面](../src/AppUpdates.tsx)、[画面とアプリ間の通信](../scripts/gui/preload.cjs)、[更新の制御](../scripts/gui/updates.mjs)、[更新の適用](../scripts/gui/update-worker.mjs) | [更新仕様](specs/updates.md) |
 | インストーラー | [同梱物](../scripts/release/stage.mjs)、[GUIの組み立て](../scripts/release/gui.mjs)、[公開処理](../.github/workflows/release.yml) | [リリース](releases.md) |
 
 ## 外部との通信
 
-通常の演習と自己採点は原本取得後にオフラインで使えます。起動時にはIPAの公開情報を確認し、配布アプリでは自動更新の設定に従ってGitHubにも接続します。外部解説は選択時にそのサイトへ接続します。AIの設定や実行で必要になる通信と送信内容は[AI連携](specs/ai.md)を参照してください。
+原本を取得した後は、オフラインでも通常の演習と自己採点ができます。起動時にはIPAの公開情報を確認し、配布アプリでは自動更新の設定に従ってGitHubにも接続します。
+
+外部解説を選ぶと、その解説を掲載しているサイトに接続します。AIの設定や実行に必要な通信と送信内容は[AI連携](specs/ai.md)を参照してください。

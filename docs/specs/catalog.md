@@ -4,7 +4,7 @@
 
 ## 要約
 
-問題・解答例の原本はIPAの公開PDFです。固定カタログと利用者領域の追加カタログを問題IDでつなぎ、問題履歴が同じ設問を指し続けるようにしています。
+問題と解答例の原本にはIPAが公開したPDFを使います。アプリに同梱したカタログと利用者のPCに追加したカタログを問題IDで照合し、過去の回答が同じ設問を指し続けるようにしています。
 
 ## 収録元と件数
 
@@ -31,7 +31,7 @@
 
 ## PDFの取得・キャッシュ・リンク
 
-配布アプリは同梱した`source`と検証マニフェストに従い、起動時に不足PDFをIPAから取得します。URLのホスト、ファイル名、バイト数、SHA-256が合わない原本は追加せず、取得済みPDFも置き換えません。ソース実行では原本を`public/ipa/`に置きます。
+配布アプリは同梱した`source`と検証マニフェストに従い、起動時に不足しているPDFをIPAから取得します。URLのホスト、ファイル名、バイト数、SHA-256が合わない原本は追加せず、取得済みのPDFも置き換えません。ソースコードから起動する場合は原本を`public/ipa/`に置きます。
 
 配布版の追加索引、PDF、確認日時はOSごとのユーザーデータ領域に保存されます。macOSは`~/Library/Application Support/ap-note/data/`、Windowsは`%LOCALAPPDATA%\ap-note\data\`、Linuxは`$XDG_DATA_HOME/ap-note/data/`（未指定時は`~/.local/share/ap-note/data/`）です。更新でアプリが読み取り専用でもデータを残せます。
 
@@ -39,7 +39,9 @@
 
 ## 起動時の自動確認と追加条件
 
-配布アプリは起動準備としてPDF同期後に自動取込を実行します。ソース実行の`npm start`も同じ順序です。前回確認から6時間未満なら公開索引を再確認せず、確認失敗は15分後以降に再試行します。開発時の手動確認は `npm run ipa:update -- --force` です。詳細は [`scripts/desktop.mjs`](../../scripts/desktop.mjs)、[`scripts/auto-import-public-morning.mjs`](../../scripts/auto-import-public-morning.mjs) と [`scripts/import-written.mjs`](../../scripts/import-written.mjs) を参照してください。
+配布アプリは起動時にPDFを同期してから、新しい公開回を自動で取り込みます。ソースコードから`npm start`で起動する場合も同じ順序です。前回の確認から6時間未満なら公開索引の確認を省きます。前回の確認に失敗した場合は、15分以上経過してからの起動時に再試行します。
+
+開発時に手動で確認するには `npm run ipa:update -- --force` を実行します。詳細は [`scripts/desktop.mjs`](../../scripts/desktop.mjs)、[`scripts/auto-import-public-morning.mjs`](../../scripts/auto-import-public-morning.mjs) と [`scripts/import-written.mjs`](../../scripts/import-written.mjs) を参照してください。
 
 ```mermaid
 flowchart TD

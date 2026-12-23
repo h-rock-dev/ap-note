@@ -1,6 +1,6 @@
 # コントリビューション
 
-誤字の修正や解説の改善など、小さな変更も歓迎します。事前にIssueを作らず、直接PRを送れます。説明文だけの修正なら、GitHubでファイルの鉛筆アイコンを押して編集し、そのままPRを作成できます。
+誤字の修正や解説の改善など、小さな変更も歓迎します。Issueを先に作らず、直接PRを送れます。説明文だけなら、GitHubでファイルの鉛筆アイコンを押して編集し、そのままPRを作成できます。
 
 ## 変更の前に
 
@@ -9,7 +9,7 @@
 | やりたいこと | 進め方 |
 | --- | --- |
 | アイデアを相談する | [改善の提案](https://github.com/h-rock-dev/ap-note/issues/new/choose)に困りごとを書く。細部が未定でも構いません |
-| 機能を追加・変更する | [変更記録](docs/templates/change.md)に、先に期待する操作と結果を書く。選択が残る点は[判断待ち](docs/workflow.md)に分ける |
+| 機能を追加・変更する | [変更記録](docs/templates/change.md)に期待する操作と結果を先に書く。選択が残る点は[判断待ち](docs/workflow.md)に分ける |
 | 内部を整理する | 変更前に既存の挙動を確認し、[後方互換性の確認表](docs/compatibility.md)から関係する項目を試す |
 
 実装後は同じPRで、該当する仕様・使い方・[一覧](docs/README.md)を更新します。記入例は[自動更新の変更記録](docs/changes/desktop-updates.md)にあります。
@@ -34,7 +34,7 @@ npm run check
 
 ## もう少し広く確認する
 
-画面を確認する場合は `npm start` で起動して [演習画面](http://127.0.0.1:5173/) を開きます。初回は約436 MiBのPDFをIPAから取得します。普段の学習記録と分けて試すには、別のブラウザプロファイルを使ってください。原本を使うテストも含めて確認する場合は、次のコマンドを実行します。
+画面を確認する場合は `npm start` で起動し、[演習画面](http://127.0.0.1:5173/) を開きます。初回はIPAから約436 MiBのPDFを取得します。普段の学習記録に影響させずに試すには、別のブラウザプロファイルを使ってください。原本を使うテストも含める場合は、次のコマンドを実行します。
 
 ```sh
 npm run ipa:sync
@@ -45,7 +45,7 @@ npm test
 
 ## PRを送る
 
-変更したファイルを選んでコミットし、`git push -u origin my-change` でご自身のフォークに送ります。GitHubの「Compare & pull request」から `h-rock-dev/ap-note` の `main` へPRを開きます。変更点と目的、確認結果をテンプレートに沿って簡潔に記入してください。修正案の相談が必要なら、[Issue](https://github.com/h-rock-dev/ap-note/issues/new/choose)を作成できます。
+変更したファイルを選んでコミットし、`git push -u origin my-change` でご自身のフォークへ送ります。GitHubの「Compare & pull request」から `h-rock-dev/ap-note` の `main` にPRを開きます。変更内容、目的、確認結果をテンプレートに沿って簡潔に記入してください。修正案を相談する場合は、[Issue](https://github.com/h-rock-dev/ap-note/issues/new/choose)を作成できます。
 
 公式PDFや問題・解答データを新たに編集するときは、参照した公式資料と変更箇所を説明してください。原本PDFをリポジトリに追加しないでください。
 
@@ -58,13 +58,13 @@ npm test
 - 自分や他の人を特定できる情報
 - IPAの公式試験問題、解答例、採点講評の原本PDF
 
-提出した自作の変更には、リポジトリの[MITライセンス](LICENSE)が適用されます。IPA資料や他者の素材には適用されません。
+提出した自作の変更にはリポジトリの[MITライセンス](LICENSE)が適用されます。IPA資料や他者の素材には適用されません。
 
 ## 配布版に関わる変更
 
-アプリに必要なファイルやライブラリを追加するときは、[配布ファイルの一覧](scripts/release/stage.mjs)と同梱ライセンスも確認してください。開発時はVite、配布版は[ローカルサーバー](server/site.mjs)が画面を配信します。ダウンロードしたPDFや追加問題は[OS別の保存場所](server/paths.mjs)に書き込みます。
+アプリに必要なファイルやライブラリを追加する場合は、[配布ファイルの一覧](scripts/release/stage.mjs)と同梱ライセンスを確認してください。開発時はVite、配布版は[ローカルサーバー](server/site.mjs)が画面を配信します。PDFや追加問題は[OS別の保存場所](server/paths.mjs)に保存します。
 
-配布版では[Electronのメインプロセス](scripts/gui/main.mjs)が専用ウィンドウと同梱Node.jsの起動・終了を管理します。公式Node.js 24の環境で `npm ci` → `npm run release:stage` → `npm ci --prefix scripts/release --ignore-scripts` → `npm run release:gui` の順に実行すると、実行中のOS向けのアプリが `release/gui/` にできます。MacではSwiftコンパイラも必要です。
+配布版では[Electronのメインプロセス](scripts/gui/main.mjs)が専用ウィンドウと同梱Node.jsを起動・終了します。公式Node.js 24の環境で `npm ci` → `npm run release:stage` → `npm ci --prefix scripts/release --ignore-scripts` → `npm run release:gui` の順に実行すると、そのOS向けのアプリが `release/gui/` にできます。MacではSwiftコンパイラも必要です。
 
 「Installers」では各OSで[公式Codex CLIの配布情報](server/codex-distributions.json)に従って一時環境に導入し、認証画面を開く直前で処理を取り消します。CLIの更新時は全対象のファイル名、サイズとSHA-256を確認してください。通常のテストでは認証情報やChatGPTの利用枠を使いません。
 
@@ -72,6 +72,6 @@ npm test
 
 ### メンテナーが新しいバージョンを公開する手順
 
-[リリース履歴と公開手順](docs/releases.md)に、版番号、配布ページ、署名鍵、GitHub Actions、公開後の検証をまとめています。[リリース記録](docs/templates/release.md)に旧版からの移行方法と確認結果を残してください。PRや通常ビルドに秘密鍵は不要です。
+[リリース履歴と公開手順](docs/releases.md)に、バージョン番号、配布ページ、署名鍵、GitHub Actions、公開後の確認方法をまとめています。[リリース記録](docs/templates/release.md)に旧版からの移行方法と確認結果を残してください。PRや通常ビルドに秘密鍵は不要です。
 
 フォークから独自に配布する場合は、配布先、アプリの識別子、保存先、署名鍵を自分のプロジェクト用に変更してください。開発用ランチャーとブラウザ版では自動更新は動きません。

@@ -27,8 +27,8 @@ Node.js 24以降で `npm ci` を実行後、通常のPRは `npm run check` で�
 
 ## 確認結果の残し方
 
-テストは隔離したプロファイルと合成データで行います。[PR本文](../.github/PULL_REQUEST_TEMPLATE.md)または[変更記録](templates/change.md)に、OS・対象版・操作・期待結果・実際の結果を簡潔に残します。未実施なら理由と残る確認を記入します。
+テストは隔離したプロファイルと合成データで行います。[PR本文](../.github/PULL_REQUEST_TEMPLATE.md)または[変更記録](templates/change.md)に、OS・対象バージョン・操作・期待結果・実際の結果を簡潔に残します。未実施の項目は理由と残る確認を記入します。
 
 - ChecksではWindows・Linuxの開発用ランチャーの起動と終了、Macのランチャーの型を確認します。配布アプリのインストールは別の検証です。
 - 通常のテストは実際のChatGPTアカウントや利用枠を使いません。実アカウントでのログイン・採点の成否は別に記録します。
-- [リリース記録](templates/release.md)は、新規導入・同じ版の再導入・異なる版への更新を分けます。例は[v1.2.0の確認結果](changes/desktop-updates.md)を参照してください。
+- [リリース記録](templates/release.md)は新規導入・同じバージョンの再導入・異なるバージョンへの更新を分けます。例は[v1.2.0の確認結果](changes/desktop-updates.md)を参照してください。

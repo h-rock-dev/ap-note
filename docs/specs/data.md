@@ -16,7 +16,9 @@
 
 インストール版の配布データ領域はmacOSで`~/Library/Application Support/ap-note/data`、Windowsで`%LOCALAPPDATA%/ap-note/data`、Linuxで`$XDG_DATA_HOME/ap-note/data`（未設定時は`~/.local/share/ap-note/data`）です。`AP_NOTE_DATA_DIR`で上書きできます。この領域はIndexedDBの学習データ保存先ではありません。
 
-`state`の中核にはスキーマ`version: 1`、`revision`、`favorites`、`review`、`keywords`、`settings`、`lastBackup`、任意の`session`を保存します。大きくなりやすい回答履歴、自作問題、削除済み問題、四択解説は別キーに分けます。保存は直列化され、同一トランザクション内で更新します。別タブでrevisionが変わっていた場合は上書きせず、再読み込みを促します。
+`state`にはスキーマのバージョン（`version: 1`）、`revision`、`favorites`、`review`、`keywords`、`settings`、`lastBackup`、任意の`session`を保存します。容量が大きくなりやすい回答履歴、自作問題、削除済みの問題、四択の解説は別のキーに分けます。
+
+保存処理は順番に実行し、1回の保存で変更する項目を同じトランザクション内で更新します。別のタブで`revision`が変わっていた場合は上書きせず、再読み込みを促します。
 
 ```mermaid
 flowchart TD
@@ -55,7 +57,7 @@ flowchart TD
 | 自作問題 | `custom-` IDや入力項目を検査し、独自の外部リンク・公式メタデータを許可しない |
 | 置き換え | ファイル選択後に件数と作成日時をプレビュー。利用者が復元ボタンを押すと現在の学習データを置き換える |
 
-不正なZIPや検査エラーでは復元ボタンを表示せず、このPCの保存データを変更しません。復元時の保存失敗も画面に表示します。
+ZIPが不正な場合や検査でエラーが出た場合は復元ボタンを表示せず、このPCの保存データを変更しません。復元時に保存が失敗した場合も画面で知らせます。
 
 ## 互換性
 
