@@ -4,6 +4,7 @@ import type { AppProps, StudyData } from './types'
 import { backupLimit, createBackup, readBackup } from './backup'
 import {PdfModeButtons} from './PdfMode'
 import {CodexSetup} from './CodexSetup'
+import AppUpdates from './AppUpdates'
 import {useTutor} from './useTutor'
 import './settings.css'
 
@@ -297,7 +298,7 @@ export default function Settings(props: AppProps) {
       {tabs.map(([id, title]) => <button key={id} className={route === id ? 'active' : ''}
         aria-current={route === id ? 'page':undefined} onClick={() => go(id)}>{title}</button>)}
     </div>
-    {route === 'settings' ? <Preferences {...props}/> : route==='ai'?<AiSettings {...props}/>:
+    {route === 'settings' ? <><Preferences {...props}/><AppUpdates/></> : route==='ai'?<AiSettings {...props}/>:
       <div className="ap-transfer-grid">
         {isRestore ? <Restore {...props}/> : <Backup {...props}/>}
         <aside className="card ap-transfer-aside">

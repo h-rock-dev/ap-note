@@ -1,4 +1,5 @@
-export const origin='http://127.0.0.1:5173'
+const isolated=process.env.AP_NOTE_LAUNCHER_QUIT_AFTER_READY==='1'&&process.env.AP_NOTE_LAUNCHER_NO_BROWSER==='1'
+export const origin=isolated&&process.env.AP_NOTE_TEST_PORT==='15173'?'http://127.0.0.1:15173':'http://127.0.0.1:5173'
 
 export function linkKind(value){
   let url

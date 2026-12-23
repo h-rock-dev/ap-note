@@ -29,6 +29,20 @@ function locationInfo():[Route,string]{
 
 function Shell({route,data,go,children}:AppProps & {children:ReactNode}){
   const [folded,fold]=useState(window.innerWidth<1080)
+  const [update,setUpdate]=useState('')
+  useEffect(()=>{
+    const api=window.apUpdates
+    if(!api)return
+    let received=false
+    const off=api.subscribe(state=>{
+      received=true
+      setUpdate(state.status==='ready'?state.latest??'':'')
+    })
+    void api.state().then(state=>{
+      if(!received&&state.status==='ready')setUpdate(state.latest??'')
+    }).catch(()=>{})
+    return off
+  },[])
   const current=parents[route]??route
   const now=dateKey(new Date())
   const seconds=summary(data.attempts.filter(a=>dateKey(new Date(a.time))===now)).seconds
@@ -48,6 +62,9 @@ function Shell({route,data,go,children}:AppProps & {children:ReactNode}){
       <header className="top"><button className="tool" title="メニューの開閉" aria-expanded={!folded} onClick={()=>fold(!folded)}><PanelLeft size={18}/></button>
         {current!==route&&<><button className="crumb" onClick={()=>go(current)}>{labels[current]}</button><ChevronRight size={15}/></>}
         <span>{labels[route]}</span><div className="grow"/>
+        {update&&route!=='settings'&&<button className="text-link" onClick={()=>go('settings')}>
+          v{update} に更新できます <ArrowRight size={14}/>
+        </button>}
         <div className="today"><Clock size={16}/> 今日の学習　{timeText(seconds)}</div>
         <button className="tool" title="お気に入り" onClick={()=>go('review','favorites')}><Bookmark size={18}/></button>
         <button className="tool" title="設定を開く" onClick={()=>go('settings')}><Gear size={18}/></button>

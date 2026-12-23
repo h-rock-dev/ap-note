@@ -1,6 +1,32 @@
 .ap-settings .tabs { margin-bottom: 24px; width: fit-content; max-width: 100%; }
 .ap-settings .tabs button { min-width: min(150px, 27vw); }
 .ap-settings .tabs button:nth-child(3) { min-width: min(166px, 32vw); }
+.ap-update-settings {
+  margin: 18px 0 22px;
+  padding: 22px 24px;
+}
+.ap-update-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.ap-update-heading h2 { font-size:16px; }
+.ap-update-heading p { margin-top:4px; color:var(--sub); font-size:13px; }
+.ap-update-heading [role=switch] { display:flex; align-items:center; gap:10px; padding:6px 0 6px 6px; color:var(--sub); font-weight:700; }
+.ap-update-heading [role=switch] span { display:block; width:46px; height:26px; padding:3px; border-radius:16px; background:var(--mut); }
+.ap-update-heading [role=switch] span::after { content:''; display:block; height:20px; width:20px; background:white; border-radius:50%; }
+.ap-update-heading [role=switch][aria-checked=true] { color:var(--blue); }
+.ap-update-heading [role=switch][aria-checked=true] span { background:var(--blue); }
+.ap-update-heading [role=switch][aria-checked=true] span::after { transform:translateX(20px); }
+.ap-update-heading [role=switch]:disabled { opacity:.6; cursor:wait; }
+.ap-update-hint,.ap-update-checked,.ap-update-linux-hint { color:var(--sub); font-size:13px; line-height:1.7; }
+.ap-update-hint { margin-top:10px !important; }
+.ap-update-status { display:flex; align-items:center; gap:8px; margin-top:12px !important; color:var(--sub); font-size:14px; }
+.ap-update-status.ready { color:var(--blue); font-weight:600; }
+.ap-update-status.error { color:#b91c1c; }
+.ap-update-status span:first-of-type { flex:1; }
+.ap-update-checked { margin-top:6px !important; }
+.ap-update-actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:12px; }
+.ap-update-actions .btn { min-height:38px; }
+.ap-update-save-hint { color:var(--sub); font-size:13px; }
+.ap-update-linux-hint { margin-top:10px !important; }
+.ap-update-spin { animation:ap-codex-spin 1.15s linear infinite; color:var(--blue); }
 .ap-settings h2, .ap-settings h3 { color: var(--nav); font-weight: 700; font-size: 17px; line-height: 26px; margin: 0; }
 .ap-settings :is(.ap-transfer-main, .ap-preferences) { padding: 0; min-width: 0; }
 .ap-settings :is(.ap-transfer-main, .ap-preferences) > h2 {
@@ -167,6 +193,7 @@
   .ap-transfer-aside p { margin: 16px 0; }
 }
 @media (max-width:760px) {
+  .ap-update-settings { margin:16px 0 20px; padding:18px; }
   .ap-settings .tabs { width: 100%; }
   .ap-settings .tabs button,.ap-settings .tabs button:nth-child(3) { flex: 1 auto; min-width:0; padding:0 3px; font-size:clamp(11px,3.3vw,14px); }
   .ap-ai-control { gap:12px; align-items:start; }

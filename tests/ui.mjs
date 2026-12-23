@@ -282,6 +282,65 @@ try{
   await text('採点テスト').waitFor()
   assert.deepEqual(calls,['2024r06a-am-30','2025r07a-pm-1'])
   assert.deepEqual(errors,[])
+
+  const browserSettings=await browser.newPage({viewport:{width:1280,height:820},locale:'ja-JP'})
+  await browserSettings.goto(base+'#settings')
+  await browserSettings.getByRole('heading',{name:'表示設定',exact:true}).waitFor()
+  assert.equal(await browserSettings.getByRole('heading',{name:'アプリの更新',exact:true}).count(),0)
+  await browserSettings.close()
+
+  const updatePage=await browser.newPage({viewport:{width:1280,height:820},locale:'ja-JP'})
+  await updatePage.addInitScript(()=>{
+    let value={version:'1.1.0',automatic:true,status:'current',checkedAt:Date.now(),linux:true}
+    let fail=true
+    const listeners=new Set()
+    const copy=()=>({...value})
+    const publish=next=>{value=next;for(const listener of listeners)listener(copy())}
+    window.apUpdates={
+      state:async()=>copy(),
+      setAutomatic:async enabled=>{
+        publish({...value,automatic:enabled})
+        return copy()
+      },
+      check:async()=>{
+        publish({...value,status:'checking',error:undefined})
+        setTimeout(()=>{
+          if(fail){
+            fail=false
+            publish({...value,status:'error',error:'接続を確認できません。'})
+          }else{
+            publish({...value,status:'ready',latest:'1.2.0',progress:100})
+          }
+        },50)
+        return copy()
+      },
+      restart:async()=>{window.__updateRestarts=(window.__updateRestarts||0)+1},
+      subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener)}
+    }
+  })
+  const updateErrors=[]
+  updatePage.on('pageerror',e=>updateErrors.push(e.message))
+  await updatePage.goto(base+'#settings')
+  const updateSwitch=updatePage.getByRole('switch',{name:'アプリを自動更新する'})
+  await updateSwitch.waitFor()
+  assert.equal(await updateSwitch.isChecked(),true)
+  await updatePage.getByText('起動時と6時間ごとに確認します。',{exact:false}).waitFor()
+  await updateSwitch.click()
+  assert.equal(await updateSwitch.isChecked(),false)
+  await updatePage.getByText('自動確認と終了時の自動適用を停止しています。',{exact:false}).waitFor()
+  await updatePage.getByRole('button',{name:'更新を確認',exact:true}).click()
+  await updatePage.getByRole('alert').getByText('接続を確認できません。').waitFor()
+  await updatePage.getByRole('button',{name:'もう一度確認',exact:true}).click()
+  await updatePage.getByText('バージョン 1.2.0 を適用できます。',{exact:true}).waitFor()
+  await updatePage.getByText(/Linux版では更新の適用時にシステム認証/).waitFor()
+  updatePage.once('dialog',dialog=>dialog.dismiss())
+  await updatePage.getByRole('button',{name:'更新して再起動',exact:true}).click()
+  assert.equal(await updatePage.evaluate(()=>window.__updateRestarts||0),0)
+  updatePage.once('dialog',dialog=>dialog.accept())
+  await updatePage.getByRole('button',{name:'更新して再起動',exact:true}).click()
+  await updatePage.waitForFunction(()=>window.__updateRestarts===1)
+  assert.deepEqual(updateErrors,[])
+  await updatePage.close()
 } catch(e){
   console.log((await page.locator('body').innerText()).slice(-950))
   await shot('failure')

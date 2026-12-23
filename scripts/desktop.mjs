@@ -95,7 +95,8 @@ async function main(){
   const {signal}=controller
   let instance
   try{
-    instance=await startDesktop({signal})
+    const port=packaged?Number(new URL((await import('../gui/links.mjs')).origin).port):5173
+    instance=await startDesktop({signal,port})
     if(signal.aborted)return
     console.log(instance.reused?'AP_NOTE_REUSED':'AP_NOTE_READY')
     await once(signal,'abort')
