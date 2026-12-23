@@ -1,6 +1,6 @@
 # AP 演習ノート
 
-[インストーラーをダウンロード](https://github.com/h-rock-dev/ap-note/releases/latest) · [開発に参加する](CONTRIBUTING.md) · [不具合の報告・改善の提案](https://github.com/h-rock-dev/ap-note/issues/new/choose)
+[インストーラーをダウンロード](https://github.com/h-rock-dev/ap-note/releases/latest) · [仕様・判断・提案の一覧](docs/README.md) · [開発に参加する](CONTRIBUTING.md) · [不具合の報告・改善の提案](https://github.com/h-rock-dev/ap-note/issues/new/choose)
 
 応用情報技術者試験（AP）の過去問を自分のPCで解くデスクトップアプリです。午前は四択の即時採点と問題別の解説、午後は原本の図表を見ながらの解答と自己採点ができます。通常の演習にログインは不要です。希望する場合は、ChatGPTにログインしたCodex CLIで記述式の採点・添削や四択の解説作成もできます。
 
@@ -119,7 +119,7 @@ AI機能にはネット接続と、このPCのCodex CLIでのChatGPTログイン
 
 ## 保存とバックアップ
 
-自作問題、添付ファイル、解答、注釈、学習履歴、設定、AIの添削結果と保存済み解説はアプリ内の **IndexedDB** に保存し、バックアップの対象とします。
+自作問題、添付ファイル、解答、注釈、学習履歴、演習・AIの設定、AIの添削結果と保存済み解説はアプリ内の **IndexedDB** に保存し、バックアップの対象とします。アプリの自動更新設定とCodexのログイン情報はZIPに含まれません。[保存形式と復元の条件](docs/specs/data.md)も確認できます。
 
 AIボタンを押すと、その問題の画像と解答例、記述式の場合は今回入力した答案をCodex経由でOpenAIへ送ります。自作問題、学習履歴、メモ、注釈は送りません。答案に個人情報を含めないでください。外部解説は選択したときに当該サイトへ接続します。
 
@@ -157,6 +157,8 @@ AIボタンを押すと、その問題の画像と解答例、記述式の場合
 - **記録が見つからない**　旧版から移行した場合は最初に使ったURLとブラウザのプロファイルを確認してください。別の環境で使い始めた場合は、元の環境でバックアップを取り、新しい環境に復元します。
 
 ## 開発とテスト
+
+現行仕様・判断待ち・提案は[ドキュメント一覧](docs/README.md)にまとめています。機能を変更する場合は[開発の進め方](docs/workflow.md)と[後方互換性の確認表](docs/compatibility.md)を参照してください。
 
 小さな修正や解説の改善も歓迎します。事前のIssue作成は不要です。[開発への参加手順](CONTRIBUTING.md)には、フォークからPR作成までの流れをまとめています。`npm ci` の後に `npm run check` を実行すれば、公式PDFを取得せずに型チェックとテストを実行できます。
 
@@ -201,7 +203,8 @@ React、TypeScript、Vite、PDF.js、IndexedDBを使っています。初回の 
 | `npm run launcher` | 利用中のOSに合わせて起動アプリを作成・登録 |
 | `npm run launcher:mac` | Mac用起動アプリを親フォルダーに再作成。Swiftを含むXcodeまたはCommand Line Toolsが必要 |
 | `npm run dev` | PDF取得済みの環境で開発サーバーを起動 |
-| `npm run check` | 原本PDFを使わないテストと型チェック。PRでも自動実行 |
+| `npm run docs:check` | Markdownの相対リンク・見出しとドキュメント一覧からの参照を確認 |
+| `npm run check` | 文書、型、原本PDFを使わないテストを確認。PRでも自動実行 |
 | `npm test` | PDF取得後に、問題索引・絞り込み・重要語句・バックアップをテスト |
 | `npm run test:ui` | 起動中のアプリをChromiumで操作し、解答、再開、採点、登録、復習、復元を検証 |
 | `npm run build` | 原本の確認、型チェック、配布用ファイルの生成 |
