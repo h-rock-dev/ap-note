@@ -64,7 +64,7 @@ export function Written({run,q,send,target}:Props&{q:Question;target?:{index:num
       <p className="cb-guide-note">{q.parts[0].prompt}</p>
     </div>:q.parts.map(({label},i)=>{
       const a=sheet.answers[i]
-      const field=control(q,i)
+      const field=control(q,i,a.value)
       return <div key={i} role="group" aria-label={label} className="cb-part" id={'cb-part-'+i} tabIndex={-1}>
         <label className="cb-flag">
           <input type="checkbox" aria-label={label+'を後で見直す'} checked={a.flag}

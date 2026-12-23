@@ -91,13 +91,20 @@ test('CBT B input metadata follows part order and never needs the model answer t
   }
   assert.deepEqual(types,new Set(['buttons','multi','dropdown','line']))
   assert.equal(control(pm[0],6).type,'paragraph')
-  for(const q of written.slice(0,220)){
+  for(const q of written){
     q.parts.forEach((p,i)=>{
       if(/^[アイウエオカキクケコサシスセソタチツテト](，[アイウエオカキクケコサシスセソタチツテト])*$/.test(p.answer))
         assert.ok(control(q,i).options,q.id+' '+p.label)
     })
   }
   assert.equal(control(bank.get('2024r06a-pm-7'),3).options.at(-1),'カ')
+  assert.equal(Object.keys(forms).length,33)
+  assert.equal(control(bank.get('2009h21a-pm-8'),0).options.at(-1),'(14)')
+  assert.equal(control(bank.get('2019h31h-pm-7'),4).options.at(-1),'（テ）')
+  assert.equal(control(bank.get('2015h27h-pm-1'),6,'以前の入力').type,'line')
+  assert.equal(control(bank.get('2015h27h-pm-1'),6,'ア，イ').type,'multi')
+  assert.equal(control(bank.get('2009h21a-pm-5'),0).options.at(-1),'ケ')
+  assert.equal(control(bank.get('2011h23a-pm-8'),1).options.at(-1),'シ')
   assert.equal(control(bank.get('2024r06h-pm-7'),4).options.at(-1),'テ')
   assert.deepEqual(control(bank.get('2019h31h-pm-2'),3).options,['イ','ウ','エ','オ'])
 })
