@@ -16,6 +16,8 @@ PCを替える場合は[バックアップの手順](../README.md#保存とバ�
 
 ## 公開履歴
 
+次の配布に向けて[v1.3.0の移行手順と検証項目](changes/release-1.3.0.md)をまとめました。
+
 | バージョン・公開日（日本時間） | 主な変更 | 検証記録 |
 | --- | --- | --- |
 | [v1.2.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.2.0)　2026-12-23 | 署名付き更新情報の配布、終了時の自動更新、手動確認 | [変更記録](changes/desktop-updates.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51239777624) |
