@@ -4,8 +4,9 @@ import {attemptId,confirmGrades,markSheet,required,saveResult,unmarked,type CbtR
 import Modal from './Modal'
 import './marking.css'
 
-export default function Marking({app,result:r}:{app:AppProps;result:CbtResult}){
-  const [pos,pick]=useState(r.selected.find(i=>r.sheets[i].answers.some(a=>!a.grade))??0)
+export default function Marking({app,result:r,pos,pick,done}:{
+  app:AppProps;result:CbtResult;pos:number;pick:(pos:number)=>void;done:()=>void
+}){
   const [confirm,setConfirm]=useState(false)
   const sheet=r.sheets[pos],selected=r.selected.includes(pos),q=app.byId.get(sheet.qid)!
   const pending=unmarked(r)
@@ -15,6 +16,7 @@ export default function Marking({app,result:r}:{app:AppProps;result:CbtResult}){
   function submit(){
     app.update(saveResult(app.data,confirmGrades(r)))
     setConfirm(false)
+    done()
     window.scrollTo(0,0)
   }
   return <div className="card cb-mark">

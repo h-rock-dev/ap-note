@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {emptyStudy,makeAttempt} from '../src/model.ts'
 import {readBackup,createBackup} from '../src/backup.ts'
 import {change,clock,completePaper,confirmGrades,createRun,finish,markSheet,remaining,required,saveResult,unmarked} from '../src/cbt/model.ts'
-import {score} from '../src/cbt/analysis.ts'
+import {breakdown,score,recentMocks} from '../src/cbt/analysis.ts'
 import {control,forms,normalize,toggle} from '../src/cbt/fields.ts'
 
 const read=name=>JSON.parse(readFileSync(new URL('../public/'+name+'.json',import.meta.url)))
@@ -16,6 +16,41 @@ const start=1000000,deadline=start+9000000
 const mock=()=>createRun(am,'mock',150,start)
 const answer=(s,value,now)=>change(s,{type:'answer',index:0,value},now)
 const select=(s,positions,now=start+100)=>change(s,{type:'select',positions},now)
+
+test('CBT analysis distinguishes cleared answers, first choices and actual return visits',()=>{
+  const correct=am[0].parts[0].answer,wrong=correct==='ア'?'イ':'ア'
+  let s=answer(mock(),wrong,start+5000)
+  s=change(s,{type:'move',position:1},start+6000)
+  s=answer(s,am[1].parts[0].answer,start+7000)
+  s=answer(s,'',start+8000)
+  s=change(s,{type:'move',position:0},start+10000)
+  s=answer(s,correct,start+11000)
+  const r=finish(s,bank,start+12000)
+  const report=breakdown(r,bank)
+  assert.deepEqual(report.times,[5000,7000])
+  assert.deepEqual([report.correct,report.blank,report.gained,report.lost,report.revisit],[1,79,1,1,2000])
+  assert.equal(report.groups(true).reduce((a,g)=>a+g.items.length,0),80)
+  assert.equal(report.groups().reduce((a,g)=>a+g.time,0),12000)
+  assert.equal(report.retry.length,79)
+  const samples=Array.from({length:12},(_,i)=>({...r,finishedAt:100-i}))
+  assert.deepEqual(recentMocks([...samples,{...r,kind:'practice'},{...r,graded:false},{...r,mode:'written'}],'choice'),
+    samples.slice(0,10).reverse())
+})
+
+test('CBT analysis counts unselected reading time but excludes unselected answers and flags',()=>{
+  let s=change(createRun(pm,'mock',150,start),{type:'move',position:1},start+100)
+  s=answer(s,'対象外',start+200)
+  s=change(s,{type:'flag',index:0},start+300)
+  const r=confirmGrades(finish(s,bank,start+450))
+  const report=breakdown(r,bank)
+  assert.equal(report.flagged,0)
+  assert.equal(report.excluded,350)
+  assert.equal(report.blank,pm[0].parts.length)
+  assert.deepEqual(report.times,[])
+  assert.deepEqual(report.retry,[{qid:pm[0].id,indexes:pm[0].parts.map((_,i)=>i)}])
+  assert.equal(report.groups().length,1)
+  assert.equal(report.groups()[0].time,100)
+})
 
 test('CBT B input metadata follows part order and never needs the model answer to render',()=>{
   const types=new Set()

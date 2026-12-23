@@ -5,13 +5,14 @@ import {defaults,getTasks,selectTasks,type Filter} from '../model'
 import {change,clock,completePaper,createRun,kindName,remaining,rules} from './model'
 import {displayScore,title} from './analysis'
 import Result from './Result'
+import {Trends} from './Report'
 import Modal from './Modal'
 import './lobby.css'
 
 function History({app}:{app:AppProps}){
   const rows=app.data.cbtHistory??[]
   if(!rows.length)return <div className="card empty-list">CBT演習を終えると、ここに結果が表示されます。</div>
-  return <section className="card study-log">
+  return <><Trends app={app}/><section className="card study-log">
     <div className="scroll-table"><table>
       <thead><tr><th>実施日時</th><th>演習</th><th>科目・実施期</th><th>使用時間</th><th>得点</th><th/></tr></thead>
       <tbody>{rows.map(r=><tr key={r.id} onClick={()=>app.go('cbt-result',r.id)}>
@@ -20,7 +21,7 @@ function History({app}:{app:AppProps}){
         <td>{displayScore(r)}</td><td><ChevronRight size={16}/></td>
       </tr>)}</tbody>
     </table></div>
-  </section>
+  </section></>
 }
 
 type Tab='mock'|'practice'|'history'
