@@ -4,7 +4,7 @@
 
 ## 要約
 
-配布中の **v1.2.0** からアプリの自動更新が使えます。初めて移行する場合は、現在のバージョンに合わせて次の手順を選んでください。
+**v1.3.0で[CBT演習](specs/cbt.md)を追加しました。** v1.2.0からは自動更新を利用できます。現在のバージョンに合わせて次の手順を選んでください。
 
 | 現在使っているもの | 次にすること | 学習記録 |
 | --- | --- | --- |
@@ -16,10 +16,9 @@ PCを替える場合は[バックアップの手順](../README.md#保存とバ�
 
 ## 公開履歴
 
-次の配布に向けて[v1.3.0の移行手順と検証項目](changes/release-1.3.0.md)をまとめました。
-
 | バージョン・公開日（日本時間） | 主な変更 | 検証記録 |
 | --- | --- | --- |
+| [v1.3.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.3.0)　2026-12-24 | 科目A・BのCBT本番模試、練習、操作チュートリアルと結果分析 | [公開記録](changes/release-1.3.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51383449387) |
 | [v1.2.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.2.0)　2026-12-23 | 署名付き更新情報の配布、終了時の自動更新、手動確認 | [変更記録](changes/desktop-updates.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51239777624) |
 | [v1.1.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.1.0)　2026-12-23 | 専用ウィンドウ、設定からCodex CLI導入とChatGPTログイン | [Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51099424500) |
 | [v1.0.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.0.0)　2026-12-22 | Mac・Windows・Linux向けインストーラーとブラウザでの演習 | [Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51077261168) |
