@@ -51,11 +51,12 @@ rpm -qpl "$rpm_file" | grep -Fx '/usr/share/icons/hicolor/256x256/apps/ap-note.p
 rpm -qp --requires "$rpm_file" | grep -Fx 'gtk3' >/dev/null
 rpm -qp --requires "$rpm_file" | grep -Fx 'nss' >/dev/null
 rpm -qp --requires "$rpm_file" | grep -Fx 'libXScrnSaver' >/dev/null
+rpm -qp --requires "$rpm_file" | grep -Fx 'polkit' >/dev/null
 echo "RPM contents and runtime requirements verified."
 
 test "$(dpkg-deb -f "$deb_file" Architecture)" = amd64
 depends="$(dpkg-deb -f "$deb_file" Depends)"
-for dependency in libgtk-3-0 libnss3 libxss1 libgbm1; do
+for dependency in libgtk-3-0 libnss3 libxss1 libgbm1 pkexec; do
   grep -F "$dependency" <<<"$depends" >/dev/null
 done
 dpkg-deb --contents "$deb_file" | grep -F 'usr/share/applications/ap-note.desktop' >/dev/null
@@ -76,6 +77,9 @@ test -x /usr/bin/ap-note
 test -x /opt/ap-note/APNote
 test -f /opt/ap-note/resources/app/package.json
 test "$(stat -c '%u:%g:%a' /opt/ap-note/chrome-sandbox)" = '0:0:4755'
+
+version="$(dpkg-deb -f "$deb_file" Version)"
+node "$repo_root/tests/update-pc-linux-smoke.mjs" "$deb_file" /opt/ap-note/APNote "$version"
 
 timeout 90 /usr/bin/ap-note 2>&1 | tee "$output_dir/gui.log"
 grep -F 'AP_NOTE_GUI_VERIFIED' "$output_dir/gui.log" >/dev/null

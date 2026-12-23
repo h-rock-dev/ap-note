@@ -106,7 +106,12 @@ try {
     Set-Content -LiteralPath $userFile -Value "keep this file" -Encoding utf8
     Set-Content -LiteralPath $dataFile -Value "{}" -Encoding utf8
 
-    Install-App
+    $updateSmoke = Join-Path $projectRoot "tests\update-pc-windows-smoke.mjs"
+    $version = (Get-Content -LiteralPath (Join-Path $projectRoot 'package.json') -Raw | ConvertFrom-Json).version
+    & node $updateSmoke $installer (Join-Path $installDirectory "APNote.exe") $version
+    if ($LASTEXITCODE -ne 0) {
+        throw "The installed app could not apply the Windows update."
+    }
     if (-not (Test-Path -LiteralPath $userFile -PathType Leaf)) {
         throw "An in-place update removed an unrelated file from the installation directory."
     }

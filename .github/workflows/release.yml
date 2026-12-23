@@ -42,7 +42,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y dpkg-dev rpm xvfb xauth desktop-file-utils libgtk-3-0t64 libnss3 libxss1 libasound2t64 libgbm1 xdg-utils
+          sudo apt-get install -y dpkg-dev rpm xvfb xauth desktop-file-utils libgtk-3-0t64 libnss3 libxss1 libasound2t64 libgbm1 xdg-utils pkexec
       - name: Install NSIS on Windows
         if: runner.os == 'Windows'
         run: choco install nsis -y --no-progress
@@ -68,10 +68,11 @@ jobs:
       - name: Install and launch the RPM on Fedora
         if: runner.os == 'Linux'
         run: |
-          docker run --rm -v "$PWD/release:/release:ro" registry.fedoraproject.org/fedora:44 bash -ec '
+          docker run --rm -v "$PWD/release:/release:ro" -v "$PWD/tests/update-pc-linux-smoke.mjs:/smoke.mjs:ro" registry.fedoraproject.org/fedora:44 bash -ec '
             dnf install -y --setopt=install_weak_deps=False /release/out/*.rpm xorg-x11-server-Xvfb xorg-x11-xauth util-linux shadow-utils
             test "$(stat -c %u:%g:%a /opt/ap-note/chrome-sandbox)" = 0:0:4755
             useradd -m smoke
+            runuser -u smoke -- /opt/ap-note/resources/app/node /smoke.mjs /release/out/*.rpm /opt/ap-note/APNote "$(rpm -q --qf "%{VERSION}" ap-note)"
             export AP_NOTE_LAUNCHER_NO_BROWSER=1 AP_NOTE_LAUNCHER_QUIT_AFTER_READY=1
             export AP_NOTE_DATA_DIR="/home/smoke/AP 起動テスト"
             cp -R "/release/AP 起動テスト" "$AP_NOTE_DATA_DIR"
@@ -108,6 +109,13 @@ jobs:
           pattern: installer-*
           merge-multiple: true
           path: release/out
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.24.0
+      - name: Sign and verify update metadata
+        env:
+          AP_NOTE_UPDATE_SIGNING_KEY: ${{ secrets.AP_NOTE_UPDATE_SIGNING_KEY }}
+        run: node scripts/release/sign-update.mjs
       - name: Publish verified installers and SHA-256 checksums
         env:
           GH_TOKEN: ${{ github.token }}
@@ -118,6 +126,6 @@ jobs:
           assets=(AP-Note-macOS-arm64.dmg AP-Note-macOS-x86_64.dmg AP-Note-Windows-x64.exe AP-Note-Linux-amd64.deb AP-Note-Linux-x86_64.rpm)
           cd release/out
           for file in "${assets[@]}"; do test -s "$file"; done
-          sha256sum "${assets[@]}" > SHA256SUMS.txt
+          sha256sum "${assets[@]}" AP-Note-Update.json > SHA256SUMS.txt
           gh release create "$tag" --target "$GITHUB_SHA" --title "AP 演習ノート $tag" \
-            --notes-file ../../docs/release.md "${assets[@]}" SHA256SUMS.txt
+            --notes-file ../../docs/release.md "${assets[@]}" AP-Note-Update.json SHA256SUMS.txt

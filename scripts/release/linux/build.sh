@@ -84,7 +84,7 @@ Section: education
 Priority: optional
 Architecture: amd64
 Maintainer: AP Note contributors <noreply@github.com>
-Depends: libgtk-3-0, libnss3, libxss1, libgbm1, libasound2 | libasound2t64, xdg-utils
+Depends: libgtk-3-0, libnss3, libxss1, libgbm1, libasound2 | libasound2t64, xdg-utils, pkexec | policykit-1
 Description: Local AP certification exam practice notebook
  Study past questions, save progress locally, and optionally use Codex CLI.
 CONTROL
@@ -130,6 +130,7 @@ Requires:       libXScrnSaver
 Requires:       mesa-libgbm
 Requires:       alsa-lib
 Requires:       xdg-utils
+Requires:       polkit
 Source0:        payload
 Source1:        ap-note-launcher
 Source2:        ap-note.desktop

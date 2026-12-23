@@ -22,3 +22,7 @@ node --input-type=module -e '
   if(!output.includes("AP_NOTE_GUI_VERIFIED"))throw Error("The study window did not render.")
 ' "$app/Contents/MacOS/AP 演習ノート"
 echo "Verified the app and its startup and shutdown on the mounted DMG."
+hdiutil detach "$mount"
+rmdir "$mount"
+trap - EXIT
+node tests/update-mac.mjs "$(cd "$(dirname "$image")" && pwd -P)/$(basename "$image")"
