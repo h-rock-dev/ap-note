@@ -1,0 +1,21 @@
+.cb-ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;mix-blend-mode:multiply}
+.cb-ink.off{pointer-events:none}
+.cb-ink.erase{cursor:cell}
+.cb-ink polyline{opacity:.36}
+.cb-paper.has-pens .cb-tools{gap:5px;font-size:max(11px,.91em)}
+.cb-paper.has-pens .cb-tools>label input{width:clamp(62px,9vw,160px)}
+.cb-pens{display:flex;align-items:center;gap:4px}
+.cb-pens button{display:grid;place-items:center;color:white;background:var(--cb-blue);border:1px solid #999;
+  min-width:1.65em;height:1.7em;border-radius:2px}
+.cb-pens button[aria-pressed=true]{outline:2px solid #ffec00;outline-offset:-1px}
+.cb-pens i{display:block;width:.95em;height:.95em;border-radius:50%}
+.cb-pens svg{width:1.25em;height:1.25em}
+.cb-pens label{margin-left:5px}
+.cb-pens button:last-child{padding:0 .35em}
+.cb-tools .cb-pens input[type=range]{width:clamp(36px,5vw,78px)}
+.cb-paper-window{width:63vw;height:77dvh;border-color:#009500}
+.cb-paper-window.large{width:95vw;height:94dvh}
+.cb-paper-window .cb-handle,.cb-exam .cb-btn.cb-green{background:#009500;color:white}
+.cb-paper-window .cb-content{overflow:hidden}
+.cb-paper-window .cb-handle strong{color:white;pointer-events:none}
+@media(max-width:760px){.cb-paper-window{width:93vw}}

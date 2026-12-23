@@ -1,0 +1,8 @@
+.cb-exam .cb-reference{width:clamp(620px,60vw,1100px);height:77dvh;max-width:96vw}
+.cb-reference[open]{display:flex;flex-direction:column}
+.cb-reference nav{background:#f5f5f5;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px}
+.cb-reference nav button{padding:.75em .5em;font-size:max(.84em,12px);background:white;border:1px solid #888}
+.cb-reference nav button[aria-pressed=true]{background:#0055b6;color:white;border-color:#0055b6}
+.cb-reference section{flex:1;min-height:0;overflow:auto;padding:2em 2.5em;line-height:1.8;user-select:text}
+.cb-reference section p+p,.cb-reference ol{margin-top:1em}
+@media(max-width:760px){.cb-reference section{padding:16px}.cb-reference nav button{padding:5px}}

@@ -5,10 +5,10 @@ import './floating.css'
 type Props={
   name:string;kind:string;children:ReactNode;close?:()=>void
   transparent?:boolean;resizable?:boolean;initial?:'right'|'left'|'center'
-  bar?:ReactNode;footer?:ReactNode
+  bar?:ReactNode;footer?:ReactNode;resizeKey?:object
 }
 
-export default function Floating({name,kind,children,close,transparent,resizable,initial='center',bar,footer}:Props){
+export default function Floating({name,kind,children,close,transparent,resizable,initial='center',bar,footer,resizeKey}:Props){
   const ref=useRef<HTMLElement>(null)
   const [dim,dimmer]=useState(false)
   const drag=useRef<{x:number;y:number}|null>(null)
@@ -25,6 +25,7 @@ export default function Floating({name,kind,children,close,transparent,resizable
   }
   useLayoutEffect(()=>{
     const el=ref.current!
+    if(resizeKey){el.style.width='';el.style.height=''}
     place(initial==='center'?(innerWidth-el.offsetWidth)/2:initial==='left'?16:innerWidth-el.offsetWidth-16,
       initial==='center'?(innerHeight-el.offsetHeight)/2:16)
     raise()
@@ -33,7 +34,7 @@ export default function Floating({name,kind,children,close,transparent,resizable
     ob.observe(el)
     window.addEventListener('resize',clamp)
     return ()=>{ob.disconnect();window.removeEventListener('resize',clamp)}
-  },[initial])
+  },[initial,resizeKey])
   return <section className={'cb-window cb-'+kind+(resizable?' cb-stretch':'')} ref={ref}
     role="dialog" aria-label={name} onFocusCapture={raise} onPointerDownCapture={raise}
     style={{opacity:dim?.58:1}}>

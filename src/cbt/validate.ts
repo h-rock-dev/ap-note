@@ -1,4 +1,5 @@
 import type {Question, StudyData} from '../types.ts'
+import {validInk,validMemo} from './scratch.ts'
 import {attemptId,choices,completePaper,rules,selectable,validSelection,type CbtRun,type CbtResult} from './model.ts'
 
 function check(ok:unknown):asserts ok {
@@ -58,6 +59,16 @@ export function validateCbt(data:StudyData,bank:Map<string,Question>){
   if(data.cbt!==undefined){
     const s=data.cbt
     exam(s,true)
+    if(s.memo!==undefined)check(validMemo(s.memo))
+    if(s.kana!==undefined)check(typeof s.kana==='boolean')
+    if(s.ink!==undefined){
+      check(s.mode==='written'&&s.ink&&typeof s.ink==='object'&&!Array.isArray(s.ink))
+      for(const [k,ink] of Object.entries(s.ink)){
+        check(String(Number(k))===k&&integer(Number(k),s.sheets.length-1))
+        const q=bank.get(s.sheets[Number(k)].qid)!
+        check(validInk(ink,q.page??1,q.endPage??q.page??1))
+      }
+    }
     check(s.selectionConfirmed===undefined?s.selected.length===1||!selectable(s):selectable(s)&&s.selectionConfirmed===true)
     check(integer(s.position,s.sheets.length-1)&&s.sheets[s.position].visits>0)
     check(s.since===null?s.kind==='practice':date(s.since))
@@ -66,6 +77,7 @@ export function validateCbt(data:StudyData,bank:Map<string,Question>){
     check(Array.isArray(data.cbtHistory))
     for(const r of data.cbtHistory){
       exam(r,false)
+      check(!('memo' in r||'ink' in r||'kana' in r))
       check(date(r.finishedAt)&&r.timeout===(r.elapsedMs===r.limitMs)&&typeof r.graded==='boolean')
       check(r.mode!=='choice'||r.graded)
     }

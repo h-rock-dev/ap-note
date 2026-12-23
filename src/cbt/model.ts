@@ -1,5 +1,6 @@
 import type {Assessment, Attempt, Grade, Mode, Question, StudyData} from '../types.ts'
 import {reviewed} from '../model.ts'
+import type {Ink,Memo,PaperSide,Stroke} from './scratch.ts'
 
 export const rules = {
   choice: {label:'科目A', questions:80, required:80, minutes:150},
@@ -37,6 +38,9 @@ interface Exam {
 export interface CbtRun extends Exam {
   position:number
   selectionConfirmed?:boolean
+  memo?:Memo
+  ink?:Record<number,Ink>
+  kana?:boolean
   since:number|null // last accounted wall time, null only for an explicitly paused practice
 }
 export interface CbtResult extends Exam {
@@ -103,6 +107,9 @@ function account(s:CbtRun, now:number):CbtRun {
 }
 
 export type Action =
+  | {type:'memo';memo:Memo}
+  | {type:'kana';on:boolean}
+  | {type:'ink';side:PaperSide;strokes:Stroke[]}
   | {type:'select';positions:number[]}
   | {type:'answer';index:number;value:string}
   | {type:'flag';index?:number}
@@ -113,6 +120,13 @@ export function change(s:CbtRun,action:Action,now:number):CbtRun {
   if(action.type==='resume' && s.since===null && s.kind==='practice')return {...s,since:now}
   if(s.since===null || !remaining(s,now))return s
   const next=account(s,now)
+  if(action.type==='memo')return {...next,memo:action.memo}
+  if(action.type==='kana')return {...next,kana:action.on}
+  if(action.type==='ink'){
+    if(s.mode!=='written')return s
+    const sheet={...s.ink?.[s.position],[action.side]:action.strokes}
+    return {...next,ink:{...s.ink,[s.position]:sheet}}
+  }
   if(action.type==='pause' && s.kind==='practice')return {...next,since:null}
   if(action.type==='select'){
     if(!selectable(s)||!validSelection(s,action.positions))return s

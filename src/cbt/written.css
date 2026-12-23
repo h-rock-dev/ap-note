@@ -12,11 +12,6 @@
 .cb-answer .cb-options{margin:0}
 .cb-answer .cb-options button{min-height:2em}
 .cb-multi label{display:flex;align-items:center;cursor:pointer;gap:10px;width:fit-content;padding-block:4px}
-.cb-editor{display:flex;flex-direction:column;padding:0;height:13em;min-height:7em;resize:vertical;overflow:hidden}
-.cb-editor:focus-within{outline:1px solid #6494bf}
-.cb-editor textarea{display:block;resize:none;outline:none;border:0;flex:1;min-height:0;font-size:1em;
-  line-height:1.6em;padding:0 .5em;background:repeating-linear-gradient(white 0 calc(1.6em - 1px),#c6e2ea calc(1.6em - 1px) 1.6em) local}
-.cb-count{text-align:right;padding:.35em 1.7em .35em .5em;background:#fafafa;border-top:1px solid #ddd;color:#545454;font-size:.76em}
 .cb-groups{background:white;flex:1;overflow:auto;padding:0 .55em}
 .cb-group{display:flex;align-items:start;border-bottom:1px solid #ddd;padding:1.2em .6em}
 .cb-group>div:first-child{min-width:6em;padding-block:.7em}
