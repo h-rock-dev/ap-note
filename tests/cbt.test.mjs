@@ -5,6 +5,7 @@ import {emptyStudy,makeAttempt} from '../src/model.ts'
 import {readBackup,createBackup} from '../src/backup.ts'
 import {change,clock,completePaper,confirmGrades,createRun,finish,markSheet,remaining,required,saveResult,unmarked} from '../src/cbt/model.ts'
 import {score} from '../src/cbt/analysis.ts'
+import {control,forms,normalize,toggle} from '../src/cbt/fields.ts'
 
 const read=name=>JSON.parse(readFileSync(new URL('../public/'+name+'.json',import.meta.url)))
 const morning=read('morning'), written=read('written')
@@ -15,6 +16,40 @@ const start=1000000,deadline=start+9000000
 const mock=()=>createRun(am,'mock',150,start)
 const answer=(s,value,now)=>change(s,{type:'answer',index:0,value},now)
 const select=(s,positions,now=start+100)=>change(s,{type:'select',positions},now)
+
+test('CBT B input metadata follows part order and never needs the model answer to render',()=>{
+  const types=new Set()
+  for(const [term,paper] of Object.entries(forms))for(const [n,row] of Object.entries(paper)){
+    const q=bank.get(term+'-pm-'+n)
+    assert.ok(q)
+    for(const [part,field] of Object.entries(row)){
+      const label=q.id+' #'+part
+      const index=Number(part)-1
+      assert.ok(q.parts[index],label)
+      const answer=q.parts[index].answer
+      const redacted={...q,parts:q.parts.map(({answer,...p})=>p)}
+      assert.deepEqual(control(redacted,index),field,label)
+      types.add(field.type)
+      if(field.options){
+        const symbols=answer.split(/[，,、]\s*/)
+        assert.equal(field.type==='multi',symbols.length>1,label)
+        assert.equal(field.options.length,new Set(field.options).size)
+        for(const v of symbols)assert.ok(field.options.includes(v),label)
+      }else if(field.accept==='integer')assert.match(answer,/^[0-9,]+$/,label)
+    }
+  }
+  assert.deepEqual(types,new Set(['buttons','multi','dropdown','line']))
+  assert.equal(control(pm[0],6).type,'paragraph')
+})
+
+test('CBT B limits count graphemes after conversion and preserve line breaks',()=>{
+  assert.equal(normalize('か\u3099𠮷\n愛👩‍💻終',{type:'paragraph',limit:4}),'か\u3099𠮷\n愛👩‍💻')
+  assert.equal(normalize('数３a 1\n', {type:'line',accept:'integer'}),'31')
+  assert.equal(normalize('WＷｗ　３a', {type:'line',accept:'alphanumeric',limit:4}),'WWw3')
+  const opts=['ア','イ','ウ']
+  assert.equal(toggle(opts,'ウ','ア'),'ア，ウ')
+  assert.equal(toggle(opts,'ア，ウ','ウ'),'ア')
+})
 
 test('CBT B accepts precisely the current 1+4 format, keeps every paper available in practice',()=>{
   const terms=[...new Set(written.map(q=>q.term))]

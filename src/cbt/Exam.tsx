@@ -1,13 +1,14 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {Check} from 'lucide-react'
 import type {AppProps,Question} from '../types'
-import {change,choices,clock,finish,remaining,rules,saveResult,type Action,type CbtRun} from './model'
+import {change,choices,clock,finish,remaining,required,rules,saveResult,selectable,type Action,type CbtRun} from './model'
+import {Picker,Written} from './Written'
 import Paper from './Paper'
 import Modal from './Modal'
 import './exam.css'
 
 type Props=AppProps&{run:CbtRun}
-type Panel='finish'|'pause'|'instructions'
+type Panel='finish'|'shortage'|'pause'|'instructions'
 type Dispatch=(action:Action)=>void
 
 export function Dialog({title,children,actions,close}:{
@@ -44,16 +45,23 @@ function Countdown({run,expire}:{run:CbtRun;expire:()=>void}){
 
 function Status({run,byId,jump}:{run:CbtRun;byId:Map<string,Question>;jump:(n:number,index:number)=>void}){
   return <section className="cb-status" aria-label="解答状況一覧">
-    <div className="cb-grid">
-      {run.sheets.map((s,i)=>s.answers.map((a,j)=>{
-        const label=run.mode==='choice'?String(i+1):byId.get(s.qid)!.parts[j].label
-        const answered=!!a.value.trim(),current=run.position===i
-        return <button key={s.qid+':'+j} onClick={()=>jump(i,j)}
-          className={'cb-tile'+(a.flag?' flagged':'')+(answered?' answered':'')}
-          aria-current={current?'step':undefined}
-          aria-label={'問'+(i+1)+(run.mode==='choice'?'':' '+label)+' '+(answered?'解答済み':'未解答')+(a.flag?' 後で見直す':'')+(current?' 解答中':'')}>
-          {label}{a.flag&&<Check size={14} strokeWidth={3}/>}</button>
-      }))}
+    <div className={run.mode==='choice'?'cb-grid':'cb-groups'}>
+      {run.sheets.map((s,i)=>{
+        const tiles=s.answers.map((a,j)=>{
+          const label=run.mode==='choice'?String(i+1):byId.get(s.qid)!.parts[j].label
+          const answered=!!a.value.trim(),current=run.position===i
+          return <button key={s.qid+':'+j} onClick={()=>jump(i,j)}
+            className={'cb-tile'+(a.flag?' flagged':'')+(answered?' answered':'')}
+            aria-current={current?'step':undefined}
+            aria-label={'問'+(i+1)+(run.mode==='choice'?'':' '+label)+' '+(answered?'解答済み':'未解答')+(a.flag?' 後で見直す':'')+(current?' 解答中':'')}>
+            {label}{a.flag&&<Check size={14} strokeWidth={3}/>}</button>
+        })
+        if(run.mode==='choice')return tiles
+        return <div className="cb-group" key={s.qid}>
+          <div>問{i+1}{selectable(run)&&<small>{run.selected.includes(i)?'選択済み':'未選択'}</small>}</div>
+          <div>{tiles}</div>
+        </div>
+      })}
     </div>
     <div className="cb-legend">
       <div><span className="cb-tile"/>未解答</div>
@@ -78,7 +86,10 @@ export default function CbtExam({run,data,byId,update,go}:Props){
   const [panel,open]=useState<Panel|undefined>(run.since===null?'pause':undefined)
   const [status,show]=useState(false)
   const [invert,reverse]=useState(false)
-  const [ratio,split]=useState(run.mode==='choice'?74:64)
+  const written=run.mode==='written'
+  const [choosing,choose]=useState(selectable(run)&&!run.selectionConfirmed)
+  const [target,focus]=useState<{index:number}>()
+  const [ratio,split]=useState(written?50:74)
   const pos=run.position, sheet=run.sheets[pos], q=byId.get(sheet.qid)!
   const busy=useRef(false)
   const latest=useRef(run)
@@ -100,8 +111,9 @@ export default function CbtExam({run,data,byId,update,go}:Props){
     latest.current=next
     update({cbt:next})
   }
-  function jump(position:number){
+  function jump(position:number,index?:number){
     send({type:'move',position})
+    focus(index===undefined?undefined:{index})
     show(false)
   }
   return <div className={'cb-exam'+(invert?' cb-inverse':'')}
@@ -115,9 +127,10 @@ export default function CbtExam({run,data,byId,update,go}:Props){
         <Countdown run={run} expire={end}/>
         <div className="cb-row">
           <button className="cb-invert" role="switch" aria-checked={invert} onClick={()=>reverse(!invert)}>白黒反転<span/></button>
+          {selectable(run)&&<button className="cb-btn" onClick={()=>choose(true)}>問題選択</button>}
           {run.kind==='practice'&&<button className="cb-btn" onClick={()=>{send({type:'pause'});open('pause')}}>一時停止</button>}
           <button className="cb-btn cb-guide" onClick={()=>open('instructions')}>注意事項</button>
-          <button className="cb-btn" onClick={()=>open('finish')}>試験終了</button>
+          <button className="cb-btn" onClick={()=>open(run.selected.length<required(run)?'shortage':'finish')}>試験終了</button>
         </div>
       </div>
     </header>
@@ -136,7 +149,7 @@ export default function CbtExam({run,data,byId,update,go}:Props){
             resize(100*(e.clientX-b.left)/b.width)
           }}/>
         <section aria-label="解答欄" className="cb-right" key={q.id}>
-          <Choice run={run} send={send}/>
+          {written?<Written run={run} q={q} send={send} target={target}/>:<Choice run={run} send={send}/>}
         </section>
       </div>
       {status&&<Status run={run} byId={byId} jump={jump}/>}
@@ -149,14 +162,19 @@ export default function CbtExam({run,data,byId,update,go}:Props){
         <button className="cb-btn" disabled={pos===run.sheets.length-1} onClick={()=>jump(pos+1)}>次の問題</button>
       </div>
     </footer>
-    {panel==='finish'&&<Dialog title="確認" close={()=>open(undefined)} actions={<>
-      <button className="cb-btn" onClick={end}>はい</button>
+    {choosing&&<Picker run={run} byId={byId} commit={positions=>{send({type:'select',positions});choose(false)}}/>}
+    {(panel==='finish'||panel==='shortage')&&<Dialog key={panel} title="確認" close={()=>open(undefined)} actions={<>
+      <button className="cb-btn" onClick={panel==='shortage'?()=>open('finish'):end}>はい</button>
       <button className="cb-btn" data-initial onClick={()=>open(undefined)}>いいえ</button></>}>
-      <p>試験を終了します。終了後は解答を変更できません。</p>
+      {panel==='shortage'?<p>選択した問題数が不足しています（{run.selected.length} / {required(run)} 問）。<br/>
+        選択していない問題は採点されません。よろしいですか？</p>:
+        <p>試験を終了します。終了後は解答を変更できません。</p>}
     </Dialog>}
     {panel==='instructions'&&<Dialog title="注意事項" close={()=>open(undefined)}
       actions={<button className="cb-btn" onClick={()=>open(undefined)}>閉じる</button>}>
-      <p>左の問題文を読み、右の解答欄で選んでください。同じ選択肢をもう一度押すと未解答に戻ります。</p>
+      {selectable(run)&&<p>問1は必須です。問2～11から4問を選び、「問題選択」の「選択」で確定します。未選択の問題は解答しても採点されません。</p>}
+      {written?<p>右の設問ごとに入力します。字数の上限を超えた分は入力できません。日本語への切り替えはお使いの端末の入力設定に従います。</p>:
+        <p>左の問題文を読み、右の解答欄で選んでください。同じ選択肢をもう一度押すと未解答に戻ります。</p>}
       <p>「後で見直す」で印を付け、「解答状況」で問題番号を押すと、その問題に移動できます。</p>
       <p>残り時間が0になると自動的に終了します。</p>
     </Dialog>}

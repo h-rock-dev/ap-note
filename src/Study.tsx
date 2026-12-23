@@ -142,7 +142,7 @@ function Years({app,mode,set,setup}:{app:AppProps;mode:Mode;set:(m:Mode)=>void;s
         const ids=new Set(qs.filter(q=>q.term===t&&(!field||field===q.field)).map(q=>q.id))
         const completed=Array.from(ids).filter(id=>read.has(id)).length
         const {rate}=summary(app.data.attempts.filter(a=>ids.has(a.qid)))
-        const mock=mode==='choice'&&completePaper(qs.filter(q=>q.term===t),mode)
+        const mock=completePaper(qs.filter(q=>q.term===t),mode)
         return <tr key={t} onClick={()=>setup({mode,term:t,field})}><td><button>{t}</button></td><td>{completed} / {ids.size} 問</td><td>{rate===null?'—':rate+' %'}</td><td><Progress n={completed/ids.size*100}/></td><td>{app.data.review.filter(k=>ids.has(k.slice(0,k.lastIndexOf(':')))).length} 問</td>
           <td>{mock?<button className="text-link" aria-label={t+' CBT本番模試'} onClick={e=>{e.stopPropagation();app.go('cbt',mode+'/'+t)}}>本番模試</button>:'—'}</td>
           <td><ChevronRight size={16}/></td></tr>

@@ -130,7 +130,10 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
     const next={...ref.current,...changes}
     ref.current=next
     setData(next)
+    const root=document.getElementById('root')!
+    root.setAttribute('aria-busy','true')
     saveStudy(next).then(()=>setError('')).catch(e=>setError('保存できませんでした。'+(e instanceof Error?e.message:'端末の空き容量をご確認ください。')))
+      .finally(()=>{if(!saving())root.removeAttribute('aria-busy')})
   },[])
   const restore=useCallback(async(next:StudyData)=>{
     await saveStudy(next)

@@ -7,6 +7,18 @@ export function charCount(value: string): number {
   return letters ? Array.from(letters.segment(s)).length : Array.from(s).length
 }
 
+export function truncate(value:string, limit:number){
+  if(value.length<=limit)return value
+  const units=letters?letters.segment(value):value
+  let count=0,offset=0
+  for(const unit of units){
+    const text=typeof unit==='string'?unit:unit.segment
+    if(!/^[\r\n]+$/.test(text)&&++count>limit)return value.slice(0,offset)
+    offset+=text.length
+  }
+  return value
+}
+
 const normalize = (value:string) => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
 
 // Keywords are cues for self-assessment. Never use these results to decide a grade.

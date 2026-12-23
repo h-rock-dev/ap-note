@@ -1,0 +1,33 @@
+.cb-written{padding:1.25em 1.4em;font-size:max(13px,1.06em);line-height:1.55}
+.cb-written .cb-selected{color:#134a77}
+.cb-written p{margin:0 0 .7em}
+.cb-part{padding:4px 0 1.35em;scroll-margin-block:1em;outline:none}
+.cb-part:focus{box-shadow:inset 3px 0 #ffc700}
+.cb-flag{display:inline-flex;align-items:start;flex-direction:column;gap:4px;cursor:pointer}
+.cb-part small{color:#4b4b4b;font-size:.88em;margin-left:.85em}
+.cb-answer{margin:1.2em 1.4em 0}
+.cb-written .cb-answer :is(input[type=text],select),.cb-editor{width:100%;background-color:#fff;border:1px solid #aab4bf;
+  border-radius:1px;font-size:1.08em;min-height:2em;padding:2px 7px;color:#000}
+.cb-written .cb-answer select{padding-right:32px}
+.cb-answer .cb-options{margin:0}
+.cb-answer .cb-options button{min-height:2em}
+.cb-multi label{display:flex;align-items:center;cursor:pointer;gap:10px;width:fit-content;padding-block:4px}
+.cb-editor{display:flex;flex-direction:column;padding:0;height:13em;min-height:7em;resize:vertical;overflow:hidden}
+.cb-editor:focus-within{outline:1px solid #6494bf}
+.cb-editor textarea{display:block;resize:none;outline:none;border:0;flex:1;min-height:0;font-size:1em;
+  line-height:1.6em;padding:0 .5em;background:repeating-linear-gradient(white 0 calc(1.6em - 1px),#c6e2ea calc(1.6em - 1px) 1.6em) local}
+.cb-count{text-align:right;padding:.35em 1.7em .35em .5em;background:#fafafa;border-top:1px solid #ddd;color:#545454;font-size:.76em}
+.cb-groups{background:white;flex:1;overflow:auto;padding:0 .55em}
+.cb-group{display:flex;align-items:start;border-bottom:1px solid #ddd;padding:1.2em .6em}
+.cb-group>div:first-child{min-width:6em;padding-block:.7em}
+.cb-group small{display:block;color:#555}
+.cb-group>div:last-child{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cb-group button{font-size:1em;min-height:3.2em;line-height:1.3;overflow-wrap:anywhere;padding:2px 12px}
+@media(max-width:930px){
+  .cb-group>div:last-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cb-written{padding:10px}.cb-answer{margin:9px 4px 0}
+}
+@media(max-width:620px){
+  .cb-group{display:block;padding-top:0}.cb-group>div:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cb-group small{display:inline;margin-left:1em}
+}
