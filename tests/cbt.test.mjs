@@ -3,15 +3,86 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {emptyStudy,makeAttempt} from '../src/model.ts'
 import {readBackup,createBackup} from '../src/backup.ts'
-import {change,clock,completePaper,createRun,finish,remaining,saveResult} from '../src/cbt/model.ts'
+import {change,clock,completePaper,confirmGrades,createRun,finish,markSheet,remaining,required,saveResult,unmarked} from '../src/cbt/model.ts'
+import {score} from '../src/cbt/analysis.ts'
 
 const read=name=>JSON.parse(readFileSync(new URL('../public/'+name+'.json',import.meta.url)))
 const morning=read('morning'), written=read('written')
 const bank=new Map([...morning,...written].map(q=>[q.id,q]))
 const am=morning.slice(0,80)
+const pm=written.slice(0,11)
 const start=1000000,deadline=start+9000000
 const mock=()=>createRun(am,'mock',150,start)
 const answer=(s,value,now)=>change(s,{type:'answer',index:0,value},now)
+const select=(s,positions,now=start+100)=>change(s,{type:'select',positions},now)
+
+test('CBT B accepts precisely the current 1+4 format, keeps every paper available in practice',()=>{
+  const terms=[...new Set(written.map(q=>q.term))]
+  const allowed=terms.filter(t=>completePaper(written.filter(q=>q.term===t),'written'))
+  assert.equal(allowed.length,20)
+  assert.equal(allowed.at(-1),'平成27年 秋期')
+  const old=written.filter(q=>q.term==='平成27年 春期')
+  assert.equal(old.length,11)
+  assert.throws(()=>createRun(old,'mock',150))
+  assert.equal(createRun(old,'practice',45).selected.length,11)
+  assert.equal(completePaper(pm.map(q=>({...q,year:2027})),'written'),false)
+})
+
+test('CBT B commits selection separately from answers and never changes it at the deadline',()=>{
+  let s=createRun(pm,'mock',150,start)
+  assert.deepEqual(s.selected,[0])
+  assert.equal(required(s),5)
+  for(const bad of [[],[1],[0,1,2,3,4,5],[0,0],[0,2,1],[0,11],[0,1.5]])assert.equal(select(s,bad),s)
+  s=select(s,[0,1,2,3,4])
+  s=change(s,{type:'move',position:1},start+101)
+  s=answer(s,'採点対象外',start+102)
+  s=change(s,{type:'flag',index:0},start+103)
+  assert.equal(s.sheets[1].answers[1].flag,false)
+  s=change(s,{type:'flag'},start+104)
+  assert.ok(s.sheets[1].answers.every(a=>a.flag))
+  s=select(s,[0,2],deadline-1)
+  assert.equal(select(s,[0,2,4],deadline),s)
+  const d=readBackup(createBackup({...emptyStudy(),cbt:s}),pm)
+  const r=finish(d.cbt,bank,deadline)
+  assert.deepEqual(r.selected,[0,2])
+  assert.equal(r.sheets[1].answers[0].value,'採点対象外')
+  assert.equal(r.sheets[1].answers[0].grade,undefined)
+  assert.equal(r.sheets[0].answers[0].grade,'no')
+  assert.equal(score(r),null)
+  Object.assign(d,saveResult(d,r))
+  assert.equal(d.attempts.length,0)
+  Object.assign(d,saveResult(d,confirmGrades(r)))
+  assert.deepEqual(d.attempts.map(a=>a.qid),[pm[0].id,pm[2].id])
+  assert.deepEqual(readBackup(createBackup(d),pm).attempts,d.attempts)
+})
+
+test('CBT B saves provisional marks, scores missing questions as zero and respects newer reviews',()=>{
+  let s=createRun(pm,'mock',150,start)
+  pm[0].parts.forEach((p,index)=>{s=change(s,{type:'answer',index,value:p.answer},start+index)})
+  const d={...emptyStudy(),cbt:s}
+  const raw=finish(s,bank,start+12000)
+  assert.equal(unmarked(raw),pm[0].parts.length)
+  assert.throws(()=>confirmGrades(raw))
+  Object.assign(d,saveResult(d,raw))
+  const marked=markSheet(raw,0,pm[0].parts.map((_,index)=>({index,grade:'part'})))
+  assert.equal(markSheet(marked,3,[{index:0,grade:'ok'}]),marked)
+  Object.assign(d,saveResult(d,marked))
+  assert.deepEqual(readBackup(createBackup(d),pm).cbtHistory,[marked])
+  const later={...makeAttempt({qid:pm[0].id,indexes:[0]},pm[0]),time:deadline}
+  later.items[0].grade='ok'
+  d.attempts=[later]
+  const done=confirmGrades(marked)
+  Object.assign(d,saveResult(d,done))
+  assert.equal(score(done),10)
+  assert.equal(d.attempts.length,2)
+  assert.equal(d.attempts[0].id,later.id)
+  assert.ok(!d.review.includes(pm[0].id+':0'))
+  assert.ok(d.review.includes(pm[0].id+':1'))
+  assert.deepEqual(saveResult(d,done),{})
+  const backup=readBackup(createBackup(d),pm)
+  backup.cbtHistory[0].sheets[1].answers[0].grade='ok'
+  assert.throws(()=>readBackup(createBackup(backup),pm))
+})
 
 test('CBT A only offers complete official papers with every question once, in order',()=>{
   const terms=new Set(morning.map(q=>q.term))

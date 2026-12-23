@@ -1,5 +1,5 @@
 import type {Question, StudyData} from '../types.ts'
-import {attemptId,choices,completePaper,rules,type CbtRun,type CbtResult} from './model.ts'
+import {attemptId,choices,completePaper,rules,selectable,validSelection,type CbtRun,type CbtResult} from './model.ts'
 
 function check(ok:unknown):asserts ok {
   if(!ok)throw Error('CBT演習の保存内容または参照先の過去問を確認してください。')
@@ -17,7 +17,7 @@ export function validateCbt(data:StudyData,bank:Map<string,Question>){
     check((r.mode==='choice'||r.mode==='written')&&(r.kind==='mock'||r.kind==='practice'))
     check(date(r.startedAt)&&integer(r.limitMs,360*60000)&&r.limitMs>=60000&&integer(r.elapsedMs,r.limitMs))
     check(Array.isArray(r.sheets)&&r.sheets.length>0&&r.sheets.length<=rules[r.mode].questions)
-    check(Array.isArray(r.selected)&&r.selected.length===r.sheets.length&&r.selected.every((n,i)=>i===n))
+    check(Array.isArray(r.selected)&&validSelection(r,r.selected))
     const questions:Question[]=[]
     let elapsed=0
     for(const [i,s] of r.sheets.entries()){
@@ -38,8 +38,18 @@ export function validateCbt(data:StudyData,bank:Map<string,Question>){
           check((!a.value||choices.includes(a.value)) && (a.firstMs===undefined?a.firstChoice===undefined:choices.includes(a.firstChoice!)))
           if(graded)check(a.grade===(a.value===q.parts[j].answer?'ok':'no'))
         }
+        if(active||!r.selected.includes(i))check(a.grade===undefined&&a.assessment===undefined)
+        if(a.grade!==undefined)check(['ok','part','no'].includes(a.grade))
+        if(r.mode==='written'){
+          check(a.firstChoice===undefined)
+          if(!active&&r.selected.includes(i)&&!a.value.trim())check(a.grade==='no')
+        }
+        if(a.assessment!==undefined){
+          const v=a.assessment
+          check(r.mode==='written'&&v&&a.value.trim()&&a.grade&&['ok','part','no'].includes(v.grade))
+          check([v.reason,v.correction,v.tip].every(x=>typeof x==='string'&&x.length<=4000))
+        }
         if(graded)check(a.grade&&attempt?.items[j]?.index===j&&attempt.items[j].grade===a.grade&&attempt.items[j].value===a.value)
-        if(active)check(a.grade===undefined&&a.assessment===undefined)
       }
     }
     check(elapsed===r.elapsedMs)
@@ -48,6 +58,7 @@ export function validateCbt(data:StudyData,bank:Map<string,Question>){
   if(data.cbt!==undefined){
     const s=data.cbt
     exam(s,true)
+    check(s.selectionConfirmed===undefined?s.selected.length===1||!selectable(s):selectable(s)&&s.selectionConfirmed===true)
     check(integer(s.position,s.sheets.length-1)&&s.sheets[s.position].visits>0)
     check(s.since===null?s.kind==='practice':date(s.since))
   }
