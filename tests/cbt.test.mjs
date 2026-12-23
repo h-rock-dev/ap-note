@@ -40,6 +40,15 @@ test('CBT B input metadata follows part order and never needs the model answer t
   }
   assert.deepEqual(types,new Set(['buttons','multi','dropdown','line']))
   assert.equal(control(pm[0],6).type,'paragraph')
+  for(const q of written.slice(0,220)){
+    q.parts.forEach((p,i)=>{
+      if(/^[アイウエオカキクケコサシスセソタチツテト](，[アイウエオカキクケコサシスセソタチツテト])*$/.test(p.answer))
+        assert.ok(control(q,i).options,q.id+' '+p.label)
+    })
+  }
+  assert.equal(control(bank.get('2024r06a-pm-7'),3).options.at(-1),'カ')
+  assert.equal(control(bank.get('2024r06h-pm-7'),4).options.at(-1),'テ')
+  assert.deepEqual(control(bank.get('2019h31h-pm-2'),3).options,['イ','ウ','エ','オ'])
 })
 
 test('CBT B limits count graphemes after conversion and preserve line breaks',()=>{
