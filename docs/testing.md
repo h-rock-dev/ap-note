@@ -11,7 +11,7 @@ Node.js 24以降で `npm ci` を実行後、通常のPRは `npm run check` で�
 | 文書の参照を確認 | `npm run docs:check` | Markdownの本文で使う相対リンク・見出しと、一覧から各文書にたどり着けるかを確認。外部ページや図の描画は目視確認 |
 | 通常の変更 | `npm run check` | 文書、型、PDFを使わない自動テスト。[Checks](../.github/workflows/desktop.yml)でも実行 |
 | 原本・出題索引の確認 | `npm run ipa:sync` → `npm test` | 原本約436 MiBを初回取得。PDFを使うテストを含む |
-| 操作・画面の確認 | `npm start` を起動し別ターミナルで `npm run test:ui` | [ブラウザの準備](../README.md#開発用コマンド)が必要。[画面操作](../tests/ui.mjs)と[保存・復元](../tests/roundtrip.mjs) |
+| 操作・画面の確認 | `npm start` を起動し別ターミナルで `npm run test:ui` | [ブラウザの準備](../README.md#開発用コマンド)が必要。[画面操作](../tests/ui.mjs)、[保存・復元](../tests/roundtrip.mjs)、[CBT演習](../tests/cbt-ui.mjs) |
 | 配布に関わる変更 | [Installers](../.github/workflows/release.yml)を公開オフで実行 | OSごとのパッケージ作成・起動。通常のPRには不要 |
 
 ## 変更ごとの重点項目
@@ -19,6 +19,7 @@ Node.js 24以降で `npm ci` を実行後、通常のPRは `npm run check` で�
 | 変更 | 最初に確認するテスト | 追加で確認すること |
 | --- | --- | --- |
 | 出題・復習・解説 | [集計と復習](../tests/model.test.mjs)、[語句](../tests/keywords.test.mjs)、[解説リンク](../tests/explanationLinks.test.mjs) | 中断、再開、解き直し、PDFの両表示方式 |
+| CBT演習 | [時間・選択・採点・復元](../tests/cbt.test.mjs)、[電卓・メモ・マーカー](../tests/cbt-tools.test.mjs) | [画面テスト](../tests/cbt-ui.mjs)で期限、任意のAI採点、チュートリアル前後の保存内容、ZIP復元を確認 |
 | 保存・復元 | [バックアップ](../tests/backup.test.mjs)、[画面での往復](../tests/roundtrip.mjs) | 旧形式で保存した合成データ、破損・競合、移行後の再保存 |
 | 公式問題の追加 | [索引](../tests/catalog.test.mjs)、[午前](../tests/auto-import.test.mjs)、[午後](../tests/written-update.test.mjs) | 旧問題IDと解答欄、再実行時の重複、未対応形式の保留 |
 | AI連携 | [導入](../tests/codex-install.test.mjs)、[認証](../tests/codex-setup.test.mjs)、[実行条件](../tests/tutor.test.mjs) | オフ、利用枠不明、未ログイン、未対応モデル。模擬応答と実際の通信を区別 |

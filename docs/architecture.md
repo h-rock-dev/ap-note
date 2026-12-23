@@ -38,6 +38,7 @@ flowchart TD
 | --- | --- | --- |
 | 画面の切り替え・初期読込 | [main.tsx](../src/main.tsx)、[型](../src/types.ts) | [演習](specs/study.md) |
 | 出題・解答・採点 | [出題条件](../src/Study.tsx)、[解答画面](../src/Exam.tsx)、[集計](../src/model.ts)、[重要語句](../src/keywords.ts) | [演習と復習](../README.md#演習と復習) |
+| CBT演習（開発版） | [入口](../src/cbt/Lobby.tsx)、[試験](../src/cbt/Exam.tsx)、[操作練習](../src/cbt/TutorialScreen.tsx)、[共通のPDF描画](../src/Booklet.tsx)、[結果](../src/cbt/Result.tsx) | [操作・採点](specs/cbt.md)・[設計](changes/cbt-handoff.md) |
 | 間違いノート・自作問題 | [ノート](../src/Notes.tsx)、[登録・編集](../src/Manage.tsx) | [学習データ](specs/data.md) |
 | PDF・解説 | [PDF表示](../src/Pdf.tsx)、[表示切替](../src/PdfMode.tsx)、[外部解説](../src/explanationLinks.ts) | [午前の解説](../README.md#午前の解説を読む) |
 | 過去問 | [原本の同期](../scripts/sync-ipa.mjs)、[公開回の自動取り込み](../scripts/auto-import-public-morning.mjs)、[索引の統合](../src/catalog.ts) | [カタログ](specs/catalog.md) |
