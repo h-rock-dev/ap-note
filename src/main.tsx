@@ -8,6 +8,7 @@ import {makeAttempt,summary,timeText,dateKey} from './model'
 import {loadStudy,saveStudy,saving} from './storage'
 import {mergeCatalog,optionalFile} from './catalog'
 import {validateCbt} from './cbt/validate'
+import {validatePractice} from './practice-state'
 import {PdfMode} from './PdfMode'
 import Study from './Study'
 import {Monitor} from 'lucide-react'
@@ -96,6 +97,7 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   const ref=useRef(data)
   const [notice,toast]=useState('')
   const [error,setError]=useState('')
+  const [writing,setWriting]=useState(false)
   const [want,setWant]=useState<{tasks:Task[];review:boolean}>()
   const [[requested,arg],navigate]=useState(locationInfo)
   // Back / reload must not reveal explanations or suspend a running test.
@@ -133,8 +135,13 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
     setData(next)
     const root=document.getElementById('root')!
     root.setAttribute('aria-busy','true')
-    saveStudy(next).then(()=>setError('')).catch(e=>setError('保存できませんでした。'+(e instanceof Error?e.message:'端末の空き容量をご確認ください。')))
-      .finally(()=>{if(!saving())root.removeAttribute('aria-busy')})
+    if(changes.session||location.hash==='#exam')setWriting(true)
+    return saveStudy(next).then(()=>{setError('');return true}).catch(e=>{
+      setError('保存できませんでした。'+(e instanceof Error?e.message:'端末の空き容量をご確認ください。'))
+      return false
+    }).finally(()=>{
+      if(!saving()){root.removeAttribute('aria-busy');setWriting(false)}
+    })
   },[])
   const restore=useCallback(async(next:StudyData)=>{
     await saveStudy(next)
@@ -165,13 +172,14 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   return <PdfMode.Provider value={pdfMode}>
     <Suspense fallback={<div className="loader" role="status">読み込んでいます…</div>}>
       {route==='cbt-tutorial'?<CbtTutorial key={arg} arg={arg} go={go}/>:
-      route==='cbt-run'&&data.cbt?<CbtExam key={data.cbt.id} {...props} run={data.cbt}/>:exam?<Exam {...props}/>:<Shell {...props}>
+      route==='cbt-run'&&data.cbt?<CbtExam key={data.cbt.id} {...props} run={data.cbt}/>:exam?<Exam {...props}
+        latest={()=>ref.current} save={()=>update({})} saveState={error?'未保存':writing?'保存中':'保存済み'}/>:<Shell {...props}>
         {section==='cbt'?<Cbt key={route+arg} {...props}/>:section==='settings'?<Settings {...props}/>:section==='manage'?<Manage {...props}/>:section==='review'||section==='notes'?<Notes key={route+arg} {...props}/>:<Study {...props}/>}
       </Shell>}
     </Suspense>
     {notice&&<div className="app-toast" role="status">{notice}<button onClick={()=>toast('')} aria-label="通知を閉じる"><X size={16}/></button></div>}
     {error&&<div role="alert" className="write-error"><TriangleAlert size={16}/>{error}
-      {data.cbt?<><button onClick={()=>update({})}>再保存</button><Rescue data={data}/></>:<button onClick={()=>go('backup')}>バックアップ</button>}</div>}
+      {data.cbt||exam?<><button onClick={()=>update({})}>再保存</button><Rescue data={data}/></>:<button onClick={()=>go('backup')}>バックアップ</button>}</div>}
     {want&&<div className="app-scrim" onKeyDown={e=>{if(e.key==='Escape')setWant(undefined)}}>
       <div className="app-dialog card" role="dialog" aria-modal="true" aria-label="別の演習を始めますか？">
         <h2>別の演習を始めますか？</h2>
@@ -197,8 +205,14 @@ async function readBank(name:string):Promise<Question[]>{
 Promise.all([loadStudy(),readBank('written'),readBank('morning')])
   .then(([initial,a,b])=>{
     const bank=[...a,...b]
-    try{validateCbt(initial,new Map(bank.map(q=>[q.id,q])))}catch{
-      root.render(<div className="loader"><h2>CBT演習の記録を開けませんでした</h2>
+    let area='CBT演習'
+    try{
+      validateCbt(initial,new Map(bank.map(q=>[q.id,q])))
+      area='通常演習'
+      if(initial.session?.practice!==undefined)
+        validatePractice(initial.session,new Map([...initial.deleted,...initial.custom,...bank].map(q=>[q.id,q])))
+    }catch{
+      root.render(<div className="loader"><h2>{area}の記録を開けませんでした</h2>
         <p>保存内容や参照先の過去問を確認してください。追加した過去問がある場合は、同じ問題を用意してから読み込み直してください。</p>
         <p>保存済みのデータは変更していません。確認用にそのまま書き出せます。</p>
         <div className="flex gap-4 justify-center items-center"><button className="btn" onClick={()=>location.reload()}>再読み込み</button>

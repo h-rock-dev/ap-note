@@ -1,0 +1,177 @@
+import {chromium,expect} from '@playwright/test'
+import {existsSync,readFileSync} from 'node:fs'
+import {emptyStudy,makeAttempt} from '../src/model.ts'
+import {key} from '../src/types.ts'
+
+const base=process.env.BASE_URL??'http://127.0.0.1:5173/'
+const executablePath=process.env.CHROME||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)
+const browser=await chromium.launch({executablePath,headless:true})
+const errors=[]
+const bank=file=>JSON.parse(readFileSync(new URL('../public/'+file+'.json',import.meta.url)))
+const desktop={width:1366,height:768},mobile={width:390,height:844}
+async function start(questions,indexes){
+  const context=await browser.newContext({viewport:desktop,locale:'ja-JP'})
+  const page=await context.newPage()
+  page.setDefaultTimeout(15000)
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.location().url+' '+m.text())})
+  const data=emptyStudy()
+  data.settings.aiEnabled=false
+  const tasks=questions.map(q=>({qid:q.id,indexes}))
+  data.session={tasks,position:0,stage:'answer',current:makeAttempt(tasks[0],questions[0]),completed:[],review:!!indexes,activePart:0}
+  if(indexes)data.review=[0,1,2].map(i=>key(questions[0].id,i))
+  await page.goto(base)
+  await expect(page.getByRole('button',{name:'分野から選ぶ'})).toBeVisible()
+  await page.evaluate(data=>new Promise((resolve,reject)=>{
+    const open=indexedDB.open('ap-study-v1')
+    open.onerror=()=>reject(open.error)
+    open.onsuccess=()=>{
+      const db=open.result,tx=db.transaction('study','readwrite')
+      tx.objectStore('study').put({revision:0,split:false,data},'state')
+      tx.oncomplete=()=>{db.close();resolve()}
+      tx.onabort=()=>reject(tx.error)
+    }
+  }),data)
+  await page.goto(base+'?practice=1#exam')
+  await expect(page.locator('.pr-title')).toBeVisible()
+  return page
+}
+async function saved(page){
+  await expect(page.locator('#root')).not.toHaveAttribute('aria-busy','true')
+  await expect(page.locator('.write-error')).toHaveCount(0)
+  return page.evaluate(()=>new Promise((resolve,reject)=>{
+    const open=indexedDB.open('ap-study-v1')
+    open.onerror=()=>reject(open.error)
+    open.onsuccess=()=>{
+      const db=open.result,tx=db.transaction('study'),store=tx.objectStore('study')
+      const state=store.get('state'),attempts=store.get('attempts')
+      tx.oncomplete=()=>{db.close();resolve({...state.result.data,attempts:attempts.result})}
+      tx.onabort=()=>reject(tx.error)
+    }
+  }))
+}
+const btn=(page,name)=>page.getByRole('button',{name,exact:true})
+const shot=(page,name)=>page.screenshot({path:'test-results/ui/practice-'+name+'.png'})
+async function narrow(page,name){
+  await page.setViewportSize(mobile)
+  for(const selector of ['.pr-head','.pr-foot','.pr-side']){
+    const region=page.locator(selector)
+    await expect(region).toBeInViewport()
+    expect(await region.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1)
+  }
+  await shot(page,name)
+  await page.setViewportSize(desktop)
+}
+
+try{
+  const pair=bank('morning').slice(0,2)
+  const page=await start(pair)
+  const click=name=>btn(page,name).click()
+  const divider=page.getByRole('separator',{name:'問題冊子の幅'})
+  await divider.press('ArrowLeft')
+  await expect(divider).toHaveAttribute('aria-valuenow','66')
+  await expect(btn(page,'次の問題')).toBeDisabled()
+  await click('お気に入りに追加')
+  const invert=page.getByRole('switch',{name:'白黒反転'})
+  await invert.click()
+  await expect(invert).toBeChecked()
+  await invert.click()
+  await click('電卓')
+  for(const name of ['3','+','2','='])await click(name)
+  await expect(page.getByLabel('計算結果')).toHaveText('5')
+  await click('電卓')
+  await click('メモ')
+  const memo=page.getByLabel('メモ本文')
+  await memo.fill('途中の式から確認する')
+  await memo.evaluate(e=>e.setSelectionRange(0,4))
+  await click('ペースト')
+  await expect(memo).toHaveValue('途中の式から確認する')
+  await click('下書きメモに追記')
+  await shot(page,'memo')
+  await click('メモを閉じる')
+  await page.locator('summary').filter({hasText:'下書きメモ'}).click()
+  await expect(page.getByLabel('下書きメモ')).toHaveValue('途中の式')
+  await page.locator('.sheet canvas').first().waitFor()
+  await narrow(page,'choice-mobile')
+  const wrong=pair[0].parts[0].answer==='ア'?'イ':'ア'
+  await btn(page,wrong).evaluate(e=>{e.click();e.click()})
+  await expect(page.getByText('復習一覧に追加しました。')).toBeVisible()
+  await expect(page.locator('.ex-memo textarea').first()).toHaveValue('途中の式')
+  await page.locator('.ex-memo textarea').first().fill('計算を見直す')
+  await click('中断する')
+  await click('保存して中断')
+  await expect(btn(page,'続きから解く')).toBeVisible()
+  await page.reload()
+  await click('続きから解く')
+  await expect(page.locator('.ex-options button:disabled')).toHaveCount(4)
+  await expect(page.locator('.ex-memo textarea').first()).toHaveValue('計算を見直す')
+  await expect(divider).toHaveAttribute('aria-valuenow','66')
+  await click('メモ')
+  await expect(memo).toHaveValue('途中の式から確認する')
+  await click('メモを閉じる')
+  await click('次の問題')
+  await click('メモ')
+  await expect(memo).toHaveValue('')
+  await click('メモを閉じる')
+  await click(pair[1].parts[0].answer)
+  await click('＋ 復習に追加')
+  await click('結果を見る')
+  const data=await saved(page)
+  expect(data.attempts).toHaveLength(2)
+  expect(data.attempts[1].items[0]).toMatchObject({value:wrong,grade:'no',memo:'計算を見直す'})
+  expect(data.review).toEqual(pair.map(q=>key(q.id,0)))
+  expect(data.favorites).toEqual([pair[0].id])
+  expect(data.session.practice).toBeUndefined()
+  await page.close()
+
+  const [q,next]=bank('written').slice(0,2)
+  const b=await start([q,next],[2,0])
+  const press=name=>btn(b,name).click()
+  await b.getByLabel('字数制限').selectOption('strict')
+  await b.getByRole('checkbox',{name:q.parts[2].label+'を後で見直す'}).check()
+  await b.locator('.sheet canvas').first().waitFor()
+  await narrow(b,'written-mobile')
+  await press('解答状況')
+  const tiles=b.locator('.pw-tile')
+  await expect(tiles).toHaveCount(2)
+  await expect(tiles.nth(0)).toContainText(q.parts[2].label)
+  await expect(tiles.nth(1)).toContainText(q.parts[0].label)
+  await tiles.nth(1).click()
+  await expect(b.getByLabel(q.parts[0].label+'の解答',{exact:true})).toBeFocused()
+  const before=await saved(b)
+  expect(before.session.practice.flags).toEqual([2])
+  expect(before.session.activePart).toBe(1)
+  await press('答え合わせ')
+  await expect(b.getByRole('dialog')).toContainText('未解答 2 件')
+  await press('解答に戻る')
+  await press('答え合わせ')
+  await press('提出して確認')
+  await press('○ 正解')
+  await press('次の未採点へ')
+  await saved(b)
+  await b.reload()
+  await press('△ 部分正解')
+  await press('保存して次の問題')
+  await expect(b.getByLabel('字数制限')).toHaveValue('strict')
+  const after=await saved(b)
+  expect(after.session.practice.flags).toBeUndefined()
+  expect(after.review).toEqual([key(q.id,0),key(q.id,1)])
+  expect(after.attempts[0].items.map(i=>[i.index,i.grade])).toEqual([[2,'ok'],[0,'part']])
+
+  // A stale tab must neither overwrite a newer answer nor report a successful pause.
+  const stale=await b.context().newPage()
+  await stale.goto(base)
+  await expect(btn(stale,'続きから解く')).toBeVisible()
+  await press('後で見直す')
+  const newer=await saved(b)
+  await btn(stale,'続きから解く').click()
+  await btn(stale,'中断する').click()
+  await btn(stale,'保存して中断').click()
+  await expect(stale.locator('.write-error')).toContainText('別のタブ')
+  await expect(stale.locator('.pr-time')).toContainText('未保存')
+  await expect(btn(stale,'再保存')).toBeVisible()
+  await expect(btn(stale,'バックアップを書き出す')).toBeVisible()
+  expect((await saved(b)).session.practice.flags).toEqual(newer.session.practice.flags)
+  expect(errors).toEqual([])
+  console.log('通常演習の即時採点、メモの引継ぎ、設問別の復習、狭い画面、保存競合を確認しました。')
+}finally{await browser.close()}

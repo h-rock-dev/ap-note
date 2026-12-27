@@ -11,7 +11,7 @@ Node.js 24以降で `npm ci` を実行後、通常のPRは `npm run check` で�
 | 文書の参照を確認 | `npm run docs:check` | Markdownの本文で使う相対リンク・見出しと、一覧から各文書にたどり着けるかを確認。外部ページや図の描画は目視確認 |
 | 通常の変更 | `npm run check` | 文書、型、PDFを使わない自動テスト。[Checks](../.github/workflows/desktop.yml)でも実行 |
 | 原本・出題索引の確認 | `npm run ipa:sync` → `npm test` | 原本約436 MiBを初回取得。PDFを使うテストを含む |
-| 操作・画面の確認 | `npm start` を起動し別ターミナルで `npm run test:ui` | [ブラウザの準備](../README.md#開発用コマンド)が必要。[画面操作](../tests/ui.mjs)、[保存・復元](../tests/roundtrip.mjs)、[CBT演習](../tests/cbt-ui.mjs) |
+| 操作・画面の確認 | `npm start` を起動し別ターミナルで `npm run test:ui` | [ブラウザの準備](../README.md#開発用コマンド)が必要。[画面操作](../tests/ui.mjs)、[通常演習と保存競合](../tests/practice-ui.mjs)、[記述式の入力](../tests/practice-written-ui.mjs)、[PDFとマーカー](../tests/practice-paper-ui.mjs)、[保存・復元](../tests/roundtrip.mjs)、[CBT演習](../tests/cbt-ui.mjs) |
 | 配布に関わる変更 | [Installers](../.github/workflows/release.yml)を公開オフで実行 | OSごとのパッケージ作成・起動。通常のPRには不要 |
 
 ## 変更ごとの重点項目

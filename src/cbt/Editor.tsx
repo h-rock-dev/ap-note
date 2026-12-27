@@ -9,6 +9,7 @@ export const EditorContext=createContext<{kana:boolean;clip:RefObject<string>}>(
 export type InputProps={
   field:TextField;value:string;label:string;change:(value:string)=>void
   marks?:Range[];mark?:(marks:Range[])=>void
+  onEmptyPaste?:()=>void
 }
 
 function Decorated({value,marks,hits,length,active}:{
@@ -31,7 +32,7 @@ function Decorated({value,marks,hits,length,active}:{
 }
 
 const empty:Range[]=[]
-export default function Editor({field,value,label,change,marks=empty,mark}:InputProps){
+export default function Editor({field,value,label,change,marks=empty,mark,onEmptyPaste}:InputProps){
   const {kana,clip}=useContext(EditorContext)
   const ime=useRef(false)
   const [draft,compose]=useState<string>()
@@ -117,7 +118,7 @@ export default function Editor({field,value,label,change,marks=empty,mark}:Input
           style={{backgroundColor:color?colors[color]:'white'}} onClick={()=>highlight(color)}/>)}</div>}
       <button onClick={()=>copy(true)}><Scissors/>カット</button>
       <button onClick={()=>copy(false)}><Copy/>コピー</button>
-      <button onClick={()=>replace(ref.current!,clip.current)}><ClipboardPaste/>ペースト</button>
+      <button onClick={()=>!clip.current&&onEmptyPaste?onEmptyPaste():replace(ref.current!,clip.current)}><ClipboardPaste/>ペースト</button>
     </div>
     {search&&<div className="cb-find">
       <label><Search size={14}/><input autoFocus value={query} aria-label="検索語" onChange={e=>{find(e.target.value);move(0)}}

@@ -1,4 +1,5 @@
 import type {CbtRun,CbtResult} from './cbt/model.ts'
+import type {Memo,Ink,PaperSide} from './cbt/scratch.ts'
 
 export type Mode = 'written' | 'choice'
 export type Grade = 'ok'|'part'|'no'
@@ -58,6 +59,14 @@ export interface Attempt {
   items:ResponseItem[]
 }
 export interface Task {qid:string; indexes?:number[]}
+export interface PracticeState {
+  strict?:boolean
+  flags?:number[] // original indexes in Question.parts
+  memo?:Memo
+  ink?:Ink
+  views?:Partial<Record<PaperSide,{page:number;offset:number;zoom:number}>>
+  ratio?:number
+}
 export interface Session {
   tasks:Task[]
   position:number
@@ -66,6 +75,7 @@ export interface Session {
   completed:string[] // attempt IDs
   review:boolean
   activePart:number // position in current.items
+  practice?:PracticeState
 }
 export interface StudyData {
   version:1

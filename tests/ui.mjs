@@ -270,7 +270,7 @@ try{
   assert.equal(await effort.inputValue(),'high')
   await goto('setup/'+encodeURIComponent(JSON.stringify({mode:'written',term:'令和7年 秋期',field:'',count:1,order:'新しい順',target:'すべて'})))
   await click('演習を開始')
-  await page.locator('#response-0').fill('ク')
+  await page.getByLabel('設問1 aの解答',{exact:true}).selectOption('ク')
   await click('答え合わせ')
   await click('提出して確認')
   await click('△ 部分正解')

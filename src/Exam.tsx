@@ -1,9 +1,12 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ChevronRight, Clock, Edit3, ExternalLink, Pause, Pencil, Star, X } from 'lucide-react'
-import { key, grades, short, type AppProps, type Annotation, type Attempt, type Grade, type Part, type Question, type ResponseItem, type Session, type StudyData } from './types'
+import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ChevronRight, Edit3, ExternalLink, Star, X } from 'lucide-react'
+import { key, grades, short, type PracticeState, type AppProps, type Annotation, type Attempt, type Grade, type Part, type Question, type ResponseItem, type Session, type StudyData } from './types'
 import { makeAttempt, reviewed } from './model'
 import { checkKeywords, charCount, defaultKeywords, mistakeTags } from './keywords'
-import Pdf from './Pdf'
+import Calculator from './cbt/Calculator'
+import {EditorContext} from './cbt/Editor'
+import {ExtraPaper,Paper,Scratch,Split} from './PracticeTools'
+import PracticeWritten from './PracticeWritten'
 import {ChoiceHelp,useAssessment} from './Tutor'
 import './exam.css'
 
@@ -11,7 +14,7 @@ type ExamProps = AppProps & { session:Session; q:Question }
 type SetItem = (part: Partial<ResponseItem>) => void
 type Controls = ExamProps & {
   changeItem:(item:ResponseItem, changes:Partial<ResponseItem>)=>void
-  onPause:()=>void
+  paper:ReactNode
   finish:(toReview?:boolean)=>void
   setEditingNote:(v:boolean)=>void
   canLeave:()=>boolean
@@ -56,36 +59,49 @@ function Sources({q,answers=false}:{q:Question;answers?:boolean}) {
   </div> : null
 }
 
-function CurrentPaper({q,zoom}:{q:Question;zoom:number}) {
-  if (q.pdf&&!q.text&&!q.image) return <Pdf q={q} zoom={zoom}/>
-  return <div className="ex-paper-scroll">
-    <article className="ex-paper">
-      <h2>{q.title}</h2>
-      {q.text&&<p>{q.text}</p>}
-      {q.image&&<img src={q.image} alt="問題の添付画像"/>}
-      {!q.text&&!q.image&&q.parts.map((p,i)=><p key={i}><b>{p.label}</b>　{p.prompt}</p>)}
-      <Sources q={q}/>
-    </article>
-    {q.pdf&&<div className="ex-embedded"><Pdf q={q} zoom={zoom}/></div>}
-  </div>
+type SaveProps={latest:()=>StudyData;save:()=>Promise<boolean>;saveState:string}
+
+function resume(data:StudyData,q:Question,s:Session){
+  // The learner may have edited a graded choice in the notebook while away.
+  if(q.mode!=='choice'||s.stage!=='check')return s
+  const stored=data.attempts.find(a=>a.id===s.current.id)
+  return stored?{...s,current:stored}:s
 }
 
-export default function Exam(app:AppProps) {
+export default function Exam(app:AppProps&SaveProps) {
   const session=app.data.session
   const q=session&&app.byId.get(session.current.qid)
   if (!session||!q) return <div className="ex-root"><div className="card ex-missing">進行中の演習がありません。<button className="btn primary" onClick={()=>app.go('home')}>ホームへ</button></div></div>
-  // A graded choice can be edited in the notebook before the learner resumes.
-  const stored=q.mode==='choice'&&session.stage==='check'&&app.data.attempts.find(a=>a.id===session.current.id)
-  return <ExamPage key={session.current.id} {...app} session={stored?{...session,current:stored}:session} q={q}/>
+  if(session.stage==='finished')return <div className="ex-root">
+    <header className="ex-header">
+      <button className="ex-icon" aria-label="戻る" onClick={()=>app.go('home')}><ArrowLeft size={21}/></button>
+      <h1>{session.review?'復習結果':'演習結果'}</h1><div className="ex-spacer"/>
+      <button className="ex-notes-link" onClick={()=>app.go('notes')}><Bookmark size={17}/>間違いノート</button>
+    </header>
+    <Results {...app} session={session} q={q}/>
+  </div>
+  return <ExamPage key={session.current.id} {...app} session={resume(app.data,q,session)} q={q}/>
 }
 
-function ExamPage(props:ExamProps) {
-  const {session:s,q,go,update,data,byId}=props
-  const [pause,setPause]=useState(false)
+function ExamPage(props:ExamProps&SaveProps) {
+  const {session:s,q,go,update,data,byId,latest,notify}=props
+  const [dialog,show]=useState<'pause'|'submit'|'guide'>()
   const [editingNote,setEditingNote]=useState(false)
+  const [memo,write]=useState(false)
+  const [extra,duplicate]=useState(false)
+  const [calc,calculate]=useState(false)
+  const [status,list]=useState(false)
+  const [inverse,reverse]=useState(false)
+  const clip=useRef('')
+  const choice=q.mode==='choice',done=s.stage==='check',comparing=done&&!choice
+  const a=s.current, flags=s.practice?.flags??[]
+  const exceeded=a.items.filter(i=>charCount(i.value)>(q.parts[i.index].limit??Infinity))
+  const missing=a.items.filter(i=>!answered(i)).length
+  const favorite=data.favorites.includes(q.id)
+  const toggleFav=()=>update({favorites:favorite?data.favorites.filter(id=>id!==q.id):[...data.favorites,q.id]})
   const canLeave=()=>{
-    if (!editingNote) return true
-    props.notify('編集中の注釈を保存するか、キャンセルしてください。')
+    if(!editingNote)return true
+    notify('編集中の注釈を保存するか、キャンセルしてください。')
     return false
   }
   useEffect(()=>{
@@ -94,141 +110,142 @@ function ExamPage(props:ExamProps) {
     window.addEventListener('beforeunload',warn)
     return ()=>window.removeEventListener('beforeunload',warn)
   },[editingNote])
-  const a=s.current, choice=q.mode==='choice', finished=s.stage==='finished'
-  const timed=s.stage==='answer'&&!pause
+
+  // A scroll, focus change and keystroke can occur in one render. Merge each
+  // update with the latest session and ignore late events from the old sheet.
+  function edit(change:(cur:Session,d:StudyData)=>Partial<StudyData>){
+    const d=latest(),cur=d.session
+    if(!cur||cur.current.id!==a.id||cur.stage!==s.stage)return
+    update(change(resume(d,q,cur),d))
+  }
+  function patchPractice(patch:Partial<PracticeState>){
+    edit(cur=>{
+      const p={...cur.practice,...patch}
+      if(patch.ink)p.ink={...cur.practice?.ink,...patch.ink}
+      if(patch.views)p.views={...cur.practice?.views,...patch.views}
+      return {session:{...cur,practice:p}}
+    })
+  }
   const tick=useRef(()=>{})
-  tick.current=()=>{if (timed&&!document.hidden) update({session:{...s,current:{...a,seconds:a.seconds+1}}})}
+  tick.current=()=>{if(!document.hidden)edit(cur=>({session:{...cur,current:{...cur.current,seconds:cur.current.seconds+1}}}))}
+  const timed=!done&&dialog!=='pause'
   useEffect(()=>{
-    if (!timed) return
+    if(!timed)return
     const id=window.setInterval(()=>tick.current(),1000)
     return ()=>window.clearInterval(id)
   },[timed])
-
-  const favorite=data.favorites.includes(q.id)
-  const toggleFav=()=>update({favorites:favorite?data.favorites.filter(id=>id!==q.id):[...data.favorites,q.id]})
-  const leave=()=>{if(canLeave())finished?go('home'):setPause(true)}
-  function changeItem(item:ResponseItem,changes:Partial<ResponseItem>) {
-    const current=withChange(a,item,changes)
-    const patch:Partial<StudyData>={session:{...s,current}}
-    // Choice attempts are recorded when selected. Keep later note edits on that same record.
-    if (choice && s.stage==='check') patch.attempts=data.attempts.map(r=>r.id===a.id?current:r)
-    update(patch)
+  function changeItem(item:ResponseItem,changes:Partial<ResponseItem>){
+    edit((cur,d)=>{
+      const current=withChange(cur.current,item,changes)
+      const patch:Partial<StudyData>={session:{...cur,current}}
+      if(choice&&done)patch.attempts=d.attempts.map(r=>r.id===a.id?current:r)
+      return patch
+    })
   }
-  function finish(toReview=false) {
-    const done=choice?a:{...a,time:Date.now()}
-    const attempts=[done,...data.attempts.filter(t=>t.id!==a.id)]
-    const completed=[...s.completed,a.id]
+  function grade(value:string){
+    if(done)return
+    edit((cur,d)=>{
+      const item=cur.current.items[0]
+      const current=withChange(cur.current,item,{value,grade:value===q.parts[item.index].answer?'ok':'no'})
+      current.time=Date.now()
+      return {session:{...cur,current,stage:'check'},attempts:[current,...d.attempts],review:reviewed(d.review,current)}
+    })
+  }
+  function finish(toReview=false){
+    if(!done||a.items.some(i=>!i.grade))return
     const next=s.tasks[s.position+1]
     const nextQuestion=next&&byId.get(next.qid)
-    const session:Session=nextQuestion
-      ? {...s,completed,position:s.position+1,current:makeAttempt(next,nextQuestion),activePart:0,stage:'answer'}
-      : {...s,current:done,completed,stage:'finished'}
-    update({attempts,review:choice?data.review:reviewed(data.review,done),session})
-    if (toReview) go('review')
-    else if (!nextQuestion) go('results')
+    edit((cur,d)=>{
+      const record=choice?cur.current:{...cur.current,time:Date.now()}
+      const attempts=[record,...d.attempts.filter(t=>t.id!==record.id)]
+      const completed=[...cur.completed,record.id]
+      const session:Session=nextQuestion
+        ? {...cur,completed,position:cur.position+1,current:makeAttempt(next,nextQuestion),activePart:0,stage:'answer',
+          practice:cur.practice?.strict?{strict:true}:undefined}
+        : {...cur,completed,current:record,stage:'finished',practice:undefined}
+      return {attempts,review:choice?d.review:reviewed(d.review,record),session}
+    })
+    if(toReview)go('review')
+    else if(!nextQuestion)go('results')
   }
-  const heading=finished?(s.review?'復習結果':'演習結果'):s.stage==='check'&&!choice?(s.review?'解き直し比較':'答え合わせ'):s.review?'解き直し':choice?'四択演習':'記述式演習'
-  const context=q.field+'　/　'+(q.number?'問 '+q.number:q.title)
-  const controls:Controls={...props,changeItem,onPause:leave,finish,setEditingNote,canLeave}
-  return <div className="ex-root">
-    <header className="ex-header">
-      <button className="ex-icon" aria-label="戻る" onClick={leave}><ArrowLeft size={21}/></button>
-      <h1>{heading}</h1>
-      <div className="ex-context" title={context}>{context}</div>
-      <span className="ex-chip">{q.term||(q.custom?'自作問題':'サンプル')}</span>
-      {s.tasks.length>1&&<span className="ex-number">{s.position+1} / {s.tasks.length}</span>}
-      <div className="ex-spacer"/>
-      {!finished&&<button className={'ex-icon'+(favorite?' favored':'')} onClick={toggleFav} aria-pressed={favorite} aria-label={favorite?'お気に入りを解除':'お気に入りに追加'} title="お気に入り"><Star size={18} fill={favorite?'currentColor':'none'}/></button>}
-      {s.stage==='answer'?<>
-        <span className="ex-saved"><CheckCircle2 size={16}/>自動保存</span>
-        {data.settings.timer&&<span className="ex-time"><Clock size={19}/>{clock(a.seconds)}</span>}
-        <button className="ex-icon" aria-label="中断" onClick={leave}><Pause size={18}/></button>
-      </>:<>
-        <button className="ex-notes-link" onClick={()=>{if(canLeave())go('notes')}}><Bookmark size={17}/>間違いノート</button>
-        <button className="ex-icon" aria-label="閉じる" onClick={leave}><X size={18}/></button>
-      </>}
-    </header>
-    {finished?<Results {...props}/>:choice?<Choice {...controls}/>:s.stage==='answer'?<Written {...controls}/>:<Compare {...controls}/>}
-    {pause&&<Modal title="演習を中断しますか？" close={()=>setPause(false)}>
-      <p>ここまでの解答と経過時間を保存します。ホームの「前回の続き」から再開できます。</p>
-      <footer><button className="btn" onClick={()=>setPause(false)}>続ける</button><button className="btn primary" onClick={()=>go('home')}>保存して中断</button></footer>
-    </Modal>}
-  </div>
-}
 
-function Written({q,session:s,data,update,changeItem,onPause}:Controls) {
-  const [submit,setSubmit]=useState(false)
-  const [ratio,setRatio]=useState(55.2)
-  const [openDraft,setOpenDraft]=useState(-1)
-  const inputs=useRef<(HTMLTextAreaElement|null)[]>([])
-  const navButton=useRef<HTMLButtonElement>(null)
-  useEffect(()=>{
-    if(s.activePart) inputs.current[s.activePart]?.closest('section')?.scrollIntoView({block:'nearest'})
-  },[])
-  useEffect(()=>{
-    navButton.current?.scrollIntoView({block:'nearest',inline:'nearest'})
-  },[s.activePart])
-  const {items}=s.current
-  const count=items.filter(answered).length
-  const exceeded=items.filter(i=>charCount(i.value)>(q.parts[i.index].limit??Infinity)).length
-  const select=(pos:number)=>{
-    const el=inputs.current[pos]
-    if (el) {
-      el.focus({preventScroll:true})
-      el.closest('section')?.scrollIntoView({block:'nearest'})
-    }
-  }
-  const move=(pct:number)=>setRatio(Math.max(35,Math.min(70,pct)))
-  return <>
-    <div className="ex-split">
-      <div className="ex-left" style={{width:ratio+'%'}}><CurrentPaper q={q} zoom={data.settings.zoom}/></div>
-      <div className="ex-drag" role="separator" aria-label="問題冊子の幅" aria-valuenow={Math.round(ratio)} aria-valuemin={35} aria-valuemax={70} aria-orientation="vertical" tabIndex={0}
-        onDoubleClick={()=>setRatio(55.2)}
-        onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight') move(ratio+(e.key==='ArrowLeft'?-2:2))}}
-        onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)) move(100*e.clientX/window.innerWidth)}}/>
-      <div className="ex-sheet">
-        <div className="ex-sheet-head"><h2>解答用紙</h2><span>解答済み　{count} / {items.length}</span><progress max={items.length} value={count}/></div>
-        <div className="ex-items">
-          {s.review&&<div className="ex-band">前回の解答と注釈は、提出後に表示します。</div>}
-          {items.map((r,pos)=>{
-            const part=q.parts[r.index]
-            const n=charCount(r.value),limit=part.limit
-            const over=!!limit&&n>limit
-            const draft=pos===openDraft
-            return <section key={r.index}>
-              <div className="ex-row"><label htmlFor={'response-'+pos}>{part.label}</label>{limit&&<span className="ex-chip">{limit} 字以内</span>}
-                <div className="ex-spacer"/>{answered(r)&&<CheckCircle2 size={18} color="#15803D"/>}</div>
-              {part.prompt&&<p className="ex-prompt">{part.prompt}</p>}
-              <div className={'ex-box'+(over?' over':'')}>
-                <textarea rows={limit?(limit>50?5:4):1} ref={el=>{inputs.current[pos]=el}}
-                  id={'response-'+pos} placeholder="解答を入力" value={r.value} aria-invalid={over}
-                  onFocus={()=>{if(s.activePart!==pos)update({session:{...s,activePart:pos}})}}
-                  onChange={e=>changeItem(r,{value:e.target.value})}/>
-                <span>{over?'字数超過　':''}{n}{limit?' / '+limit:''} 字</span>
-              </div>
-              <button className="ex-draft" aria-expanded={draft} onClick={()=>setOpenDraft(draft?-1:pos)}>{draft?'−':r.memo?'✓':'＋'}　下書きメモ</button>
-              {draft&&<textarea aria-label={part.label+'の下書きメモ'} rows={2} value={r.memo} onChange={e=>changeItem(r,{memo:e.target.value})} placeholder="考え方や迷った点を記入"/>}
-            </section>
-          })}
-          <Sources q={q}/>
+  const paper={q,zoom:data.settings.zoom,state:s.practice,patch:patchPractice}
+  const controls:Controls={...props,changeItem,finish,setEditingNote,canLeave,paper:<Paper {...paper}/>}
+  const next=s.position+1<s.tasks.length
+  const checked=flags.length===a.items.length
+  return <EditorContext.Provider value={{kana:false,clip}}>
+    <div className={'ex-root practice'+(inverse?' pr-inverse':'')}>
+      <header className="pr-head">
+        <div className="pr-identity"><div className="pr-logo">AP<small>演習ノート</small></div>
+          <div><b>{s.review?'解き直し':'問題演習'}</b><small>{q.term||(q.custom?'自作問題':'サンプル')}</small></div>
         </div>
-      </div>
+        <div className="pr-title"><h1>科目{choice?'A':'B'}　{q.field}{comparing?'　答え合わせ':''}</h1>
+          <span>{q.number?'問'+q.number+'　／　':''}{s.position+1} / {s.tasks.length} 問目</span>
+        </div>
+        <div className="pr-menu">
+          <div className="pr-time"><small>{props.saveState}</small>
+            {data.settings.timer&&<span>経過時間　<b>{clock(a.seconds)}</b></span>}
+          </div>
+          <div className="pr-actions">
+            <button className="pr-favorite" aria-label={favorite?'お気に入りを解除':'お気に入りに追加'} title="お気に入り" aria-pressed={favorite} onClick={toggleFav}>
+              <Star size={17} fill={favorite?'currentColor':'none'}/><span>お気に入り</span>
+            </button>
+            <button className="pr-invert" role="switch" aria-checked={inverse} onClick={()=>reverse(!inverse)}>白黒反転<i/></button>
+            <button className="pr-button" aria-expanded={memo} onClick={()=>write(!memo)}>メモ</button>
+            <button className="pr-button" onClick={()=>show('guide')}>資料</button>
+            {done&&<button className="pr-button" onClick={()=>{if(canLeave())go('notes')}}>間違いノート</button>}
+            <button className="pr-button" onClick={()=>{if(canLeave())show('pause')}}>中断する</button>
+          </div>
+        </div>
+      </header>
+      {comparing?<Compare {...controls}/>:<>
+        <Split {...paper}>
+          {choice?<Choice {...controls} grade={grade}/>:<PracticeWritten q={q} session={s} changeItem={changeItem}
+            patchPractice={patchPractice} select={activePart=>edit(cur=>({session:{...cur,activePart}}))}
+            notify={notify} status={status} closeStatus={()=>list(false)}/>}
+        </Split>
+        <footer className="pr-foot">
+          {!choice&&<button className="pr-button" aria-expanded={status} onClick={()=>list(!status)}>解答状況</button>}
+          <button className="pr-button gray" aria-expanded={calc} onClick={()=>calculate(!calc)}>電卓</button>
+          {!choice&&<button className="pr-button" aria-expanded={extra} onClick={()=>duplicate(!extra)}>問題（別画面）</button>}
+          <div className="ex-spacer"/>
+          {choice?<button className="pr-button primary" disabled={!done} onClick={()=>finish()}>{next?'次の問題':'結果を見る'}</button>:<>
+            <button className="pr-button gray" aria-pressed={checked}
+              onClick={()=>patchPractice({flags:checked?[]:a.items.map(i=>i.index)})}>{checked?'✓ ':''}後で見直す</button>
+            <button className="pr-button primary" onClick={()=>show('submit')}>答え合わせ</button>
+          </>}
+        </footer>
+        <Calculator visible={calc}/>
+        {!choice&&extra&&<ExtraPaper {...paper} close={()=>duplicate(false)}/>}
+      </>}
+      {memo&&<Scratch q={q} session={s} patch={patchPractice} notify={notify} close={()=>write(false)} append={(pos,text)=>{
+        const item=a.items[pos]
+        changeItem(item,{memo:item.memo?item.memo+'\n'+text:text})
+        notify(q.parts[item.index].label+'のメモに追記しました。')
+      }}/>}
+      {dialog==='submit'&&<Modal title="解答を提出しますか？" close={()=>show(undefined)}>
+        <p>未解答 {missing} 件　字数超過 {exceeded.length} 件　後で見直す {flags.length} 件</p>
+        {exceeded.length>0&&<p className="ex-band warn">{exceeded.map(i=>q.parts[i.index].label).join('、')}の字数が上限を超えています。全文を残します。</p>}
+        <p>提出すると解答例と比較できます。提出後は解答を変更できません。</p>
+        <footer><button className="btn" onClick={()=>show(undefined)}>解答に戻る</button>
+          <button className="btn primary" onClick={()=>{
+            edit(cur=>({session:{...cur,stage:'check',activePart:0}}))
+            show(undefined);write(false);duplicate(false);calculate(false);list(false)
+          }}>提出して確認</button></footer>
+      </Modal>}
+      {dialog==='pause'&&<Modal title="演習を中断しますか？" close={()=>show(undefined)}>
+        <p>ここまでの解答と経過時間を保存します。ホームの「前回の続き」から再開できます。</p>
+        <footer><button className="btn" onClick={()=>show(undefined)}>続ける</button>
+          <button className="btn primary" onClick={async()=>{if(await props.save())go('home');else show(undefined)}}>保存して中断</button></footer>
+      </Modal>}
+      {dialog==='guide'&&<Modal title="資料と操作方法" close={()=>show(undefined)}>
+        <p>{choice?'ア〜エを選ぶとすぐに採点します。選び直しはできません。':'設問横のチェックで印を付け、「解答状況」で今の大問の設問に戻れます。「答え合わせ」で提出してから自己採点します。'}</p>
+        {!choice&&<p>「警告のみ」は全文を残します。「上限を適用」は字数指定のある欄で超過分の入力を制限します。問題を別画面で開くと、それぞれにマーカーを引けます。</p>}
+        <p>一時メモは次の問題に進むと消えます。残したい内容は設問のメモに追記してください。</p>
+        <Sources q={q} answers={done}/>
+      </Modal>}
     </div>
-    <footer className="ex-bottom">
-      <button className="btn" onClick={onPause}>中断する</button>
-      <div className="ex-nav">
-        {items.map((r,pos)=><button key={r.index} title={q.parts[r.index].label} aria-label={q.parts[r.index].label+'に移動'} aria-current={s.activePart===pos?'step':undefined} ref={s.activePart===pos?navButton:undefined} className={'btn'+(answered(r)?' subtle':'')+(s.activePart===pos?' selected':'')} onClick={()=>select(pos)}>{pos+1}</button>)}
-      </div>
-      <span className="ex-hint">{exceeded?exceeded+' 問が字数制限を超えています':'入力内容は自動で保存されます'}</span>
-      <button className="btn primary" onClick={()=>setSubmit(true)}>答え合わせ <ArrowRight size={17}/></button>
-    </footer>
-    {submit&&<Modal title="解答を提出しますか？" close={()=>setSubmit(false)}>
-      <p>{count===items.length?'全 '+count+' 問の入力が完了しています。':'全 '+items.length+' 問のうち '+(items.length-count)+' 問が未回答です。'}提出すると解答例と比較できます。提出後は解答を変更できません。</p>
-      {!!exceeded&&<p className="ex-band warn">{exceeded} 問が字数制限を超えています。</p>}
-      <footer><button className="btn" onClick={()=>setSubmit(false)}>解答に戻る</button><button className="btn primary" onClick={()=>update({session:{...s,stage:'check',activePart:0}})}>提出して確認</button></footer>
-    </Modal>}
-  </>
+  </EditorContext.Provider>
 }
 
 function Memo({item,set}:{item:ResponseItem;set:SetItem}) {
@@ -445,72 +462,46 @@ function Compare(props:Controls) {
       <span className="ex-hint">{ungraded?'未採点 '+ungraded+' / '+items.length:item.grade!=='ok'?'復習一覧に自動で追加されます':''}</span>
       <button className="btn primary" onClick={next}>{ungraded?'次の未採点へ':s.tasks.length>s.position+1?'保存して次の問題':s.review?'復習を完了する':'採点を保存'}<ArrowRight size={17}/></button>
     </footer>
-    {showPaper&&<Modal title="問題文" wide close={()=>setShowPaper(false)}><div className="ex-modal-paper"><CurrentPaper q={q} zoom={data.settings.zoom}/></div></Modal>}
+    {showPaper&&<Modal title="問題文" wide close={()=>setShowPaper(false)}><div className="ex-modal-paper">{props.paper}</div></Modal>}
   </>
 }
 
-function Choice({q,session:s,data,update,changeItem,finish,onPause}:Controls) {
+function Choice({q,session:s,data,update,changeItem,finish,grade}:Controls&{grade:(value:string)=>void}){
   const item=s.current.items[0]
   const part=q.parts[item.index]
   const k=key(q.id,item.index)
-  const done=s.stage==='check'
-  const ok=item.grade==='ok'
+  const done=s.stage==='check',ok=item.grade==='ok'
   const prev=previous(data.attempts,s.current,item.index)
   const inReview=data.review.includes(k)
-  const nextTask=s.position+1<s.tasks.length
-  const grade=(value:string)=>{
-    if (done) return
-    const current=withChange(s.current,item,{value,grade:value===part.answer?'ok':'no'})
-    current.time=Date.now()
-    update({
-      session:{...s,current,stage:'check'},
-      attempts:[current,...data.attempts],
-      review:reviewed(data.review,current)
-    })
-  }
-  return <>
-    <div className="ex-choice">
-      <article className="card ex-choice-card">
-        <header><h2>{q.term?part.label:q.title}</h2><small>全 {s.tasks.length} 問</small><span className="ex-chip">四択</span></header>
-        <div className="ex-choice-body">
-          {q.pdf&&<div className={!q.crop?'ex-embedded':''}><Pdf q={q} zoom={data.settings.zoom}/></div>}
-          {q.text&&<p>{q.text}</p>}
-          {q.image&&<img src={q.image} alt="問題の添付画像"/>}
-          {part.prompt&&part.prompt!==q.text&&<p>{part.prompt}</p>}
-          <div className="ex-select-info">選択肢を一つ選んでください。</div>
-          <div className={'ex-options'+(part.choices?.length?'':' compact')}>
-            {kana.map((v,i)=>{
-              const correct=done&&part.answer===v
-              const selected=done&&item.value===v
-              return <button key={v} type="button" className={correct?'right':selected?'wrong':''} disabled={done} onClick={()=>grade(v)}>
-                <b>{v}</b>{part.choices?.[i]}{correct?<small>○ 正答</small>:selected?<small>× 選択した解答</small>:null}
-              </button>
-            })}
-          </div>
-          <Sources q={q} answers={done}/>
-        </div>
-      </article>
-      <aside className="card ex-choice-side">
-        <header><h2>解答とメモ</h2></header>
-        {done?<div className="ex-feedback">
-          <div className={'ex-band '+(ok?'ok':'no')} role="status">
-            {ok?'○　正解です':'×　不正解です'}　 正答　{part.answer}　{part.choices?.[kana.indexOf(part.answer)]}
-          </div>
-          {part.explanation&&<div className="ex-explanation"><h3>解説</h3><p>{part.explanation}</p></div>}
-          <ChoiceHelp q={q} data={data} update={update}/>
-          {prev&&<p className="ex-prior-choice">前回の解答　{prev.value}　{prev.grade&&grades[prev.grade]}{prev.memo&&<><br/>{prev.memo}</>}</p>}
-          <Memo item={item} set={patch=>changeItem(item,patch)}/>
-          {!ok?<button className="btn" onClick={()=>finish(true)}>メモを保存して復習へ</button>:
-            <button className="btn" onClick={()=>update({review:inReview?data.review.filter(t=>t!==k):[...data.review,k]})}>{inReview?'✓ 復習一覧から外す':'＋ 復習に追加'}</button>}
-        </div>:<div className="ex-choice-empty"><Pencil size={45}/><h3>解答を選ぶと正誤が表示されます</h3><p>その場でメモを残せます。</p></div>}
-      </aside>
+  return <div className="pr-choice">
+    <div className="ex-row"><h2>{q.term?part.label:q.title}</h2><div className="ex-spacer"/><small>{done?'採点済み':'未解答'}</small></div>
+    <div className="ex-options">
+      {kana.map(v=>{
+        const correct=done&&part.answer===v, selected=done&&item.value===v
+        return <button key={v} className={correct?'right':selected?'wrong':''} disabled={done} onClick={()=>grade(v)}>
+          <b>{v}</b>{correct?<small>○ 正答</small>:selected?<small>× 選んだ解答</small>:null}
+        </button>
+      })}
     </div>
-    <footer className="ex-bottom ex-choice-bottom">
-      <button className="btn" onClick={onPause}>中断する</button><div className="ex-spacer"/>
-      {done&&!ok&&<span className="ex-hint">この問題は復習一覧に追加されました</span>}
-      <button className="btn primary" disabled={!done} onClick={()=>finish()}>{nextTask?'次の問題':'結果を見る'} <ArrowRight size={17}/></button>
-    </footer>
-  </>
+    {done?<div className="ex-feedback">
+      <div className={'ex-band '+(ok?'ok':'no')} role="status">
+        {ok?'○　正解です':'×　不正解です'}　 正答　{part.answer}　{part.choices?.[kana.indexOf(part.answer)]}
+        {!ok&&inReview&&<p>復習一覧に追加しました。</p>}
+      </div>
+      {part.explanation&&<div className="ex-explanation"><h3>解説</h3><p>{part.explanation}</p></div>}
+      <ChoiceHelp q={q} data={data} update={update}/>
+      {prev&&<p className="ex-prior-choice">前回の解答　{prev.value}　{prev.grade&&grades[prev.grade]}{prev.memo&&<><br/>{prev.memo}</>}</p>}
+      <Memo item={item} set={patch=>changeItem(item,patch)}/>
+      {!ok?<button className="btn" onClick={()=>finish(true)}>メモを保存して復習へ</button>:
+        <button className="btn" onClick={()=>update({review:inReview?data.review.filter(t=>t!==k):[...data.review,k]})}>{inReview?'✓ 復習一覧から外す':'＋ 復習に追加'}</button>}
+      <Sources q={q} answers/>
+    </div>:<>
+      <p className="ex-band">選ぶとすぐに採点します。<br/>選択後は解答を変更できません。</p>
+      <details><summary>下書きメモ{item.memo?'（記入済み）':''}</summary>
+        <textarea rows={3} aria-label="下書きメモ" value={item.memo} onChange={e=>changeItem(item,{memo:e.target.value})}/>
+      </details>
+    </>}
+  </div>
 }
 
 function Results({session:s,byId,data,go,start}:ExamProps) {

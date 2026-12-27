@@ -1,0 +1,69 @@
+.practice-paper{--cb-blue:#103f7c;min-width:0;min-height:0;background:#e3e9f0}
+.practice-paper .practice-tools{gap:5px;min-height:44px;padding:5px 8px}
+.practice-paper .practice-tools strong{font-size:14px;margin-right:0}
+.practice-paper .pdf-mode{margin:0}
+.practice-paper .pdf-mode button{padding:4px 7px;font-size:12px}
+.practice-zoom{display:flex;align-items:center;gap:2px}
+.practice-zoom input[type=range]{width:clamp(65px,9vw,160px);accent-color:#103f7c}
+.practice-paper .practice-zoom .pdf-size{min-width:43px;padding:4px;font-variant-numeric:tabular-nums}
+.practice-paper .practice-zoom button,.practice-page-nav button{display:inline-flex;align-items:center;justify-content:center;padding:5px;border-radius:4px;color:var(--sub)}
+.practice-paper .practice-zoom button:hover,.practice-page-nav button:hover{background:#eaf1ff;color:#103f7c}
+.practice-paper button:disabled{opacity:.45;cursor:not-allowed}
+.practice-marker-tools{display:flex;justify-content:center;padding:3px 5px;background:white;border-bottom:1px solid #c6d1df;font-size:13px}
+.practice-marker-tools .cb-pens{flex-wrap:wrap;justify-content:center;gap:3px}
+.practice-marker-tools .cb-pens input{width:clamp(42px,5vw,78px);accent-color:#103f7c}
+.practice-marker-tools .cb-pens label{margin-left:3px;display:flex;align-items:center;gap:3px}
+.practice-page-nav{justify-content:center;background:white;border-bottom:1px solid #c6d1df;padding:3px 8px;gap:6px}
+.practice-page-nav svg{width:18px;height:18px}
+/* Keep page navigation alongside the marker controls when both are present. */
+.practice-paper:has(> .practice-marker-tools):has(> .practice-page-nav):not(:has(> .practice-text)){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto
+}
+.practice-paper:has(> .practice-marker-tools):has(> .practice-page-nav):not(:has(> .practice-text)) > .practice-tools{
+  grid-area:1 / 1 / 2 / 3
+}
+.practice-paper:has(> .practice-marker-tools):has(> .practice-page-nav):not(:has(> .practice-text)) > .practice-marker-tools{
+  grid-area:2 / 1 / 3 / 2
+}
+.practice-paper:has(> .practice-marker-tools):has(> .practice-page-nav):not(:has(> .practice-text)) > .practice-page-nav{
+  grid-area:2 / 2 / 3 / 3
+}
+.practice-paper:has(> .practice-marker-tools):has(> .practice-page-nav):not(:has(> .practice-text)) > .pdf-pages{
+  grid-area:3 / 1 / 4 / 3
+}
+.practice-paper:has(> .practice-marker-tools):has(> .practice-page-nav):not(:has(> .practice-text)) > .practice-source{
+  grid-area:4 / 1 / 5 / 3
+}
+.practice-paper .pdf-pages{position:relative;overflow-anchor:none;padding:10px 0;min-height:0;flex:1}
+.practice-paper .pdf-stacked .sheet+.sheet{margin-top:16px}
+.practice-paper .sheet{position:relative;min-height:1px;overflow:hidden}
+.practice-paper .sheet>div{position:absolute;inset:0}
+.practice-paper .sheet canvas{display:block;width:100%;height:100%}
+.practice-paper .sheet>p{font-size:13px}
+.practice-source{display:flex;justify-content:flex-end;background:white;padding:3px 9px;border-top:1px solid #d2dbe6}
+.practice-source :is(button,a){display:flex;align-items:center;gap:5px;color:var(--blue);font-size:12px}
+.practice-source svg{width:13px;height:13px}
+.practice-text-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.practice-text{background:white;margin:10px;padding:1.4em 1.7em;line-height:1.8;color:#242d37;overflow-wrap:anywhere}
+.practice-text h2{border-bottom:1px solid #c6d1df;padding-bottom:.5em;font-size:1.1em}
+.practice-text p{white-space:pre-wrap;margin:.9em 0}
+.practice-text img{display:block;max-width:100%;height:auto;margin:1em auto}
+.practice-text ul{padding-left:1em}
+.practice-paper .practice-text{max-height:32%;overflow:auto}
+.practice-paper .practice-text-pages .practice-text{max-height:none}
+@media(max-width:800px){.practice-paper .practice-tools strong,.practice-paper .pdf-spacer{display:none}
+  .practice-paper .practice-tools{justify-content:center;row-gap:2px}}
+@media(max-width:540px){
+  .practice-paper .practice-tools{gap:3px;padding:3px 4px;min-height:32px}
+  .practice-paper .pdf-mode{padding:2px;gap:1px}
+  .practice-paper .pdf-mode button{padding:3px 4px;font-size:11px}
+  .practice-zoom{gap:0}
+  .practice-zoom input[type=range]{width:48px}
+  .practice-paper .practice-zoom button{padding:3px}
+  .practice-paper .practice-zoom svg{width:15px;height:15px}
+  .practice-paper .practice-zoom .pdf-size{min-width:36px}
+  .practice-marker-tools{padding:2px;font-size:11px}
+  .practice-page-nav{padding:2px 3px;gap:2px;font-size:11px}
+  .practice-page-nav button{padding:3px}
+  .practice-page-nav svg{width:14px;height:14px}
+}
