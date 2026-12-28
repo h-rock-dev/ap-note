@@ -4,7 +4,7 @@
 
 ## 要約
 
-**v1.3.0で[CBT演習](specs/cbt.md)を追加しました。** v1.2.0からは自動更新を利用できます。現在のバージョンに合わせて次の手順を選んでください。
+**v1.4.0で[通常演習](specs/study.md)の画面を更新しました。** v1.2.0からは自動更新を利用できます。現在のバージョンに合わせて次の手順を選んでください。
 
 | 現在使っているもの | 次にすること | 学習記録 |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ PCを替える場合は[バックアップの手順](../README.md#保存とバ�
 
 | バージョン・公開日（日本時間） | 主な変更 | 検証記録 |
 | --- | --- | --- |
+| [v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)　2026-12-27 | 通常演習の解答欄、字数制限の切り替え、見直し、一時メモ、マーカーと表示位置の保存 | [公開記録](changes/release-1.4.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/52081467067) |
 | [v1.3.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.3.0)　2026-12-24 | 科目A・BのCBT本番模試、練習、操作チュートリアルと結果分析 | [公開記録](changes/release-1.3.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51383449387) |
 | [v1.2.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.2.0)　2026-12-23 | 署名付き更新情報の配布、終了時の自動更新、手動確認 | [変更記録](changes/desktop-updates.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51239777624) |
 | [v1.1.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.1.0)　2026-12-23 | 専用ウィンドウ、設定からCodex CLI導入とChatGPTログイン | [Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51099424500) |
