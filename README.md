@@ -10,7 +10,7 @@
 
 ## PCで起動する
 
-**v2.0.0は未公開です。** 現在ダウンロードできる[v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)がIntel MacとLinux向けの最終版です。
+**[v2.0.0](https://github.com/h-rock-dev/ap-note/releases/tag/v2.0.0)はAppleシリコン搭載MacとWindows x64に対応しています。** Intel MacとLinux向けの最終版は[v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)です。
 
 ### 初回のインストール
 
@@ -39,7 +39,7 @@ Mac版はDeveloper IDによる署名・公証を行っていません。Windows�
 
 ### アプリを更新する
 
-**v1系からv2系へは手動で更新します。** v2.0.0の公開後は、旧版で「更新を確認」を押すと検証エラーになる場合があります。次の手順で移行してください。
+**v1系からv2系へは手動で更新します。** 旧版で「更新を確認」を押すと検証エラーになる場合があります。次の手順で移行してください。
 
 1. 旧版の「設定」→「バックアップ」でZIPを保存し、アプリを終了します。
 2. 上の表でPCに合うインストーラーを選び、v2系をインストールします。

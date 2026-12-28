@@ -4,7 +4,7 @@
 
 ## 要約
 
-公開版は[v1.4.0](changes/release-1.4.0.md)です。[v2.0.0](changes/platforms-2.0.0.md)は未公開です。公開後は以下の手順で移行できます。
+最新版の[v2.0.0](changes/platforms-2.0.0.md)はAppleシリコン搭載MacとWindows x64に対応しています。v1系からは手動で移行してください。
 
 | 現在使っているもの | 次にすること | 学習記録 |
 | --- | --- | --- |
@@ -12,12 +12,13 @@
 | v1.1.0〜v1.4.0 | ZIPを書き出し、アプリを閉じてv2系を手動で導入 | 同じPC・利用者で記録を確認。PCを替える場合は[ZIPから復元](../README.md#保存とバックアップ) |
 | v2.0.0以降 | 初期設定では終了時に更新。手動で確認する場合は「設定」→「表示・演習」→「アプリの更新」 | アプリの入れ替え対象に学習記録を含めない |
 
-Intel MacとLinux向けの配布はv1.4.0で終了します。
+Intel MacとLinux向けの配布はv1.4.0で終了しました。
 
 ## 公開履歴
 
 | バージョン・公開日（日本時間） | 主な変更 | 検証記録 |
 | --- | --- | --- |
+| [v2.0.0](https://github.com/h-rock-dev/ap-note/releases/tag/v2.0.0)　2026-12-28 | 対応環境をAppleシリコン搭載MacとWindows x64に限定。自動更新の検証方法を変更 | [公開記録](changes/platforms-2.0.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/52262466967) |
 | [v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)　2026-12-27 | 通常演習の解答欄、字数制限の切り替え、見直し、一時メモ、マーカーと表示位置の保存 | [公開記録](changes/release-1.4.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/52081467067) |
 | [v1.3.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.3.0)　2026-12-24 | 科目A・BのCBT本番模試、練習、操作チュートリアルと結果分析 | [公開記録](changes/release-1.3.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51383449387) |
 | [v1.2.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.2.0)　2026-12-23 | 署名付き更新情報の配布、終了時の自動更新、手動確認 | [変更記録](changes/desktop-updates.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/51239777624) |
