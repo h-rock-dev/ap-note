@@ -1,3 +1,4 @@
+import {targets} from '../../server/platform.mjs'
 import {createHash, verify} from 'node:crypto'
 import {createReadStream,createWriteStream,readFileSync} from 'node:fs'
 import {lstat,rename,rm,writeFile} from 'node:fs/promises'
@@ -10,13 +11,8 @@ export const manifestName='AP-Note-Update.json'
 const releases='https://github.com/'+project+'/releases/'
 const key=readFileSync(new URL('update-public.pem',import.meta.url))
 const invalid='更新ファイルを検証できませんでした。'
-export const assets={
-  'darwin-arm64':'AP-Note-macOS-arm64.dmg',
-  'darwin-x64':'AP-Note-macOS-x86_64.dmg',
-  'win32-x64':'AP-Note-Windows-x64.exe',
-  'linux-x64-deb':'AP-Note-Linux-amd64.deb',
-  'linux-x64-rpm':'AP-Note-Linux-x86_64.rpm',
-}
+export const format=2
+export const installers=Object.values(targets).map(target=>target.installer)
 
 export function isVersion(value){
   return typeof value==='string'&&/^(?:0|[1-9]\d{0,7})(?:\.(?:0|[1-9]\d{0,7})){2}$/.test(value)
@@ -31,16 +27,14 @@ export function newer(next,current){
 
 // Check the pinned public key before trusting *any* metadata. File names and
 // release URLs are chosen by this app, never by the renderer or the manifest.
-export function verifyManifest(document,publicKey=key){
+export function verifyManifest(document,name,publicKey=key){
   const {release,signature}=document??{}
   if(!release||typeof signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(signature)||
      !verify(null,Buffer.from(JSON.stringify(release)),publicKey,Buffer.from(signature,'base64'))||
-     release.project!==project||release.format!==1||!isVersion(release.version))throw Error(invalid)
-  for(const name of Object.values(assets)){
-    const item=release.assets?.[name]
-    if(!Number.isSafeInteger(item?.bytes)||item.bytes<=0||item.bytes>1024**3||
-      typeof item.sha256!=='string'||!/^[0-9a-f]{64}$/.test(item.sha256))throw Error(invalid)
-  }
+     release.project!==project||release.format!==format||!isVersion(release.version))throw Error(invalid)
+  const item=release.assets?.[name]
+  if(!installers.includes(name)||!Number.isSafeInteger(item?.bytes)||item.bytes<=0||item.bytes>1024**3||
+     typeof item.sha256!=='string'||!/^[0-9a-f]{64}$/.test(item.sha256))throw Error(invalid)
   return release
 }
 
@@ -84,8 +78,7 @@ export async function checkFile(file,expected){
 }
 
 export async function downloadUpdate({directory,document,name,signal,progress,fetcher=fetch,publicKey=key}){
-  const release=verifyManifest(document,publicKey)
-  if(!Object.values(assets).includes(name))throw Error(invalid)
+  const release=verifyManifest(document,name,publicKey)
   const expected=release.assets[name]
   const file=join(directory,name)
   const part=file+'.part'

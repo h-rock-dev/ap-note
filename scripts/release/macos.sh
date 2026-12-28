@@ -2,9 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
+[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]]
 mkdir -p release/out
 ln -s /Applications release/gui/Applications
-image="release/out/AP-Note-macOS-$(uname -m).dmg"
+installer="$(node server/platform.mjs)"
+image="release/out/$installer"
 hdiutil create -volname "AP 演習ノート" -srcfolder release/gui -format UDZO -fs HFS+ "$image"
 hdiutil verify "$image"
 

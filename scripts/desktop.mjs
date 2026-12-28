@@ -1,4 +1,4 @@
-// Windows and Linux launchers own this process through a pipe. No shell, PID
+// Desktop launchers own this process through a pipe. No shell, PID
 // lookup or process-tree termination is needed, even when two windows open.
 import {spawn} from 'node:child_process'
 import {createServer} from 'node:http'
@@ -95,7 +95,7 @@ async function main(){
   const {signal}=controller
   let instance
   try{
-    const port=packaged?Number(new URL((await import('../gui/links.mjs')).origin).port):5173
+    const port=packaged?Number(new URL((await import('./gui/links.mjs')).origin).port):5173
     instance=await startDesktop({signal,port})
     if(signal.aborted)return
     console.log(instance.reused?'AP_NOTE_REUSED':'AP_NOTE_READY')

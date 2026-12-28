@@ -6,12 +6,13 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import assert from 'node:assert/strict'
 
+if(process.platform!=='win32')throw Error('Run the shortcut test on Windows.')
 const run=promisify(execFile)
 const out=resolve('test-results')
 await mkdir(out,{recursive:true})
 const root=await mkdtemp(join(out,'AP 起動テスト '))
 const env={...process.env,AP_NOTE_LAUNCHER_NO_BROWSER:'1',AP_NOTE_LAUNCHER_QUIT_AFTER_READY:'1',
-  AP_NOTE_PROGRAMS_DIR:join(root,'Programs'),XDG_DATA_HOME:join(root,'xdg')}
+  AP_NOTE_PROGRAMS_DIR:join(root,'Programs')}
 const opts={cwd:root,env,timeout:45000}
 const url='http://127.0.0.1:5173/'
 const listening=()=>fetch(url,{signal:AbortSignal.timeout(2000)}).then(()=>true,()=>false)
@@ -34,29 +35,18 @@ try{
     const result=await run(process.execPath,['scripts/install-launcher.mjs'],opts)
     console.log(result.stdout.trim())
   }
-  if(process.platform==='win32'){
-    // Let Windows resolve the registered .lnk, including its Unicode paths.
-    await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',[
-      "$ErrorActionPreference = 'Stop'",
-      "$file = Get-ChildItem -LiteralPath $env:AP_NOTE_PROGRAMS_DIR -Filter '*.lnk' | Select-Object -First 1",
-      '$info = New-Object System.Diagnostics.ProcessStartInfo',
-      '$info.UseShellExecute = $true',
-      '$info.FileName = $file.FullName',
-      '$process = [System.Diagnostics.Process]::Start($info)',
-      'if ($null -eq $process) { throw "Shortcut did not start the launcher" }',
-      'if (-not $process.WaitForExit(30000)) { throw "Launcher timeout" }',
-      'exit $process.ExitCode',
-    ].join('\n')],opts)
-  }else{
-    const entry=join(env.XDG_DATA_HOME,'applications','ap-note.desktop')
-    await run('desktop-file-validate',[entry],opts)
-    // Wait for the actual Tk window to finish, including its Node child.
-    await run('python3',['-c',[
-      'import shlex, subprocess, sys',
-      'line = next(s for s in open(sys.argv[1], encoding="utf-8") if s.startswith("Exec="))',
-      'subprocess.run(shlex.split(line[5:]), check=True, timeout=30)',
-    ].join('\n'),entry],opts)
-  }
+  // Let Windows resolve the registered .lnk, including its Unicode paths.
+  await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',[
+    "$ErrorActionPreference = 'Stop'",
+    "$file = Get-ChildItem -LiteralPath $env:AP_NOTE_PROGRAMS_DIR -Filter '*.lnk' | Select-Object -First 1",
+    '$info = New-Object System.Diagnostics.ProcessStartInfo',
+    '$info.UseShellExecute = $true',
+    '$info.FileName = $file.FullName',
+    '$process = [System.Diagnostics.Process]::Start($info)',
+    'if ($null -eq $process) { throw "Shortcut did not start the launcher" }',
+    'if (-not $process.WaitForExit(30000)) { throw "Launcher timeout" }',
+    'exit $process.ExitCode',
+  ].join('\n')],opts)
   assert.equal(await listening(),false,'Launcher did not release its server')
   console.log('Launcher installed twice, GUI started and stopped, port released.')
 }finally{

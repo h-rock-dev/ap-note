@@ -131,11 +131,11 @@ async function start(){
   ]))
   main=new BrowserWindow({width:1340,height:880,minWidth:860,minHeight:600,show:false,
     title:'AP 演習ノート',backgroundColor:'#f5f7fb',autoHideMenuBar:true,
-    webPreferences:{...webPreferences,preload:join(root,'gui','preload.cjs')},
-    icon:join(root,'gui','ap-note.png')})
+    webPreferences:{...webPreferences,preload:join(root,'scripts','gui','preload.cjs')},
+    icon:join(root,'scripts','gui','ap-note.png')})
   main.on('closed',()=>shutdown())
   main.webContents.on('render-process-gone',()=>failed('演習画面の処理が停止しました。'))
-  await main.loadFile(join(root,'gui','startup.html'))
+  await main.loadFile(join(root,'scripts','gui','startup.html'))
   if(quitting)return
   main.show()
   const exe=join(root,process.platform==='win32'?'node.exe':'node')

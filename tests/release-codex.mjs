@@ -9,7 +9,7 @@ const home=await mkdtemp(join(tmpdir(),'ap-note-cli-'))
 try{
   Object.assign(process.env,{
     HOME:home,USERPROFILE:home,APPDATA:join(home,'Roaming'),LOCALAPPDATA:join(home,'Local'),
-    XDG_DATA_HOME:join(home,'data'),CODEX_HOME:join(home,'.codex'),
+    CODEX_HOME:join(home,'.codex'),
   })
   await mkdir(process.env.CODEX_HOME,{mode:0o700})
   const {managedCodexPath,selectCodexDistribution}=await import('../release/stage/server/codex-install.mjs')

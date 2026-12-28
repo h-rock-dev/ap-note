@@ -1,6 +1,8 @@
 $ErrorActionPreference = "Stop"
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
-$installer = Join-Path $projectRoot "release\out\AP-Note-Windows-x64.exe"
+$filename = & node (Join-Path $projectRoot "server\platform.mjs")
+if ($LASTEXITCODE -ne 0 -or $filename -notlike "*.exe") { throw "Unsupported installer target" }
+$installer = Join-Path $projectRoot "release\out\$filename"
 $testRoot = Join-Path $projectRoot "release\test-results"
 $installDirectory = Join-Path $testRoot "AP 演習 ノート"
 $shortcutDirectory = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\AP 演習ノート"

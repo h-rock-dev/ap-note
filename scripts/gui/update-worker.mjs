@@ -6,7 +6,7 @@ import {constants,copyFile,readFile,rm,stat,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {checkFile,manifestName,newer,verifyManifest} from './update-feed.mjs'
-import {platformAsset} from './updates.mjs'
+import {desktopTarget} from '../../server/platform.mjs'
 
 const win=process.platform==='win32'
 const runtime=win?'update-runtime.exe':'update-runtime'
@@ -25,14 +25,12 @@ export async function isApplying(directory){
 }
 
 export async function launchUpdate({directory,root,version,restart}){
-  const node=process.platform==='linux'?join(root,'node'):join(directory,runtime)
-  if(process.platform!=='linux'){
-    await copyFile(join(root,win?'node.exe':'node'),node,constants.COPYFILE_EXCL|constants.COPYFILE_FICLONE)
-  }
+  const node=join(directory,runtime)
+  await copyFile(join(root,win?'node.exe':'node'),node,constants.COPYFILE_EXCL|constants.COPYFILE_FICLONE)
   const env={...process.env}
   delete env.NODE_PATH
   delete env.NODE_OPTIONS
-  const child=spawn(node,[join(root,'gui','update-worker.mjs'),String(process.pid),
+  const child=spawn(node,[join(root,'scripts','gui','update-worker.mjs'),String(process.pid),
     process.execPath,version,restart?'restart':'quit'],{
     env,cwd:directory,windowsHide:true,detached:true,stdio:'ignore',shell:false,
   })
@@ -43,13 +41,12 @@ export async function launchUpdate({directory,root,version,restart}){
 
 export async function applyDownloaded({directory,executable,current}){
   const document=JSON.parse(await readFile(join(directory,manifestName),'utf8'))
-  const release=verifyManifest(document)
+  const {installer:name}=desktopTarget()
+  const release=verifyManifest(document,name)
   if(!newer(release.version,current))throw Error('更新のバージョンが一致しません。')
-  const name=await platformAsset()
   const file=join(directory,name)
   await checkFile(file,release.assets[name])
-  const install=process.platform==='darwin'?(await import('./update-mac.mjs')).installMac:
-    win?(await import('./update-pc.mjs')).installWindows:(await import('./update-pc.mjs')).installLinux
+  const install=win?(await import('./update-pc.mjs')).installWindows:(await import('./update-mac.mjs')).installMac
   await install({file,executable,version:release.version})
   await rm(file,{force:true}).catch(()=>{})
   await rm(join(directory,manifestName),{force:true}).catch(()=>{})

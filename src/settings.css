@@ -15,7 +15,7 @@
 .ap-update-heading [role=switch][aria-checked=true] span { background:var(--blue); }
 .ap-update-heading [role=switch][aria-checked=true] span::after { transform:translateX(20px); }
 .ap-update-heading [role=switch]:disabled { opacity:.6; cursor:wait; }
-.ap-update-hint,.ap-update-checked,.ap-update-linux-hint { color:var(--sub); font-size:13px; line-height:1.7; }
+.ap-update-hint,.ap-update-checked { color:var(--sub); font-size:13px; line-height:1.7; }
 .ap-update-hint { margin-top:10px !important; }
 .ap-update-status { display:flex; align-items:center; gap:8px; margin-top:12px !important; color:var(--sub); font-size:14px; }
 .ap-update-status.ready { color:var(--blue); font-weight:600; }
@@ -25,7 +25,6 @@
 .ap-update-actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:12px; }
 .ap-update-actions .btn { min-height:38px; }
 .ap-update-save-hint { color:var(--sub); font-size:13px; }
-.ap-update-linux-hint { margin-top:10px !important; }
 .ap-update-spin { animation:ap-codex-spin 1.15s linear infinite; color:var(--blue); }
 .ap-settings h2, .ap-settings h3 { color: var(--nav); font-weight: 700; font-size: 17px; line-height: 26px; margin: 0; }
 .ap-settings :is(.ap-transfer-main, .ap-preferences) { padding: 0; min-width: 0; }

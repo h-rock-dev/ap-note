@@ -1,9 +1,11 @@
+import {desktopTarget} from '../../server/platform.mjs'
 import {execFileSync} from 'node:child_process'
 import {readdir,rename,rm} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {packager} from '@electron/packager'
 import manifest from '../../package.json' with {type:'json'}
 
+const {canvas}=desktopTarget()
 const mac=process.platform==='darwin'
 const name='AP 演習ノート'
 if(mac){
@@ -32,7 +34,7 @@ if(mac){
   const settings=JSON.parse(execFileSync('plutil',['-convert','json','-o','-',plist]))
   console.log('macOS minimum:',settings.LSMinimumSystemVersion)
   // Preserve the node runtime's signature. Sign the resized app and each helper.
-  const native=resolve(app,'Contents/Resources/app/node_modules/@napi-rs/canvas-darwin-'+process.arch)
+  const native=resolve(app,'Contents/Resources/app/node_modules/@napi-rs/canvas-'+canvas)
   for(const item of await readdir(native)){
     if(item.endsWith('.node'))execFileSync('codesign',['--force','--sign','-',resolve(native,item)])
   }

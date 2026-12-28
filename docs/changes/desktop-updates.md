@@ -30,7 +30,7 @@
 | 設定のオフと手動確認が機能する | Macで公開版とテスト用プロファイルを使用 | 公開済みの更新情報を取得し、手動確認と再起動後の設定保持を確認 |
 | Macのアプリが入れ替わる | [テスト用旧アプリからDMGを適用](../../tests/update-mac.mjs) | AppleシリコンとIntelのCIで検証 |
 | Windowsでインストーラーが動作する | [サイレントインストール](../../tests/update-pc-windows-smoke.mjs) | 同じ版を再導入して版番号を確認。異なる正式版間の更新は未確認 |
-| Linuxで形式を判別して適用できる | [DEB・RPMでの確認](../../tests/update-pc-linux-smoke.mjs) | パッケージと認証コマンドを確認。利用者による管理者認証は未実施 |
+| Linuxで形式を判別して適用できる | [DEB・RPMでの確認](https://github.com/h-rock-dev/ap-note/blob/v1.2.0/tests/update-pc-linux-smoke.mjs) | パッケージと認証コマンドを確認。利用者による管理者認証は未実施 |
 
 **v1.2.0公開後の確認**　AppleシリコンのMacで、v1.2.0に同梱した更新処理による正式版の受信と適用を確認しました。更新後に途中答案を再開した方法と未確認の範囲は[v1.3.0の公開記録](release-1.3.0.md)を参照してください。
 

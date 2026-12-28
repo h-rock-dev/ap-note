@@ -22,8 +22,15 @@ assert.equal((await readdir(stage,{recursive:true})).some(file=>file.endsWith('.
 const node=join(stage,process.platform==='win32'?'node.exe':'node')
 execFileSync(node,['--input-type=module','-e',String.raw`
   import {startDesktop} from './scripts/desktop.mjs'
+  import {createUpdates} from './scripts/gui/updates.mjs'
+  import {applyDownloaded} from './scripts/gui/update-worker.mjs'
+  import {desktopTarget} from './server/platform.mjs'
+  import {installers} from './scripts/gui/update-feed.mjs'
   import {createCanvas} from '@napi-rs/canvas'
   import assert from 'node:assert/strict'
+  assert.ok(installers.includes(desktopTarget().installer))
+  assert.equal(typeof createUpdates,'function')
+  assert.equal(typeof applyDownloaded,'function')
   assert.ok(createCanvas(2,2).toBuffer('image/png').length>0)
   const instance=await startDesktop({port:0,signal:AbortSignal.timeout(30000)})
   try{

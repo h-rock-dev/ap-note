@@ -11,7 +11,6 @@ export type UpdateState={
   progress?:number
   error?:string
   checkedAt?:number
-  linux:boolean
 }
 
 declare global {
@@ -127,6 +126,5 @@ export default function AppUpdates(){
       </button>
       {status==='ready'&&<span className="ap-update-save-hint">演習内容を保存してから再起動してください。</span>}
     </div>
-    {state?.linux&&<p className="ap-update-linux-hint">Linux版では更新の適用時にシステム認証が表示されることがあります。</p>}
   </section>
 }

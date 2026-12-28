@@ -2,7 +2,9 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 $gui = Join-Path $root "release\gui"
 $out = Join-Path $root "release\out"
-$installer = Join-Path $out "AP-Note-Windows-x64.exe"
+$filename = & node (Join-Path $root "server\platform.mjs")
+if ($LASTEXITCODE -ne 0 -or $filename -notlike "*.exe") { throw "Unsupported installer target" }
+$installer = Join-Path $out "$filename"
 $manifestPath = Join-Path $gui "resources\app\package.json"
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
     throw "Electron application is missing: $manifestPath"

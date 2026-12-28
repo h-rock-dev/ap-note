@@ -1,3 +1,4 @@
+import {desktopTarget} from './platform.mjs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -24,9 +25,9 @@ export function authorizationUrl(value){
 }
 
 async function openBrowser(url){
+  desktopTarget()
   const [exe,...args]=process.platform==='darwin'?['/usr/bin/open',url]:
-    process.platform==='win32'?[join(process.env.SystemRoot,'System32','rundll32.exe'),'url.dll,FileProtocolHandler',url]:
-    ['/usr/bin/xdg-open',url]
+    [join(process.env.SystemRoot,'System32','rundll32.exe'),'url.dll,FileProtocolHandler',url]
   const browser=spawn(exe,args,{shell:false,windowsHide:true,stdio:'ignore'})
   await once(browser,'spawn')
   browser.unref()

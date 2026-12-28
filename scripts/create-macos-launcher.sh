@@ -2,6 +2,11 @@
 
 set -eu
 
+if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
+  echo "Appleシリコン搭載Macで実行してください。" >&2
+  exit 1
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd -P)"
 PARENT_DIR="$(dirname "$PROJECT_DIR")"
@@ -17,7 +22,7 @@ trap cleanup EXIT INT TERM HUP
 
 /bin/mkdir -p "$TEMP_APP/Contents/MacOS" "$TEMP_APP/Contents/Resources"
 
-/usr/bin/swiftc -parse-as-library -O -target "$(uname -m)-apple-macosx13.5" -module-cache-path "$TEMP_DIR/swift-cache" -framework AppKit -framework SwiftUI \
+/usr/bin/swiftc -parse-as-library -O -target "arm64-apple-macosx13.5" -module-cache-path "$TEMP_DIR/swift-cache" -framework AppKit -framework SwiftUI \
   "$SCRIPT_DIR/launcher-app.swift" \
   -o "$TEMP_APP/Contents/MacOS/APNoteLauncher"
 

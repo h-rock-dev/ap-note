@@ -34,10 +34,10 @@ const fileReply=(bytes,url='')=>({
 test('Pinned Codex release selects only supported OS/architecture assets',()=>{
   assert.equal(selectCodexDistribution('darwin','arm64').tag,'rust-v0.179.0')
   assert.equal(selectCodexDistribution('darwin','arm64').sha256,'284f2bc9c57035c21502ccbec64ffee0f3b10f869f84c639b2cfaf636c9bfb60')
-  assert.equal(selectCodexDistribution('darwin','x64').name,'codex-x86_64-apple-darwin.tar.gz')
   assert.equal(selectCodexDistribution('win32','x64').entry,'codex-x86_64-pc-windows-msvc.exe')
-  assert.equal(selectCodexDistribution('linux','x64').entry,'codex-x86_64-unknown-linux-musl')
-  assert.throws(()=>selectCodexDistribution('win32','arm64'),/ありません/)
+  for(const [platform,arch] of [['darwin','x64'],['linux','x64'],['win32','arm64']]){
+    assert.throws(()=>selectCodexDistribution(platform,arch),/Appleシリコン/)
+  }
   const binary=process.platform==='win32'?'codex.exe':'codex'
   assert.ok(managedCodexPath().endsWith(join('ap-note','codex-cli','rust-v0.179.0',binary)))
 })
@@ -70,12 +70,12 @@ test('Install verifies official URL, exact size and pinned SHA before exposing t
   }finally{await rm(root,{recursive:true,force:true})}
 })
 
-test('Windows and Linux installers preserve their platform filenames and verify executable headers',async()=>{
+test('Windows and macOS installers preserve their platform filenames and verify executable headers',async()=>{
   const root=await mkdtemp(join(tmpdir(),'AP Codex platform '))
   try{
     const cases=[
       ['win32','x64',Buffer.from('MZ fixture'),'codex.exe'],
-      ['linux','x64',Buffer.from([0x7f,0x45,0x4c,0x46,0,0,0,0]),'codex'],
+      ['darwin','arm64',Buffer.from([0xcf,0xfa,0xed,0xfe,0x0c,0,0,1]),'codex'],
     ]
     for(const [platform,arch,payload,filename] of cases){
       const dist=selectCodexDistribution(platform,arch)

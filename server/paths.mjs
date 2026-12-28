@@ -1,5 +1,5 @@
 import {homedir} from 'node:os'
-import {isAbsolute,join,sep} from 'node:path'
+import {join,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import manifest from '../package.json' with {type:'json'}
 
@@ -8,8 +8,7 @@ import manifest from '../package.json' with {type:'json'}
 export function userDataDirectory(platform,env,home){
   if(platform==='darwin')return join(home,'Library','Application Support','ap-note','data')
   if(platform==='win32')return join(env.LOCALAPPDATA||join(home,'AppData','Local'),'ap-note','data')
-  const base=env.XDG_DATA_HOME
-  return join(base&&isAbsolute(base)?base:join(home,'.local','share'),'ap-note','data')
+  throw new Error('このOSには対応していません。')
 }
 
 export const packaged=manifest.apNotePackaged===true

@@ -1,20 +1,14 @@
+import {desktopTarget} from '../../server/platform.mjs'
 import {mkdir,readFile,rename,rm,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import {assets,downloadUpdate,fetchManifest,newer,verifyManifest} from './update-feed.mjs'
+import {downloadUpdate,fetchManifest,newer,verifyManifest} from './update-feed.mjs'
 
 export const interval=6*60*60*1000
 export const failedMessage='前回の更新を適用できませんでした。アプリの保存場所と空き容量を確認して、もう一度お試しください。'
 
-export async function platformAsset(){
-  const format=process.platform==='linux'?'-'+await (await import('./update-pc.mjs')).linuxPackage():''
-  const name=assets[process.platform+'-'+process.arch+format]
-  if(!name)throw Error('この環境では自動更新を利用できません。')
-  return name
-}
-
 // No request, install path, or version is ever supplied by the page.
 export async function createUpdates({directory,version,notify,feed=fetchManifest,download=downloadUpdate,
-  choose=platformAsset,publicKey,verifyTarget=async()=>{
+  name=desktopTarget().installer,publicKey,verifyTarget=async()=>{
     if(process.platform==='darwin'){
       const target=await (await import('./update-mac.mjs')).preflightMac(process.execPath)
       if(!target.supported)throw Error(target.reason)
@@ -27,7 +21,7 @@ export async function createUpdates({directory,version,notify,feed=fetchManifest
   const failure=await readFile(failed,'utf8').catch(()=>'')
   if(failure)await rm(failed,{force:true})
   const previousFailure=failure===version
-  let state={version,linux:process.platform==='linux',automatic,status:previousFailure?'error':'idle',
+  let state={version,automatic,status:previousFailure?'error':'idle',
     error:previousFailure?failedMessage:undefined}
   let active,timer,closed=false
   function change(data){
@@ -44,14 +38,13 @@ export async function createUpdates({directory,version,notify,feed=fetchManifest
     try{
       const document=await feed(signal)
       signal.throwIfAborted()
-      const release=verifyManifest(document,publicKey)
+      const release=verifyManifest(document,name,publicKey)
       const latest=release.version
       const checkedAt=Date.now()
       if(!newer(latest,version)){
         change({status:'current',checkedAt})
         return
       }
-      const name=await choose()
       await verifyTarget()
       signal.throwIfAborted()
       change({status:'downloading',latest,checkedAt,progress:0})

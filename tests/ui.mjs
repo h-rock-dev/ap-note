@@ -298,7 +298,7 @@ try{
 
   const updatePage=await browser.newPage({viewport:{width:1280,height:820},locale:'ja-JP'})
   await updatePage.addInitScript(()=>{
-    let value={version:'1.1.0',automatic:true,status:'current',checkedAt:Date.now(),linux:true}
+    let value={version:'2.0.0',automatic:true,status:'current',checkedAt:Date.now()}
     let fail=true
     const listeners=new Set()
     const copy=()=>({...value})
@@ -316,7 +316,7 @@ try{
             fail=false
             publish({...value,status:'error',error:'接続を確認できません。'})
           }else{
-            publish({...value,status:'ready',latest:'1.2.0',progress:100})
+            publish({...value,status:'ready',latest:'2.1.0',progress:100})
           }
         },50)
         return copy()
@@ -338,8 +338,7 @@ try{
   await updatePage.getByRole('button',{name:'更新を確認',exact:true}).click()
   await updatePage.getByRole('alert').getByText('接続を確認できません。').waitFor()
   await updatePage.getByRole('button',{name:'もう一度確認',exact:true}).click()
-  await updatePage.getByText('バージョン 1.2.0 を適用できます。',{exact:true}).waitFor()
-  await updatePage.getByText(/Linux版では更新の適用時にシステム認証/).waitFor()
+  await updatePage.getByText('バージョン 2.1.0 を適用できます。',{exact:true}).waitFor()
   updatePage.once('dialog',dialog=>dialog.dismiss())
   await updatePage.getByRole('button',{name:'更新して再起動',exact:true}).click()
   assert.equal(await updatePage.evaluate(()=>window.__updateRestarts||0),0)

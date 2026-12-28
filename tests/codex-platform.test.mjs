@@ -40,22 +40,21 @@ test('Windows Codex environment retains account, temp and OS paths while excludi
   assert.ok(!JSON.stringify(env).includes('proxy.invalid'))
 })
 
-test('Linux and macOS use the executable in PATH or common per-user npm locations',()=>{
+test('macOS uses the executable in PATH or common per-user npm locations',()=>{
   const home='/home/受験者'
   const script=home+'/.npm-global/bin/codex'
-  for(const os of ['linux','darwin']){
-    assert.deepEqual(resolveCodex({HOME:home,PATH:'/empty'},os,'/usr/bin/node',file=>file===script),
-      {command:script,args:[]})
-    const candidates=['./codex','/opt/bin/codex',script]
-    assert.equal(resolveCodex({PATH:'.:/opt/bin',HOME:home},os,'/usr/bin/node',file=>candidates.includes(file)).command,'/opt/bin/codex')
-  }
+  const os='darwin'
+  assert.deepEqual(resolveCodex({HOME:home,PATH:'/empty'},os,'/usr/bin/node',file=>file===script),
+    {command:script,args:[]})
+  const candidates=['./codex','/opt/bin/codex',script]
+  assert.equal(resolveCodex({PATH:'.:/opt/bin',HOME:home},os,'/usr/bin/node',file=>candidates.includes(file)).command,'/opt/bin/codex')
 })
 
 test('Missing Codex fails only when an AI command needs it',()=>{
   const env={PATH:'/does/not/exist',HOME:'/no-user'}
-  assert.throws(()=>resolveCodex(env,'linux','/missing/node',()=>false),/Codex CLI が見つかりません/)
-  assert.equal(cliEnv(env,'linux').HOME,'/no-user')
-  assert.deepEqual(cliEnv({PATH:'/bin',HOME:'/home',TMPDIR:'/tmp',LANG:'ja_JP.UTF-8',OPENAI_API_KEY:'secret'},'linux'),{
+  assert.throws(()=>resolveCodex(env,'darwin','/missing/node',()=>false),/Codex CLI が見つかりません/)
+  assert.equal(cliEnv(env,'darwin').HOME,'/no-user')
+  assert.deepEqual(cliEnv({PATH:'/bin',HOME:'/home',TMPDIR:'/tmp',LANG:'ja_JP.UTF-8',OPENAI_API_KEY:'secret'},'darwin'),{
     PATH:'/bin',HOME:'/home',TMPDIR:'/tmp',LANG:'ja_JP.UTF-8'
   })
 })

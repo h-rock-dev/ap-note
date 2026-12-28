@@ -18,7 +18,7 @@
 
 - Node.js 24以降
 - npm
-- Windows、macOS、Linuxのいずれか
+- Windows x64またはAppleシリコン搭載Mac（Node.jsも同じCPU向けのものを使用）
 
 [フォークを作成](https://github.com/h-rock-dev/ap-note/fork)して、次の `YOUR-NAME` をご自身のGitHubユーザー名に置き換えてください。
 

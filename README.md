@@ -10,6 +10,8 @@
 
 ## PCで起動する
 
+**v2.0.0は未公開です。** 現在ダウンロードできる[v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)がIntel MacとLinux向けの最終版です。
+
 ### 初回のインストール
 
 次の表からPCに合ったインストーラーを1つダウンロードします。Node.jsは同梱されています。インストールから通常の演習まで、コマンド入力やログインは不要です。
@@ -17,12 +19,9 @@
 | お使いのPC | ダウンロード | インストールと起動 |
 | --- | --- | --- |
 | Mac（Appleシリコン） | [Mac用 DMG](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-macOS-arm64.dmg) | DMGを開き、アプリを「Applications」にドラッグして開きます。 |
-| Mac（Intel） | [Intel Mac用 DMG](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-macOS-x86_64.dmg) | DMGを開き、アプリを「Applications」にドラッグして開きます。 |
 | Windows 10 / 11（x64） | [Windows用 EXE](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-Windows-x64.exe) | ダブルクリックしてインストールし、スタートメニューから開きます。 |
-| Ubuntu 22.04以降・Debian 12以降（amd64） | [Linux用 DEB](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-Linux-amd64.deb) | ソフトウェアのインストール用アプリで開き、導入後はアプリ一覧から開きます。 |
-| Fedora（x86_64） | [Linux用 RPM](https://github.com/h-rock-dev/ap-note/releases/latest/download/AP-Note-Linux-x86_64.rpm) | 「ソフトウェア」で開いてインストールし、アプリ一覧から開きます。 |
 
-MacはmacOS 13.5以降に対応します。Appleメニューの「このMacについて」で「チップ」がApple MシリーズならAppleシリコン版を選びます。LinuxではGUIと認証に必要なライブラリをパッケージの依存関係として取得します。
+Mac版はAppleシリコン搭載のmacOS 13.5以降に対応します。Appleメニューの「このMacについて」で「チップ」を確認してください。
 
 Mac版はDeveloper IDによる署名・公証を行っていません。Windows版も発行元の署名がないため、初回に警告が出る場合があります。入手元とファイルを確認し、信頼できる場合のみ開いてください。[Appleの案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)と[配布ページのチェックサム](https://github.com/h-rock-dev/ap-note/releases/latest/download/SHA256SUMS.txt)を参照できます。
 
@@ -40,18 +39,22 @@ Mac版はDeveloper IDによる署名・公証を行っていません。Windows�
 
 ### アプリを更新する
 
-**v1.1.0以前の方は、初回だけ** アプリを終了して上の表から最新版をインストールしてください。v1.1.0からは同じユーザーで学習記録とPDFを引き継げます。v1.0.0からの記録の移行には上記のZIPが必要です。
+**v1系からv2系へは手動で更新します。** v2.0.0の公開後は、旧版で「更新を確認」を押すと検証エラーになる場合があります。次の手順で移行してください。
 
-v1.2.0以降の配布版は、起動時と起動中の6時間ごとにGitHub Releasesの最新の正式版を確認します。新しい版があればバックグラウンドでダウンロードします。準備が終わると、演習画面を離れたときに画面上部にお知らせが出ます。アプリを閉じると更新を適用し、次回から新版が開きます。演習中に強制再起動はしません。
+1. 旧版の「設定」→「バックアップ」でZIPを保存し、アプリを終了します。
+2. 上の表でPCに合うインストーラーを選び、v2系をインストールします。
+3. 学習記録を確認します。PCを替えた場合や記録が表示されない場合は「設定」→「データ復元」でZIPを読み込みます。復元先の記録は置き換わります。
+
+v2.0.0以降の配布版は起動時と起動中の6時間ごとにGitHub Releasesの最新の正式版を確認します。新しい版があればバックグラウンドでダウンロードします。準備が終わると、演習画面を離れたときに画面上部にお知らせが出ます。アプリを閉じると更新を適用し、次回から新版が開きます。演習中に強制再起動はしません。
 
 - **「設定」→「表示・演習」→「アプリの更新」** で現在のバージョンを確認できます。すぐに適用するには演習を保存して「更新して再起動」を押します。
 - 自動更新は初期設定でオンです。オフにすると、自動確認と終了時の自動適用が止まります。「更新を確認」から手動でダウンロードと適用ができます。設定はこのPCに保存されます。
-- Macは「アプリケーション」または自分の「Applications」フォルダーに入れてください。Windowsはインストール先を自動で確認します。Linuxではシステムの認証画面が表示されます。
+- Macは「アプリケーション」または自分の「Applications」フォルダーに入れてください。Windowsはインストール先を自動で確認します。
 - 更新にはネット接続が必要です。更新情報の電子署名とインストーラーのサイズ・SHA-256を確認できない場合は適用しません。接続や空き容量を確認して再試行するか、上の表からインストールしてください。
 
 ### アプリを削除する
 
-Macでは「アプリケーション」からゴミ箱に移し、Windows・LinuxではOSのアプリ管理画面からアンインストールします。
+Macでは「アプリケーション」からゴミ箱に移し、WindowsではOSのアプリ管理画面からアンインストールします。
 
 削除やPCの移行前に[バックアップ](#保存とバックアップ)を取ってください。配布版で取得した公式PDFや自動追加した問題は以下の場所に残り、再インストール時に再利用できます。ソースコードから配布版へ初めて移行するときは、PDFを改めてダウンロードします。
 
@@ -59,7 +62,6 @@ Macでは「アプリケーション」からゴミ箱に移し、Windows・Linu
 | --- | --- |
 | Mac | `~/Library/Application Support/ap-note/data/` |
 | Windows | `%LOCALAPPDATA%\ap-note\data\` |
-| Linux | `~/.local/share/ap-note/data/`（`XDG_DATA_HOME` を指定した場合はその下の `ap-note/data/`） |
 
 ## CBTの試験画面で練習する
 
@@ -197,9 +199,8 @@ cd ap-note
 
 | OS | 起動アプリの作成に必要なもの | 作成後の起動場所 |
 | --- | --- | --- |
-| Windows 10 / 11 | Windows 標準の .NET Framework 4.x | スタートメニューの「AP 演習ノート」 |
-| Linux デスクトップ | Python 3.10 以降と Tkinter。Ubuntu / Debian は `sudo apt install python3-tk`、Fedora は `sudo dnf install python3-tkinter` | アプリ一覧の「AP 演習ノート」 |
-| macOS 13.5 以降 | Xcode または Command Line Tools | プロジェクトの隣の「AP 演習ノート.app」 |
+| Windows 10 / 11（x64） | Windows 標準の .NET Framework 4.x | スタートメニューの「AP 演習ノート」 |
+| macOS 13.5 以降（Appleシリコン） | Xcode または Command Line Tools | プロジェクトの隣の「AP 演習ノート.app」 |
 
 プロジェクトのフォルダーで次の2行を実行します。Windows ではコマンドプロンプトを使えます。
 
@@ -208,7 +209,7 @@ npm ci
 npm run launcher
 ```
 
-ユーザーごとに起動アプリを登録します。Windows ではタスクバー、Linux ではお気に入り、macOS では Dock にピン留めすると、次回から1クリックで起動できます。プロジェクトのフォルダーは削除せず、macOS では作成したアプリと同じ場所に置いてください。
+ユーザーごとに起動アプリを登録します。Windows ではタスクバー、macOS では Dock にピン留めすると、次回から1クリックで起動できます。プロジェクトのフォルダーは削除せず、macOS では作成したアプリと同じ場所に置いてください。
 
 ### ターミナルから使う
 

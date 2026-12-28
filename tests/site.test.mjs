@@ -13,8 +13,7 @@ test('Installed data lives outside the app and respects each user’s applicatio
   const home=tmpdir(),base=join(home,'ユーザー 1')
   assert.equal(userDataDirectory('darwin',{},home),join(home,'Library','Application Support','ap-note','data'))
   assert.equal(userDataDirectory('win32',{LOCALAPPDATA:base},home),join(base,'ap-note','data'))
-  assert.equal(userDataDirectory('linux',{XDG_DATA_HOME:base},home),join(base,'ap-note','data'))
-  assert.equal(userDataDirectory('linux',{XDG_DATA_HOME:'relative'},home),join(home,'.local','share','ap-note','data'))
+  assert.throws(()=>userDataDirectory('linux',{},home),/対応していません/)
 })
 
 test('Installed site serves the built app and downloaded PDFs without exposing other files',async t=>{

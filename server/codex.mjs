@@ -1,3 +1,4 @@
+import {desktopTarget} from './platform.mjs'
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
 import {existsSync} from 'node:fs'
@@ -52,9 +53,6 @@ function candidateDirs(env, platform, nodePath, pathApi) {
     if (platform === 'darwin') {
       add('/opt/homebrew/bin')
       add('/usr/local/bin')
-    } else if (platform === 'linux') {
-      add('/usr/local/bin')
-      add('/usr/bin')
     }
   }
   if (nodePath) add(pathApi.dirname(nodePath))
@@ -65,6 +63,7 @@ function candidateDirs(env, platform, nodePath, pathApi) {
 // Run the actual package entry point with this process's known Node executable.
 export function resolveCodex(env = process.env, platform = process.platform, nodePath = process.execPath, exists = existsSync) {
   if(env===process.env&&platform===process.platform){
+    desktopTarget()
     const command=managedCodexPath()
     if(command&&exists(command))return {command,args:[]}
   }

@@ -33,7 +33,7 @@
 
 配布アプリは同梱した`source`と検証マニフェストに従い、起動時に不足しているPDFをIPAから取得します。URLのホスト、ファイル名、バイト数、SHA-256が合わない原本は追加せず、取得済みのPDFも置き換えません。ソースコードから起動する場合は原本を`public/ipa/`に置きます。
 
-配布版の追加索引、PDF、確認日時はOSごとのユーザーデータ領域に保存されます。macOSは`~/Library/Application Support/ap-note/data/`、Windowsは`%LOCALAPPDATA%\ap-note\data\`、Linuxは`$XDG_DATA_HOME/ap-note/data/`（未指定時は`~/.local/share/ap-note/data/`）です。更新でアプリが読み取り専用でもデータを残せます。
+配布版の追加索引、PDF、確認日時はOSごとのユーザーデータ領域に保存されます。macOSは`~/Library/Application Support/ap-note/data/`、Windowsは`%LOCALAPPDATA%\ap-note\data\`です。更新でアプリが読み取り専用でもデータを残せます。
 
 静的サーバーは`morning-extra.json`、`written-extra.json`、`ipa/*.pdf`など決められたパターンだけをユーザーデータから配信します。書き込み可能ディレクトリ全体はWeb公開しません。設問の出典リンクはIPA URL、問題画像は登録済みのローカルPDFです。
 

@@ -14,7 +14,7 @@
 | 公式問題冊子・索引 | 固定索引はアプリに同梱。取得したPDFと追加索引はデータ領域に保存 | [問題カタログ](catalog.md)を通じて問題IDから参照 |
 | バックアップ | 利用者が指定したZIPファイル | `study.json`、`checksums.json`、必要な自作添付ファイル |
 
-インストール版の配布データ領域はmacOSで`~/Library/Application Support/ap-note/data`、Windowsで`%LOCALAPPDATA%/ap-note/data`、Linuxで`$XDG_DATA_HOME/ap-note/data`（未設定時は`~/.local/share/ap-note/data`）です。`AP_NOTE_DATA_DIR`で上書きできます。この領域はIndexedDBの学習データ保存先ではありません。
+インストール版の配布データ領域はmacOSで`~/Library/Application Support/ap-note/data`、Windowsで`%LOCALAPPDATA%/ap-note/data`です。`AP_NOTE_DATA_DIR`で上書きできます。この領域はIndexedDBの学習データ保存先ではありません。
 
 `state`にはスキーマのバージョン（`version: 1`）、`revision`、`favorites`、`review`、`keywords`、`settings`、`lastBackup`、任意の`session`を保存します。容量が大きくなりやすい回答履歴、自作問題、削除済みの問題、四択の解説は別のキーに分けます。
 

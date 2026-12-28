@@ -1,3 +1,4 @@
+import {desktopTarget} from './platform.mjs'
 import {createHash, randomUUID} from 'node:crypto'
 import {createReadStream, createWriteStream} from 'node:fs'
 import {lstat, mkdir, open, readFile, rename, rm, link, writeFile} from 'node:fs/promises'
@@ -15,7 +16,7 @@ const maxUnpackedBytes = 600 * 1024 * 1024
 const allowedHosts = new Set(['github.com','release-assets.githubusercontent.com'])
 
 export function selectCodexDistribution(platform=process.platform,arch=process.arch) {
-  const key = platform + '-' + arch
+  const {key} = desktopTarget(platform,arch)
   const selected = distribution.assets[key]
   if (!selected) throw new Error('このOSまたはCPU向けのCodex CLIはありません。')
   return {...selected,tag:distribution.tag,version:distribution.version,key}
@@ -70,8 +71,7 @@ function tarSize(buffer) {
 
 function binaryMagic(platform,header) {
   if (platform==='win32') return header.subarray(0,2).toString('ascii')==='MZ'
-  if (platform==='linux') return header.length>=4&&header[0]===0x7f&&header.toString('ascii',1,4)==='ELF'
-  return header.length>=4&&header.toString('hex',0,4)==='cffaedfe'
+  return platform==='darwin'&&header.length>=4&&header.toString('hex',0,4)==='cffaedfe'
 }
 
 async function writeFully(file,buffer) {

@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04, macos-15, macos-15-intel]
+        os: [windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -38,11 +38,6 @@ jobs:
       - run: node tests/release-codex.mjs
       - run: npm ci --prefix scripts/release --ignore-scripts
       - run: npm run release:gui
-      - name: Install packaging tools on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y dpkg-dev rpm xvfb xauth desktop-file-utils libgtk-3-0t64 libnss3 libxss1 libasound2t64 libgbm1 xdg-utils pkexec
       - name: Install NSIS on Windows
         if: runner.os == 'Windows'
         run: choco install nsis -y --no-progress
@@ -60,31 +55,7 @@ jobs:
               pwsh -NoProfile -File scripts/release/windows/build.ps1
               pwsh -NoProfile -File scripts/release/windows/test.ps1
               ;;
-            Linux)
-              bash scripts/release/linux/build.sh
-              bash scripts/release/linux/test.sh
-              ;;
           esac
-      - name: Install and launch the RPM on Fedora
-        if: runner.os == 'Linux'
-        run: |
-          docker run --rm -v "$PWD/release:/release:ro" -v "$PWD/tests/update-pc-linux-smoke.mjs:/smoke.mjs:ro" registry.fedoraproject.org/fedora:44 bash -ec '
-            dnf install -y --setopt=install_weak_deps=False /release/out/*.rpm xorg-x11-server-Xvfb xorg-x11-xauth util-linux shadow-utils
-            test "$(stat -c %u:%g:%a /opt/ap-note/chrome-sandbox)" = 0:0:4755
-            useradd -m smoke
-            runuser -u smoke -- /opt/ap-note/resources/app/node /smoke.mjs /release/out/*.rpm /opt/ap-note/APNote "$(rpm -q --qf "%{VERSION}" ap-note)"
-            export AP_NOTE_LAUNCHER_NO_BROWSER=1 AP_NOTE_LAUNCHER_QUIT_AFTER_READY=1
-            export AP_NOTE_DATA_DIR="/home/smoke/AP 起動テスト"
-            cp -R "/release/AP 起動テスト" "$AP_NOTE_DATA_DIR"
-            chown -R smoke:smoke "$AP_NOTE_DATA_DIR"
-            # The nested Docker runner prevents Chromium from creating a PID namespace.
-            # This flag is confined to the offline, disposable container.
-            set -o pipefail
-            runuser -u smoke -- timeout 90 xvfb-run -a /opt/ap-note/APNote --no-sandbox | tee /tmp/gui.log
-            grep -F AP_NOTE_GUI_VERIFIED /tmp/gui.log
-            rpm -e ap-note
-            test ! -e /opt/ap-note/APNote
-          '
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer-${{ matrix.os }}
@@ -123,7 +94,8 @@ jobs:
           set -euo pipefail
           tag="v$(jq -r .version package.json)"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          assets=(AP-Note-macOS-arm64.dmg AP-Note-macOS-x86_64.dmg AP-Note-Windows-x64.exe AP-Note-Linux-amd64.deb AP-Note-Linux-x86_64.rpm)
+          mapfile -t assets < <(jq -er '.release.assets | keys[]' release/out/AP-Note-Update.json)
+          test "${#assets[@]}" -eq 2
           cd release/out
           for file in "${assets[@]}"; do test -s "$file"; done
           sha256sum "${assets[@]}" AP-Note-Update.json > SHA256SUMS.txt
