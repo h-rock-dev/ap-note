@@ -1,8 +1,8 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import {optionalFile,type UpdateStatus} from './catalog'
 import {ArrowRight,BookOpen,Clock,FileText,Target,RotateCcw,ChevronRight,Layers,CircleCheck,Database,Grid2x2,ChartNoAxesColumn,PanelLeft,HardDrive,Calendar,Settings,List,MessageSquare,ExternalLink} from 'lucide-react'
 import {type AppProps, type Question, type Mode, type Attempt, type Task, topics, grades, short, modeLabel} from './types'
-import {timeText,dateKey,summary,recentReviews,defaults,type Filter,type Target as Pool,selectTasks,getTasks,categories} from './model'
+import {timeText,dateKey,summary,recentReviews,defaults,type PracticeFilter as Filter,type Target as Pool,selectTasks,getTasks,taskCount,categories} from './model'
 import './study.css'
 import {completePaper} from './cbt/model'
 
@@ -154,16 +154,35 @@ function Years({app,mode,set,setup}:{app:AppProps;mode:Mode;set:(m:Mode)=>void;s
   </>
 }
 
-function Setup({app,filter,change}:{app:AppProps;filter:Filter;change:(next:Partial<Filter>)=>void}){
+function Setup({app,filter,change}:{app:AppProps;filter:Filter;change:(next:Partial<Filter>,historyMode?:'replace')=>void}){
   const {mode,field,term,count,order,target}=filter
   const written=mode==='written'
-  const pool=app.questions.filter(q=>q.mode===mode)
-  const fields=Array.from(new Set(pool.map(q=>q.field)))
-  const terms=Array.from(new Set(pool.filter(q=>!field||q.field===field).map(q=>q.term??(q.custom?'自作問題':'サンプル'))))
-  const tasks=getTasks(pool,app.data,filter)
-  const n=Math.min(count,tasks.length)
+  const unit=written?'大問':'問'
+  const pool=useMemo(()=>app.questions.filter(q=>q.mode===mode),[app.questions,mode])
+  const fields=useMemo(()=>Array.from(new Set(pool.map(q=>q.field))),[pool])
+  const terms=useMemo(()=>Array.from(new Set(pool.filter(q=>!field||q.field===field).map(q=>q.term??(q.custom?'自作問題':'サンプル')))),[pool,field])
+  // Keep the question list stable while the user adjusts the count.
+  const tasks=useMemo(()=>getTasks(pool,app.data,{mode,field,term,target}),[pool,app.data,mode,field,term,target])
+  const questionOptions=useMemo(()=>tasks.map(({qid})=>{
+    const q=app.byId.get(qid)!
+    return <option key={qid} value={qid}>{q.term?short(q)+'　':''}{q.mode==='written'||q.custom?q.title:q.field}</option>
+  }),[tasks,app.byId])
   const [pick,setPick]=useState('')
   const choose=pick&&tasks.find(t=>t.qid===pick)
+  const [draft,setDraft]=useState<string>()
+  const max=choose?1:tasks.length
+  const requested=draft?Math.max(1,Math.trunc(Number(draft))):count
+  const n=taskCount(requested,max)
+  const all=max>1&&n===max&&(!!draft||count==='all')
+  const countLabel=all?'全問（'+n+unit+'）':n+' '+unit
+  function commitCount(value:number){
+    setDraft(undefined)
+    change({count:value===max?'all':value},'replace')
+  }
+  function finishCount(){
+    if(draft)commitCount(n)
+    else setDraft(undefined)
+  }
   const review=['復習待ち','部分正解','過去に不正解'].includes(target)
   const options=<T extends string>(name:string,items:T[],selected:T,select:(v:T)=>void)=>
     <div className="filter-row" role="group" aria-label={name}><strong>{name}</strong><div className="choices">{items.map(v=>
@@ -175,24 +194,43 @@ function Setup({app,filter,change}:{app:AppProps;filter:Filter;change:(next:Part
       <section className="card">
         <h2>出題条件</h2>
         <div className="filter-body">
-          {options('問題形式',['記述式','四択'],written?'記述式':'四択',v=>{if(written!==(v==='記述式'))change({mode:written?'choice':'written',field:'',term:'',count:1})})}
+          {options('問題形式',['記述式','四択'],written?'記述式':'四択',v=>{if(written!==(v==='記述式'))change({mode:written?'choice':'written',field:'',term:'',count:count==='all'?'all':1})})}
           <label className="filter-row"><strong>分野</strong><select value={field} onChange={e=>{setPick('');change({field:e.target.value,term:''})}}><option value="">すべての分野</option>{fields.map(f=><option key={f}>{f}</option>)}</select></label>
           <label className="filter-row"><strong>実施期</strong><select value={term} onChange={e=>{setPick('');change({term:e.target.value})}}><option value="">すべての年度</option>{terms.map(t=><option key={t}>{t}</option>)}</select></label>
           {options<Pool>('出題対象',['すべて','未演習','復習待ち','お気に入り','部分正解','過去に不正解'],target,v=>change({target:v}))}
           {options('出題順',['新しい順','古い順','ランダム'],order,v=>change({order:v}))}
-          {options('問題数',(written?[1,3,5]:[1,5,10,20,80]).map(i=>i+(written?' 大問':' 問')),count+(written?' 大問':' 問'),v=>change({count:parseInt(v)}))}
+          <div className="filter-row" role="group" aria-label="問題数"><strong>問題数</strong>
+            <div className="question-count">
+              <div className="count-stepper">
+                <button className="btn" aria-label="問題数を減らす" disabled={n<=1} onClick={()=>commitCount(n-1)}>−</button>
+                <input type="number" aria-label="問題数" inputMode="numeric" min={max?1:0} max={max} step={1}
+                  disabled={max<=1} value={draft??n} onChange={e=>setDraft(e.target.value)}
+                  onBlur={finishCount} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/>
+                <button className="btn" aria-label="問題数を増やす" disabled={n>=max} onClick={()=>commitCount(n+1)}>＋</button>
+                <span>{unit}</span>
+              </div>
+              <div className="count-track">
+                <input type="range" aria-label="問題数" min={max?1:0} max={max} step={1} value={n}
+                  aria-valuetext={countLabel} disabled={max<=1}
+                  onChange={e=>setDraft(e.target.value)} onPointerUp={finishCount} onKeyUp={finishCount} onBlur={finishCount}
+                  onPointerCancel={()=>setDraft(undefined)}/>
+                <div>{max>1?<><span>1{unit}</span><span>全問（{max}{unit}）</span></>:
+                  <span>{choose?'指定した問題のみ':max?'該当する問題は1'+unit+'です':'該当する問題がありません'}</span>}</div>
+              </div>
+            </div>
+          </div>
           {tasks.length>0&&<label className="filter-row"><strong>問題を指定</strong>
             <select value={pick} onChange={e=>setPick(e.target.value)}>
               <option value="">条件に従って選ぶ</option>
-              {tasks.map(({qid})=>{const q=app.byId.get(qid)!;return <option key={qid} value={qid}>{q.term?short(q)+'　':''}{q.mode==='written'||q.custom?q.title:q.field}</option>})}
+              {questionOptions}
             </select>
           </label>}
         </div>
       </section>
       <aside className="card"><h2>今回の演習</h2>
-        <dl>{[['形式',written?'記述式':'四択'],['分野',field||'全分野'],['該当する問題',tasks.length+' 問'],['問題数',(choose?1:n)+(written?' 大問':' 問')],['目安時間',(choose?1:n)*(written?30:2)+' 分']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl>{[['形式',written?'記述式':'四択'],['分野',field||'全分野'],['該当する問題',tasks.length+' '+unit],['問題数',countLabel],['目安時間',n*(written?30:2)+' 分']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {n===0&&<p className="no-matches">該当する問題がありません。条件を変更してください。</p>}
-        <button className="btn primary" disabled={!n} onClick={()=>prepare(choose?[choose]:selectTasks(tasks,filter))}>演習を開始 <ArrowRight size={17}/></button>
+        <button className="btn primary" disabled={!n} onClick={()=>prepare(choose?[choose]:selectTasks(tasks,{...filter,count:n}))}>演習を開始 <ArrowRight size={17}/></button>
         <button className="text-link" onClick={()=>app.go('fields',mode)}>分野に戻る</button>
       </aside>
     </div>
@@ -226,18 +264,18 @@ function Statistics({app,setup}:{app:AppProps;setup:(f:Partial<Filter>)=>void}){
 export default function Study(app:AppProps){
   const {route,arg,go}=app
   const mode=arg==='choice'?'choice':'written'
-  const setup=(f:Partial<Filter>)=>go('setup',JSON.stringify({...defaults,...f}))
+  const setup=(f:Partial<Filter>,historyMode?:'replace')=>go('setup',JSON.stringify({...defaults,...f}),historyMode)
   const set=(m:Mode)=>go(route,m)
   if(route==='fields')return <Fields app={app} mode={mode} set={set} setup={setup}/>
   if(route==='years')return <Years app={app} mode={mode} set={set} setup={setup}/>
   if(route==='stats')return <Statistics app={app} setup={setup}/>
   if(route==='setup'){
-    let f=defaults
+    let f:Filter=defaults
     try{
       const a=JSON.parse(arg)
-      if(['written','choice'].includes(a?.mode)&&typeof a.field==='string'&&typeof a.term==='string'&&Number.isInteger(a.count)&&a.count>0&&a.count<=80&&typeof a.order==='string'&&typeof a.target==='string')f=a
+      if(['written','choice'].includes(a?.mode)&&typeof a.field==='string'&&typeof a.term==='string'&&(a.count==='all'||Number.isSafeInteger(a.count)&&a.count>0)&&typeof a.order==='string'&&typeof a.target==='string')f=a
     }catch{}
-    return <Setup app={app} filter={f} change={next=>setup({...f,...next})}/>
+    return <Setup app={app} filter={f} change={(next,historyMode)=>setup({...f,...next},historyMode)}/>
   }
   return <Home app={app}/>
 }

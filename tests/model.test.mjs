@@ -79,6 +79,16 @@ test('Task ordering respects count without mutating the original selection',()=>
   assert.deepEqual(pool.map(t=>t.qid),['mine','pm','older'])
 })
 
+test('All questions follows the current pool while numeric limits still apply above 80',()=>{
+  const tasks=Array.from({length:120},(_,i)=>({qid:String(i)}))
+  const pick=(pool,count)=>selectTasks(pool,{...defaults,count})
+  assert.deepEqual(pick(tasks,'all'),tasks)
+  assert.deepEqual(pick(tasks,80),tasks.slice(0,80))
+  assert.deepEqual(pick(tasks,101),tasks.slice(0,101))
+  assert.deepEqual(pick(tasks.slice(0,1),30),tasks.slice(0,1))
+  assert.deepEqual(pick([],'all'),[])
+})
+
 test('Statistics count graded items, combine attempt durations and group by local calendar date',()=>{
   const data=history()
   assert.deepEqual(summary([]),{ok:0,part:0,no:0,count:0,seconds:0,rate:null})

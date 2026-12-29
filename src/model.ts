@@ -38,9 +38,10 @@ export const dateKey=(d:Date)=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join
 
 export type Target='すべて'|'未演習'|'復習待ち'|'部分正解'|'過去に不正解'|'お気に入り'
 export type Filter={mode:Mode;field:string;term:string;target:Target;order:'新しい順'|'古い順'|'ランダム';count:number}
+export type PracticeFilter=Omit<Filter,'count'>&{count:number|'all'}
 export const defaults:Filter={mode:'written',field:'',term:'',target:'すべて',order:'新しい順',count:1}
 
-export function getTasks(questions:Question[],data:StudyData,filter:Filter){
+export function getTasks(questions:Question[],data:StudyData,filter:Pick<Filter,'mode'|'field'|'term'|'target'>){
   const seen=new Set<string>(),wrong=new Set<string>(),partials=new Set<string>()
   for(const a of data.attempts)for(const item of a.items){
     const id=key(a.qid,item.index)
@@ -67,14 +68,17 @@ export function getTasks(questions:Question[],data:StudyData,filter:Filter){
   }
   return all
 }
-export function selectTasks(tasks:Task[],filter:Filter){
+export function taskCount(count:PracticeFilter['count'],available:number){
+  return count==='all'?available:Math.min(count,available)
+}
+export function selectTasks(tasks:Task[],filter:PracticeFilter){
   const list=tasks.slice()
   if(filter.order==='ランダム'){
     for(let i=list.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]
     }
   }else if(filter.order==='古い順')list.reverse()
-  return list.slice(0,filter.count)
+  return list.slice(0,taskCount(filter.count,list.length))
 }
 export function recentReviews(data:StudyData,byId:Map<string,Question>){
   const reviews=new Set(data.review)

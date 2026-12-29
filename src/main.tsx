@@ -104,10 +104,14 @@ function App({initial,bank}:{initial:StudyData;bank:Question[]}){
   const route=data.cbt&&data.cbt.since!==null?'cbt-run':requested==='cbt-run'&&!data.cbt?'cbt':requested
   const questions=useMemo(()=>[...data.custom,...bank],[data.custom,bank])
   const byId=useMemo(()=>new Map([...data.deleted,...questions].map(q=>[q.id,q])),[questions,data.deleted])
-  const go=useCallback((r:Route,a='')=>{
+  const go=useCallback((r:Route,a='',historyMode?:'replace')=>{
     const url='#'+r+(a?'/'+encodeURIComponent(a):'')
-    if(location.hash!==url)history.pushState(null,'',url)
-    navigate([r,a]);window.scrollTo(0,0)
+    if(location.hash!==url){
+      if(historyMode==='replace')history.replaceState(null,'',url)
+      else history.pushState(null,'',url)
+    }
+    navigate([r,a])
+    if(historyMode!=='replace')window.scrollTo(0,0)
   },[])
   useEffect(()=>{
     const change=()=>{navigate(locationInfo());window.scrollTo(0,0)}

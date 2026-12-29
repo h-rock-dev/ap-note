@@ -108,7 +108,7 @@ export type AppProps={
   byId:Map<string,Question> // incl deleted
   route:Route
   arg:string
-  go:(route:Route,arg?:string)=>void
+  go:(route:Route,arg?:string,historyMode?:'replace')=>void
   start:(tasks:Task[],review?:boolean)=>void
   notify:(msg:string)=>void
 }
