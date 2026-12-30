@@ -10,7 +10,7 @@
 
 ## PCで起動する
 
-**[v2.0.0](https://github.com/h-rock-dev/ap-note/releases/tag/v2.0.0)はAppleシリコン搭載MacとWindows x64に対応しています。** Intel MacとLinux向けの最終版は[v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)です。
+**[v2.1.0](https://github.com/h-rock-dev/ap-note/releases/tag/v2.1.0)はAppleシリコン搭載MacとWindows x64に対応しています。** Intel MacとLinux向けの最終版は[v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)です。
 
 ### 初回のインストール
 
@@ -115,7 +115,7 @@ AI機能にはネット接続と、このPCのCodex CLIでのChatGPTログイン
 
 ## 演習と復習
 
-通常演習の「問題数」はスライダー、数値入力、＋／−ボタンで1問ずつ調整できます（未公開）。スライダーを右端に動かすと、条件に合う全問を選べます。記述式は大問単位です。
+通常演習の「問題数」はスライダー、数値入力、＋／−ボタンで1問ずつ調整できます。スライダーを右端に動かすと、条件に合う全問を選べます。記述式は大問単位です。
 
 通常演習でも令和8年度後期の操作説明を参考に、左に問題、右に解答欄を配置しました。時間制限はありません。科目Aは選んだ瞬間に採点し、科目Bは大問ごとに答え合わせをします。採点後に次の問題に進めます。
 
