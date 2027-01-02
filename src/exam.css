@@ -70,9 +70,6 @@
 .ex-sources a {font-size:13px}
 
 .ex-prompt {margin-top:9px;font-size:1.07rem}
-.ex-draft {font-size:13px;margin:10px 0 0;color:var(--sub);font-weight:500}
-.ex-draft:hover {color:var(--blue)}
-.ex-draft+textarea {margin-top:10px}
 
 /* Comparison, grader, feedback and annotations */
 .ex-tabs {flex:none;padding:0 30px;gap:26px;min-height:58px;background:white;border-bottom:1px solid var(--line)}
@@ -104,7 +101,7 @@
 .ex-sidebar section {border-bottom:1px solid var(--line);padding:22px 24px}
 .ex-sidebar section:last-child {border:0}
 .ex-sidebar p {font-size:13px;color:var(--sub);margin:13px 0 10px}
-.ex-check {justify-content:space-between;min-height:44px;font-weight:500;overflow-wrap:anywhere}
+.ex-check {min-height:44px;font-weight:500;overflow-wrap:anywhere}
 .ex-check .badge {min-width:98px;white-space:nowrap;flex:none}
 .ex-sidebar blockquote {padding-left:10px;border-left:4px solid var(--ex-gold);font-size:15px;font-weight:500}
 .ex-note,.ex-note-edit,.ex-prev blockquote {margin-top:19px}
@@ -131,7 +128,6 @@
 .ex-explanation {margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:26px}
 .ex-explanation h3 {font-size:16px;color:var(--nav)}
 .ex-explanation p {margin-top:16px;font-size:1.07rem;line-height:1.85}
-.ex-prior-choice {padding:14px 16px;border-radius:6px;background:var(--ex-light);color:var(--sub);line-height:1.75}
 
 /* Score summary */
 .ex-result-wrap {flex:1;overflow:auto;padding:44px 30px 54px}
@@ -226,7 +222,7 @@ button.ex-result-row:hover {background:var(--ex-tint)}
 .practice~.app-toast{bottom:76px}
 .pr-inverse,.pr-inverse dialog{filter:invert(1)}
 .pr-head,.pr-identity,.pr-actions,.pr-favorite,.pr-invert,.pr-time,.pr-foot{display:flex;align-items:center;gap:10px}
-.pr-head{background:white;padding:10px 1.45vw;justify-content:space-between;display:grid;grid-template-columns:minmax(155px,1fr) minmax(0,2fr) auto}
+.pr-head{background:white;padding:10px 1.45vw;justify-content:space-between;display:grid;grid-template-columns:minmax(155px,1fr) minmax(0,2fr) minmax(310px,2.3fr)}
 .pr-logo{color:#173963;text-align:center;width:62px;height:62px;flex:none;padding-top:8px;border:1px solid #284571;border-radius:50%;font:bold 26px/1.1 Georgia,serif}
 .pr-identity small{display:block}
 .pr-logo small{font:10px sans-serif;color:inherit}
@@ -243,9 +239,17 @@ button.ex-result-row:hover {background:var(--ex-tint)}
 .pr-button.gray:enabled:hover,.pr-button[aria-expanded=true]{background:#e0eeff;color:#103f7c;border-color:#103f7c}
 .pr-button[aria-pressed=true]{background:#fff8bf;color:#54280b;border-color:#a85e1a}
 .pr-favorite,.pr-invert{font-size:13px;gap:5px}
-.pr-favorite{color:#174f99}
+.pr-favorite{color:var(--nav);justify-content:center;width:36px;height:34px}
+.pr-pop{position:relative}
+.pr-actions .pr-pop>.ex-icon,.pr-outline{background:white;color:var(--nav);border:1px solid #607593;border-radius:4px}
+.pr-actions .pr-pop>.ex-icon{width:56px}
+.pr-actions .pr-outline:hover,.pr-pop>.ex-icon:is(:hover,[aria-expanded=true]),.pr-favorite:hover{background:var(--tint)}
+.pr-pop-body{position:absolute;right:0;top:calc(100% + 6px);z-index:12;background:white;color:var(--nav);
+  width:max-content;border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 18px #182d4626;padding:6px}
+.pr-pop-body button{display:flex;justify-content:space-between;align-items:center;min-width:160px;width:100%;padding:10px;margin:0;font-size:14px}
+.pr-pop-body button:hover{background:var(--tint)}
+.pr-foot .pr-button.primary{display:inline-flex;gap:8px;justify-content:center;align-items:center}
 .pr-favorite[aria-pressed=true]{color:#ab5b00}
-.pr-invert{margin-inline:7px}
 .pr-invert i{display:block;border:1px solid #777;border-radius:10px;padding:2px;width:30px}
 .pr-invert i:before{content:"";display:block;border-radius:50%;background:#646c76;width:11px;height:11px}
 .pr-invert[aria-checked=true] i:before{margin-left:auto;background:#103f7c}
@@ -264,14 +268,46 @@ button.ex-result-row:hover {background:var(--ex-tint)}
 .ex-options button{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;min-height:42px;padding:4px 12px;
   border:1px solid #939eab;background:#f7f8fa;color:#19232d;border-radius:3px;font-size:1.2rem}
 .ex-options button b{grid-column:2;font-weight:500}
-.ex-options button small{justify-self:end;color:inherit;font-weight:600}
 .ex-options button:enabled:hover{background:#e2efff;border-color:var(--cb-blue)}
-.ex-options button:disabled{opacity:1;cursor:default}
-.ex-options .right{color:#16603a;background:#e3f5e9;border-color:#4a8f68}
-.ex-options .wrong{color:#97221e;background:#fff0ef;border-color:#cc736c}
-.ex-feedback{display:flex;flex-direction:column;gap:16px}
-.ex-feedback .ex-band{font-weight:600}
-.ex-feedback .ex-band p{font-size:13px;font-weight:400}
+.ex-feedback{min-height:0;overflow:auto;padding:16px 14px;overflow-wrap:anywhere}
+.pr-verdict{background:#fff0ef;color:var(--ex-red);border-radius:9px}
+.pr-verdict.ok{background:#eaf8f0;color:#16603a}
+.pr-verdict .ex-row{padding:12px 16px;border-bottom:1px solid #0000000d;gap:10px;flex-wrap:wrap;font-weight:600}
+.pr-verdict strong{font-size:1.4rem}
+.pr-verdict span{display:inline-flex;align-items:center;gap:4px;font-size:.95rem}
+.pr-verdict button:hover{text-decoration:underline}
+.pr-pair{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:15px 0;font-weight:500}
+.pr-pair>div{color:var(--nav)}
+.pr-pair>div+div{border-left:1px solid #0002}
+.pr-pair b{display:block;font-size:2.35rem;color:#16603a;margin-top:5px}
+.pr-verdict.no .pr-pair>div:first-child b{color:var(--ex-red)}
+.pr-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:white;border-bottom:1px solid var(--line)}
+.pr-tabs button{padding:13px 2px;border-bottom:3px solid transparent;color:var(--sub);font-size:1.12rem;font-weight:700}
+.pr-tabs button[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
+.pr-tabs button:hover{background:var(--light)}
+.ex-feedback .pr-tabs{margin-top:9px}
+.ex-feedback [role=tabpanel]{padding:23px 8px 4px}
+.ex-feedback [role=tabpanel]>p{font-size:1.08rem;line-height:1.92;margin-bottom:22px}
+.ex-feedback .ap-tutor{margin-top:28px;gap:15px}
+.ex-feedback .ap-tutor .btn,.ex-sidebar .btn.pr-ai{min-height:46px}
+.ex-feedback .ex-memo+.btn{margin-top:24px;width:100%}
+.practice .btn.pr-ai{border-color:var(--blue);color:var(--blue);background:white}
+.practice .btn.pr-ai:hover{background:var(--tint)}
+.ex-feedback .ex-prev{border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:12px}
+.ex-feedback .ex-prev p{margin:10px 0}
+.ex-prev .ex-row,.pr-words .ex-row{flex-wrap:wrap;justify-content:space-between}
+.pr-words .ex-row:first-child{margin-bottom:20px}
+.pr-words .ex-row:last-child{margin-top:22px;gap:8px}
+.pr-words .ex-row p{margin:0}
+.pr-words .ex-check{padding:7px 10px;gap:8px;font-weight:600}
+.pr-words .ex-check.missing{background:#fff5df;border-radius:4px;margin-bottom:6px}
+.pr-words .missing svg{color:var(--gold)}
+.pr-words .badge{margin-left:auto;min-width:0}
+.pr-words .badge.part{background:transparent;color:#a4410b}
+.pr-words summary{display:flex;align-items:center;gap:8px;padding:12px 10px;font-weight:600}
+.pr-words summary::-webkit-details-marker{display:none}
+.pr-words details[open] summary svg{transform:rotate(90deg)}
+.pr-words summary:hover{color:var(--blue)}
 .pr-choice>details{margin-top:22px;color:var(--blue)}
 .pr-choice>details textarea{margin-top:10px}
 .practice .ex-compare{gap:10px;padding:9px;grid-template-columns:minmax(0,1.85fr) minmax(315px,1fr)}
@@ -288,10 +324,9 @@ button.ex-result-row:hover {background:var(--ex-tint)}
 .practice .cb-lines textarea{height:100%;resize:none;line-height:1.6em}
 .practice .cb-mirror mark{color:transparent}
 @media(max-width:1100px){
-  .pr-logo,.pr-favorite span{display:none}
+  .pr-logo{display:none}
   .pr-head{grid-template-columns:auto minmax(0,1fr) auto}
   .pr-button{padding-inline:10px;min-width:64px}
-  .pr-invert{margin-inline:0}
   .pr-actions{gap:5px}
 }
 @media(max-width:850px){
@@ -311,6 +346,13 @@ button.ex-result-row:hover {background:var(--ex-tint)}
   .pr-split{flex-direction:column;padding:5px;gap:5px}
   .pr-paper{height:46%;width:100%!important;max-width:none}
   .pr-divider{display:none}
+  .ex-feedback{padding:8px 10px}
+  .pr-verdict .ex-row{padding:6px 10px}
+  .pr-verdict strong{font-size:1.1rem}
+  .pr-pair{padding:5px 0}
+  .pr-pair b{font-size:1.45rem;margin:0}
+  .pr-tabs button{font-size:1rem;padding-block:9px}
+  .ex-feedback [role=tabpanel]{padding:12px 6px}
   .pr-choice .ex-options{gap:5px;margin:8px 0}
   .pr-choice .ex-options button{min-height:34px}
   .practice .ex-gradebar{padding:8px;flex-wrap:wrap}

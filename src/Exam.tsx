@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ChevronRight, Edit3, ExternalLink, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, Check, CheckCircle2, ChevronRight, CircleX, Edit3, Ellipsis, ExternalLink, Star, TriangleAlert, X } from 'lucide-react'
 import { key, grades, short, type PracticeState, type AppProps, type Annotation, type Attempt, type Grade, type Part, type Question, type ResponseItem, type Session, type StudyData } from './types'
 import { makeAttempt, reviewed } from './model'
 import { checkKeywords, charCount, defaultKeywords, mistakeTags } from './keywords'
@@ -8,6 +8,8 @@ import {EditorContext} from './cbt/Editor'
 import {ExtraPaper,Paper,Scratch,Split} from './PracticeTools'
 import PracticeWritten from './PracticeWritten'
 import {ChoiceHelp,useAssessment} from './Tutor'
+import {AnswerHistory,PracticeMenu,PracticeTabs} from './PracticePanels'
+import {explanationLinks} from './explanationLinks'
 import './exam.css'
 
 type ExamProps = AppProps & { session:Session; q:Question }
@@ -188,12 +190,14 @@ function ExamPage(props:ExamProps&SaveProps) {
           </div>
           <div className="pr-actions">
             <button className="pr-favorite" aria-label={favorite?'お気に入りを解除':'お気に入りに追加'} title="お気に入り" aria-pressed={favorite} onClick={toggleFav}>
-              <Star size={17} fill={favorite?'currentColor':'none'}/><span>お気に入り</span>
+              <Star size={22} fill={favorite?'currentColor':'none'}/>
             </button>
-            <button className="pr-invert" role="switch" aria-checked={inverse} onClick={()=>reverse(!inverse)}>白黒反転<i/></button>
-            <button className="pr-button" aria-expanded={memo} onClick={()=>write(!memo)}>メモ</button>
-            <button className="pr-button" onClick={()=>show('guide')}>資料</button>
-            {done&&<button className="pr-button" onClick={()=>{if(canLeave())go('notes')}}>間違いノート</button>}
+            <button className="pr-button pr-outline" aria-expanded={memo} onClick={()=>write(!memo)}>一時メモ</button>
+            <PracticeMenu label="その他の操作" icon={<Ellipsis size={22}/>}>
+              <button className="pr-invert" role="switch" aria-checked={inverse} onClick={()=>reverse(!inverse)}>白黒反転<i/></button>
+              <button onClick={()=>show('guide')}>資料</button>
+              {done&&<button onClick={()=>{if(canLeave())go('notes')}}>間違いノート</button>}
+            </PracticeMenu>
             <button className="pr-button" onClick={()=>{if(canLeave())show('pause')}}>中断する</button>
           </div>
         </div>
@@ -209,7 +213,7 @@ function ExamPage(props:ExamProps&SaveProps) {
           <button className="pr-button gray" aria-expanded={calc} onClick={()=>calculate(!calc)}>電卓</button>
           {!choice&&<button className="pr-button" aria-expanded={extra} onClick={()=>duplicate(!extra)}>問題（別画面）</button>}
           <div className="ex-spacer"/>
-          {choice?<button className="pr-button primary" disabled={!done} onClick={()=>finish()}>{next?'次の問題':'結果を見る'}</button>:<>
+          {choice?<button className="pr-button primary" disabled={!done} onClick={()=>finish()}>{next?'次の問題':'結果を見る'}{next&&<ArrowRight size={17}/>}</button>:<>
             <button className="pr-button gray" aria-pressed={checked}
               onClick={()=>patchPractice({flags:checked?[]:a.items.map(i=>i.index)})}>{checked?'✓ ':''}後で見直す</button>
             <button className="pr-button primary" onClick={()=>show('submit')}>答え合わせ</button>
@@ -239,10 +243,13 @@ function ExamPage(props:ExamProps&SaveProps) {
           <button className="btn primary" onClick={async()=>{if(await props.save())go('home');else show(undefined)}}>保存して中断</button></footer>
       </Modal>}
       {dialog==='guide'&&<Modal title="資料と操作方法" close={()=>show(undefined)}>
-        <p>{choice?'ア〜エを選ぶとすぐに採点します。選び直しはできません。':'設問横のチェックで印を付け、「解答状況」で今の大問の設問に戻れます。「答え合わせ」で提出してから自己採点します。'}</p>
-        {!choice&&<p>「警告のみ」は全文を残します。「上限を適用」は字数指定のある欄で超過分の入力を制限します。問題を別画面で開くと、それぞれにマーカーを引けます。</p>}
+        <p>{choice?'ア〜エを選ぶとすぐに採点します。選び直しはできません。':'設問横の旗で印を付け、「解答状況」で今の大問の設問に戻れます。「答え合わせ」で提出してから自己採点します。'}</p>
+        {!choice&&<p>解答欄の歯車から字数制限を選べます。「警告のみ」は全文を残します。「上限を適用」は字数指定のある欄で超過分の入力を制限します。問題を別画面で開くと、それぞれにマーカーを引けます。</p>}
         <p>一時メモは次の問題に進むと消えます。残したい内容は設問のメモに追記してください。</p>
         <Sources q={q} answers={done}/>
+        {choice&&done&&!q.custom&&q.crop&&<div className="ex-sources">
+          {explanationLinks(q.id).map(l=><a key={l.url} className="ex-link" href={l.url} target="_blank" rel="noopener noreferrer">{l.label}<ExternalLink size={14}/></a>)}
+        </div>}
       </Modal>}
     </div>
   </EditorContext.Provider>
@@ -322,7 +329,8 @@ function KeywordEditor({initial,inferred,close,save}:{initial:string[];inferred:
   </Modal>
 }
 
-function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote,tutor}:AppProps&{q:Question;item:ResponseItem;part:Part;set:SetItem;prev?:ResponseItem;setEditingNote:(v:boolean)=>void;tutor:ReactNode}) {
+function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote,tutor,session}:ExamProps&{q:Question;item:ResponseItem;part:Part;set:SetItem;prev?:ResponseItem;setEditingNote:(v:boolean)=>void;tutor:ReactNode}) {
+  const [tab,setTab]=useState(0)
   const [selected,setSelected]=useState<Anchor>()
   const [editor,changeEditor]=useState<{note:Annotation;index:number}>()
   const setEditor=(next:typeof editor)=>{
@@ -335,7 +343,14 @@ function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote
   const initial=part.keywords?.length?part.keywords:defaultKeywords(part.answer)
   const words=data.keywords[k]??initial
   const checks=data.settings.keywords?checkKeywords(item.value,words):[]
-  const missing=checks.filter(w=>!w.found).map(w=>w.keyword)
+  const unmatched=checks.filter(w=>!w.found)
+  const matched=checks.filter(w=>w.found)
+  const missing=unmatched.map(w=>w.keyword)
+  const renderWord=({found,keyword,aliases}:typeof checks[number],i:number)=><div key={i} className={'ex-check'+(found?'':' missing')}>
+    {!found&&<TriangleAlert size={18}/>}
+    <span>{keyword}{aliases.length>1&&<small>（{aliases.slice(1).join('、')}）</small>}</span>
+    <span className={'badge '+(found?'ok':'part')}>{found?'✓ 一致':'要確認'}</span>
+  </div>
   const priorChecks=prev&&checks.length?checkKeywords(prev.value,words):[]
   const gained=checks.filter((w,i)=>w.found&&priorChecks[i]&&!priorChecks[i].found)
   const source=(note:Anchor)=>note.side==='answer'?item.value:part.answer
@@ -344,6 +359,7 @@ function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote
   function edit(index=-1) {
     const note=index<0?{...(selected??whole(item.value?'answer':'model')),text:''}:item.annotations[index]
     if(!note.end) {notify('注釈を付ける解答文がありません。'); return}
+    setTab(1)
     setEditor({note,index})
     requestAnimationFrame(()=>section.current?.scrollIntoView({block:'nearest'}))
   }
@@ -379,46 +395,53 @@ function ComparisonPanel({q,item,part,set,prev,data,update,notify,setEditingNote
       <Sources q={q} answers/>
     </div>
     <aside className="card ex-sidebar">
-      {tutor}
-      {data.settings.keywords&&<section>
-        <div className="ex-row"><h2>重要語句チェック</h2><div className="ex-spacer"/><button className="ex-link" onClick={()=>setKeywords(true)}>語句を編集</button></div>
-        <p>一致状況は自己採点の参考にしてください。</p>
-        {checks.length?checks.map(({found,keyword,aliases},i)=><div key={i} className="ex-check">
-          <span>{keyword}{aliases.length>1&&<small>（{aliases.slice(1).join('、')}）</small>}</span>
-          <span className={'badge '+(found?'ok':'part')}>{found?'✓  一致':'!  要確認'}</span>
-        </div>):<p>重要語句は未設定です。</p>}
-      </section>}
-      {prev&&<section className="ex-prev">
-        <h2>前回の注釈とメモ</h2>
-        {prev.annotations.map((n,i)=><div key={i}><blockquote>「{(n.side==='answer'?prev.value:part.answer).slice(n.start,n.end)}」</blockquote><p>{n.text}</p></div>)}
-        {prev.memo&&<p>{prev.memo}</p>}{prev.next&&<p>次回　{prev.next}</p>}
-        {prev.tags.length>0&&<p>{prev.tags.join(' ・ ')}</p>}
-        {!prev.annotations.length&&!prev.memo&&!prev.next&&!prev.tags.length&&<p>前回の記録はありません。</p>}
-      </section>}
-      <section ref={section}>
-        <div className="ex-row"><h2>注釈</h2><small>{item.annotations.length} 件</small></div>
-        {!item.annotations.length&&!editor&&<p>まだ注釈はありません。</p>}
-        {item.annotations.map((n,i)=>editor?.index!==i&&<div className="ex-note" key={i}>
-          <div className="ex-row"><blockquote>{n.side==='model'?'解答例':'解答'}「{excerpt(n)}」</blockquote>
-            <div className="ex-spacer"/><button className="ex-link" disabled={!!editor} onClick={()=>edit(i)}>編集</button>
-          </div>
-          <p>{n.text}</p>
-        </div>)}
-        {editor&&<div className="ex-note-edit">
-          <div className="ex-row">
-            <button className="ex-link" disabled={!item.value} onClick={()=>pick(whole('answer'))}>自分の解答全体</button>
-            <button className="ex-link" disabled={!part.answer} onClick={()=>pick(whole('model'))}>解答例全体</button>
-          </div>
-          <blockquote>「{excerpt(editor.note)}」</blockquote>
-          <textarea rows={3} aria-label="注釈の内容" autoFocus placeholder="気付いたことを入力" value={editor.note.text} onChange={e=>setEditor({...editor,note:{...editor.note,text:e.target.value}})}/>
-          <div className="ex-row">{editor.index>=0&&<button className="ex-link ex-over" onClick={()=>{set({annotations:item.annotations.filter((_,j)=>j!==editor.index)});setEditor(undefined);setSelected(undefined)}}>削除</button>}
-            <div className="ex-spacer"/>
-            <button className="btn" onClick={()=>setEditor(undefined)}>キャンセル</button>
-            <button className="btn primary" disabled={!editor.note.text.trim()} onClick={saveNote}>注釈を保存</button>
-          </div>
-        </div>}
-      </section>
-      <section><Memo item={item} set={set}/></section>
+      <PracticeTabs labels={['採点補助','メモ・注釈','履歴']} active={tab} select={setTab}>
+        <>
+          {data.settings.keywords&&<section className="pr-words">
+            <div className="ex-row"><h2>重要語句チェック</h2><div className="ex-spacer"/>
+              {checks.length>0&&<strong>{matched.length} / {checks.length} 一致</strong>}
+            </div>
+            {unmatched.map(renderWord)}
+            {matched.length>0&&<details>
+              <summary><ChevronRight size={18}/>一致した語句（{matched.length}件）</summary>
+              {matched.map(renderWord)}
+            </details>}
+            <div className="ex-row">
+              <p>{checks.length?'一致状況は自己採点の参考にしてください。':'重要語句は未設定です。'}</p>
+              <button className="ex-link" onClick={()=>setKeywords(true)}>語句を編集</button>
+            </div>
+          </section>}
+          {tutor}
+          {!data.settings.keywords&&!tutor&&<section><p>重要語句チェックはオフです。左の解答例と比べて自己採点してください。</p></section>}
+        </>
+        <>
+          <section ref={section}>
+            <div className="ex-row"><h2>注釈</h2><small>{item.annotations.length} 件</small></div>
+            {!item.annotations.length&&!editor&&<p>まだ注釈はありません。</p>}
+            {item.annotations.map((n,i)=>editor?.index!==i&&<div className="ex-note" key={i}>
+              <div className="ex-row"><blockquote>{n.side==='model'?'解答例':'解答'}「{excerpt(n)}」</blockquote>
+                <div className="ex-spacer"/><button className="ex-link" disabled={!!editor} onClick={()=>edit(i)}>編集</button>
+              </div>
+              <p>{n.text}</p>
+            </div>)}
+            {editor&&<div className="ex-note-edit">
+              <div className="ex-row">
+                <button className="ex-link" disabled={!item.value} onClick={()=>pick(whole('answer'))}>自分の解答全体</button>
+                <button className="ex-link" disabled={!part.answer} onClick={()=>pick(whole('model'))}>解答例全体</button>
+              </div>
+              <blockquote>「{excerpt(editor.note)}」</blockquote>
+              <textarea rows={3} aria-label="注釈の内容" autoFocus placeholder="気付いたことを入力" value={editor.note.text} onChange={e=>setEditor({...editor,note:{...editor.note,text:e.target.value}})}/>
+              <div className="ex-row">{editor.index>=0&&<button className="ex-link ex-over" onClick={()=>{set({annotations:item.annotations.filter((_,j)=>j!==editor.index)});setEditor(undefined);setSelected(undefined)}}>削除</button>}
+                <div className="ex-spacer"/>
+                <button className="btn" onClick={()=>setEditor(undefined)}>キャンセル</button>
+                <button className="btn primary" disabled={!editor.note.text.trim()} onClick={saveNote}>注釈を保存</button>
+              </div>
+            </div>}
+          </section>
+          <section><Memo item={item} set={set}/></section>
+        </>
+        {tab===2&&<AnswerHistory attempts={data.attempts} current={session.current} index={item.index} part={part}/>}
+      </PracticeTabs>
     </aside>
     {keywords&&<KeywordEditor initial={words} inferred={initial} close={()=>setKeywords(false)} save={v=>{update({keywords:{...data.keywords,[k]:v}});setKeywords(false)}}/>}
   </div>
@@ -471,36 +494,46 @@ function Choice({q,session:s,data,update,changeItem,finish,grade}:Controls&{grad
   const part=q.parts[item.index]
   const k=key(q.id,item.index)
   const done=s.stage==='check',ok=item.grade==='ok'
-  const prev=previous(data.attempts,s.current,item.index)
+  const [tab,setTab]=useState(0)
   const inReview=data.review.includes(k)
-  return <div className="pr-choice">
-    <div className="ex-row"><h2>{q.term?part.label:q.title}</h2><div className="ex-spacer"/><small>{done?'採点済み':'未解答'}</small></div>
+  if(!done)return <div className="pr-choice">
+    <div className="ex-row"><h2>{q.term?part.label:q.title}</h2><div className="ex-spacer"/><small>未解答</small></div>
     <div className="ex-options">
-      {kana.map(v=>{
-        const correct=done&&part.answer===v, selected=done&&item.value===v
-        return <button key={v} className={correct?'right':selected?'wrong':''} disabled={done} onClick={()=>grade(v)}>
-          <b>{v}</b>{correct?<small>○ 正答</small>:selected?<small>× 選んだ解答</small>:null}
-        </button>
-      })}
+      {kana.map(v=><button key={v} onClick={()=>grade(v)}><b>{v}</b></button>)}
     </div>
-    {done?<div className="ex-feedback">
-      <div className={'ex-band '+(ok?'ok':'no')} role="status">
-        {ok?'○　正解です':'×　不正解です'}　 正答　{part.answer}　{part.choices?.[kana.indexOf(part.answer)]}
-        {!ok&&inReview&&<p>復習一覧に追加しました。</p>}
+    <p className="ex-band">選ぶとすぐに採点します。<br/>選択後は解答を変更できません。</p>
+    <details><summary>下書きメモ{item.memo?'（記入済み）':''}</summary>
+      <textarea rows={3} aria-label="下書きメモ" value={item.memo} onChange={e=>changeItem(item,{memo:e.target.value})}/>
+    </details>
+  </div>
+  const answerText=part.choices?.[kana.indexOf(part.answer)]
+  return <div key="graded" className="ex-feedback">
+    <div className={'pr-verdict '+(ok?'ok':'no')} role="status">
+      <div className="ex-row">
+        {ok?<CheckCircle2/>:<CircleX/>}<strong>{ok?'正解':'不正解'}</strong>
+        <div className="ex-spacer"/>
+        {ok?<button aria-pressed={inReview} onClick={()=>update({review:inReview?data.review.filter(t=>t!==k):[...data.review,k]})}>
+          {inReview?'✓ 復習一覧から外す':'＋ 復習に追加'}
+        </button>:inReview&&<span><Check size={17}/>復習追加済み</span>}
       </div>
-      {part.explanation&&<div className="ex-explanation"><h3>解説</h3><p>{part.explanation}</p></div>}
-      <ChoiceHelp q={q} data={data} update={update}/>
-      {prev&&<p className="ex-prior-choice">前回の解答　{prev.value}　{prev.grade&&grades[prev.grade]}{prev.memo&&<><br/>{prev.memo}</>}</p>}
-      <Memo item={item} set={patch=>changeItem(item,patch)}/>
-      {!ok?<button className="btn" onClick={()=>finish(true)}>メモを保存して復習へ</button>:
-        <button className="btn" onClick={()=>update({review:inReview?data.review.filter(t=>t!==k):[...data.review,k]})}>{inReview?'✓ 復習一覧から外す':'＋ 復習に追加'}</button>}
-      <Sources q={q} answers/>
-    </div>:<>
-      <p className="ex-band">選ぶとすぐに採点します。<br/>選択後は解答を変更できません。</p>
-      <details><summary>下書きメモ{item.memo?'（記入済み）':''}</summary>
-        <textarea rows={3} aria-label="下書きメモ" value={item.memo} onChange={e=>changeItem(item,{memo:e.target.value})}/>
-      </details>
-    </>}
+      <div className="pr-pair">
+        <div>あなたの解答<b>{item.value}</b></div>
+        <div>正答<b>{part.answer}</b></div>
+      </div>
+    </div>
+    <PracticeTabs labels={['解説','メモ','解答履歴']} active={tab} select={setTab}>
+      <>
+        {answerText&&<p><b>正答　{part.answer}　</b>{answerText}</p>}
+        {part.explanation&&<p>{part.explanation}</p>}
+        {!answerText&&!part.explanation&&(q.custom||!q.crop)&&<p>この問題には解説がありません。</p>}
+        <ChoiceHelp q={q} data={data} update={update} practice/>
+      </>
+      <>
+        <Memo item={item} set={patch=>changeItem(item,patch)}/>
+        {!ok&&<button className="btn" onClick={()=>finish(true)}>メモを保存して復習へ</button>}
+      </>
+      {tab===2&&<AnswerHistory attempts={data.attempts} current={s.current} index={item.index} part={part}/>}
+    </PracticeTabs>
   </div>
 }
 

@@ -1,10 +1,11 @@
 import {useContext,useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {Check,ChevronDown,ChevronUp,ClipboardPaste,Copy,Scissors,Search,X} from 'lucide-react'
+import {Check,ChevronDown,ChevronUp,ClipboardPaste,Copy,Flag,Scissors,Search,Settings,SquarePen,X} from 'lucide-react'
 import {control,toggle,type Control,type TextField} from './cbt/fields'
 import {charCount} from './keywords'
 import {practiceText} from './practice-input'
 import {EditorContext} from './cbt/Editor'
 import type {PracticeState,Question,ResponseItem,Session} from './types'
+import {PracticeMenu} from './PracticePanels'
 import './practice-written.css'
 
 type Props={
@@ -102,7 +103,7 @@ function TextAnswer({field,value,label,id,strict,change,focus,clip,notify}:{
         commit(e.target.value,e.target.selectionStart)
       }}
       onKeyDown={e=>{if(field.type==='line'&&e.key==='Enter'&&!ime.current&&!e.nativeEvent.isComposing&&e.keyCode!==229)e.preventDefault()}}/>
-    <div className={'pw-count'+(over?' over':'')}>
+    <div className={'pw-count'+(over?' over':'')+(field.limit?'':' unlimited')}>
       {over&&<strong>{count-(field.limit??0)}字超過</strong>}
       <span>{count}{field.limit?' / '+field.limit:''} 字</span>
     </div>
@@ -124,14 +125,21 @@ function PartAnswer({q,item,pos,strict,flag,focus,mark,change,clip,notify}:{
       return {type:'paragraph',limit:part.limit}
     return mapped
   })
+  const [memo,showMemo]=useState(false)
   const label=q.parts[item.index].label
   return <section className="pw-part" id={'pw-part-'+pos}>
     <div className="pw-part-head">
-      <label className="pw-flag"><input type="checkbox" checked={flag} aria-label={label+'を後で見直す'} onChange={mark}/>{label}</label>
-      {'limit' in field&&field.limit&&<span className="pw-limit">{field.limit} 字以内</span>}
+      <h3>{label}</h3>
       {'accept' in field&&field.accept&&<span className="pw-limit">{field.accept==='integer'?'数字':'英数字'}</span>}
       <span className="pw-fill"/>
-      {filled(item)&&<Check size={16} color="#15803d" aria-label="入力済み"/>}
+      <button className={'ex-icon'+(item.memo?' has-memo':'')} title={item.memo?'下書きメモ（記入済み）':'下書きメモ'}
+        aria-expanded={memo} aria-label={label+'の下書きメモ'+(item.memo?'（記入済み）':'')} onClick={()=>showMemo(!memo)}>
+        <SquarePen size={19}/>
+      </button>
+      <label className="pw-flag" title="後で見直す">
+        <input type="checkbox" checked={flag} aria-label={label+'を後で見直す'} onChange={mark}/>
+        <Flag size={19} fill={flag?'currentColor':'none'}/>
+      </label>
     </div>
     {q.parts[item.index].prompt&&<p className="ex-prompt">{q.parts[item.index].prompt}</p>}
     {'options' in field?<div className="pw-options" onFocus={focus}>
@@ -144,19 +152,9 @@ function PartAnswer({q,item,pos,strict,flag,focus,mark,change,clip,notify}:{
         </select>}
     </div>:<TextAnswer field={field} value={item.value} label={label+'の解答'} id={'response-'+pos} strict={strict}
       change={value=>change({value})} focus={focus} clip={clip} notify={notify}/>}
-    <DraftMemo item={item} change={change}/>
-  </section>
-}
-
-function DraftMemo({item,change}:{item:ResponseItem;change:(patch:Partial<ResponseItem>)=>void}){
-  const [open,setOpen]=useState(false)
-  return <>
-    <button type="button" className="ex-draft" aria-expanded={open} onClick={()=>setOpen(!open)}>
-      {open?'−':item.memo?'✓':'＋'}　下書きメモ
-    </button>
-    {open&&<textarea className="pw-draft" aria-label={item.index+1+' の下書きメモ'} rows={2}
+    {memo&&<textarea className="pw-draft" aria-label={label+' の下書きメモ'} rows={2} autoFocus
       value={item.memo} onChange={e=>change({memo:e.target.value})} placeholder="考え方や迷った点を記入"/>}
-  </>
+  </section>
 }
 
 export default function PracticeWritten({q,session,changeItem,patchPractice,select,notify,status,closeStatus}:Props){
@@ -174,7 +172,7 @@ export default function PracticeWritten({q,session,changeItem,patchPractice,sele
     const bounds=part.getBoundingClientRect(),viewport=scroller.getBoundingClientRect()
     if(bounds.top<viewport.top||bounds.bottom>viewport.bottom)
       scroller.scrollTop+=bounds.top-viewport.top-10
-    if(focus)part.querySelector<HTMLElement>('textarea, select, .pw-options button, .pw-options input')?.focus({preventScroll:true})
+    if(focus)part.querySelector<HTMLElement>('.pw-text textarea, select, .pw-options button, .pw-options input')?.focus({preventScroll:true})
   }
   useEffect(()=>{focusPart(session.activePart,false)},[])
   useEffect(()=>{
@@ -201,12 +199,15 @@ export default function PracticeWritten({q,session,changeItem,patchPractice,sele
   }
   return <div className="pw-root" ref={root}>
     <div className="ex-sheet-head pw-head">
-      <h2>解答欄</h2><span>{count} / {items.length} 欄に入力済み</span>
-      <label>字数制限
-        <select aria-label="字数制限" value={strict?'strict':'warn'} onChange={e=>toggleStrict(e.target.value==='strict')}>
-          <option value="warn">警告のみ</option><option value="strict">上限を適用</option>
-        </select>
-      </label>
+      <h2>解答欄</h2><span>{count} / {items.length} 入力済み</span>
+      <PracticeMenu label="解答欄の設定" icon={<Settings size={21}/>}>
+        <label>字数制限
+          <select aria-label="字数制限" value={strict?'strict':'warn'} onChange={e=>toggleStrict(e.target.value==='strict')}>
+            <option value="warn">警告のみ</option><option value="strict">上限を適用</option>
+          </select>
+        </label>
+      </PracticeMenu>
+      <progress value={count} max={items.length} aria-label="入力済みの欄数"/>
     </div>
     <div className="ex-items pw-items" hidden={status}>
       {session.review&&<div className="ex-band">前回の解答と注釈は、提出後に表示します。</div>}

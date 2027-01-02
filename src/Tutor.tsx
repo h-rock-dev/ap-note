@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {ArrowUpRight, BookOpen, Sparkles, X} from 'lucide-react'
+import {ArrowUpRight, BookOpen, MessageCircle, Sparkles, X} from 'lucide-react'
 import {grades, type AppProps, type Assessment, type Explanation, type Question, type Session} from './types'
 import {explanationLinks} from './explanationLinks'
 import {useTutor} from './useTutor'
@@ -8,7 +8,11 @@ import './tutor.css'
 type Context=Pick<AppProps,'data'|'update'> & {q:Question}
 type Result={items:(Assessment & {index:number})[]}
 
-function Action({task,label,details}:{task:ReturnType<typeof useTutor>;label:string;details:string}){
+function Action({task,label,details,preview}:{task:ReturnType<typeof useTutor>;label:string;details:string;preview?:string}){
+  const [expanded,show]=useState(false)
+  if(preview&&!expanded&&!task.busy&&!task.error)return <button className="btn pr-ai" onClick={()=>show(true)}>
+    {preview==='AIに質問する'?<MessageCircle size={18}/>:<Sparkles size={18}/>}{preview}
+  </button>
   return <div className="ap-tutor-action">
     <p>{details} ChatGPT の利用枠を使います。</p>
     {task.busy?<div className="ap-tutor-progress" role="status">
@@ -51,9 +55,8 @@ export function useAssessment({q,session:s,update,data}:Context & {session:Sessi
       }}>提案の判定を使う</button>}
       <p>参考判定です。下のボタンで変更できます。</p>
     </>:<>
-      <h2>AI採点・添削</h2>
       {rows.some(r=>r.value.trim())?
-        <Action task={task} label="この大問をAIで採点" details="この大問の問題画像・解答例と今回の答案をOpenAIに送ります。未採点の欄に判定を入れます。"/>:
+        <Action task={task} preview="AIに添削してもらう" label="この大問をAIで採点" details="この大問の問題画像・解答例と今回の答案をOpenAIに送ります。未採点の欄に判定を入れます。"/>:
         <p>解答がすべて空欄のため、AIには送信しません。</p>}
     </>}
   </section>
@@ -72,7 +75,7 @@ function ExplanationReader({q,url,close}:{q:Question;url:string;close:()=>void})
   </dialog>
 }
 
-export function ChoiceHelp({q,data,update}:Context){
+export function ChoiceHelp({q,data,update,practice=false}:Context & {practice?:boolean}){
   const [open,show]=useState(false)
   const cached=data.explanations?.[q.id]
   const enabled=data.settings.aiEnabled!==false
@@ -84,11 +87,11 @@ export function ChoiceHelp({q,data,update}:Context){
   if(!links.length&&!cached&&!enabled)return null
   return <div className="ap-tutor">
     {links.length>0&&<div className="ap-references">
-      <button className="btn primary" onClick={()=>show(true)}><BookOpen size={17}/>詳しい解説を読む</button>
-      <small>外部サイト「ぱすてく」をここで開きます。</small>
+      <button className="btn primary" title="外部サイト「ぱすてく」をここで開きます" onClick={()=>show(true)}><BookOpen size={17}/>詳しい解説を読む</button>
+      {!practice&&<><small>外部サイト「ぱすてく」をここで開きます。</small>
       <a href={links[0].url} target="_blank" rel="noopener noreferrer">
         {links[0].label}<ArrowUpRight size={16}/>
-      </a>
+      </a></>}
       {open&&<ExplanationReader q={q} url={links[1].url} close={()=>show(false)}/>}
     </div>}
     {cached?<div className="ap-tutor-text">
@@ -96,6 +99,6 @@ export function ChoiceHelp({q,data,update}:Context){
       <p>{cached.reason}</p><strong>選択肢の比較</strong><p>{cached.options}</p>
       <strong>類題のポイント</strong><p className="ap-example">{cached.tip}</p>
       <small>AIによる参考解説です。公式資料もご確認ください。</small>
-    </div>:enabled&&!q.parts[0].explanation&&<Action task={task} label="AI解説を作成して保存" details="この問題の画像と正答をOpenAIに送ります。"/>}
+    </div>:enabled&&(practice||!q.parts[0].explanation)&&<Action task={task} preview={practice?'AIに質問する':undefined} label="AI解説を作成して保存" details="この問題の画像と正答をOpenAIに送ります。"/>}
   </div>
 }
