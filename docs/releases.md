@@ -4,7 +4,7 @@
 
 ## 要約
 
-最新版の[v2.1.0](changes/question-count.md)はAppleシリコン搭載MacとWindows x64に対応しています。v1系からは手動で移行してください。
+最新版の[v2.2.0](changes/practice-panel.md)はAppleシリコン搭載MacとWindows x64に対応しています。v1系からは手動で移行してください。
 
 | 現在使っているもの | 次にすること | 学習記録 |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Intel MacとLinux向けの配布はv1.4.0で終了しました。
 
 | バージョン・公開日（日本時間） | 主な変更 | 検証記録 |
 | --- | --- | --- |
+| [v2.2.0](https://github.com/h-rock-dev/ap-note/releases/tag/v2.2.0)　2027-01-02 | 通常演習と解き直しの解答欄を整理し、採点後のメモと履歴をタブに変更 | [公開記録](changes/practice-panel.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/53272003037) |
 | [v2.1.0](https://github.com/h-rock-dev/ap-note/releases/tag/v2.1.0)　2026-12-30 | 通常演習の問題数を1問から全問まで指定できるように変更 | [公開記録](changes/question-count.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/52641292294) |
 | [v2.0.0](https://github.com/h-rock-dev/ap-note/releases/tag/v2.0.0)　2026-12-28 | 対応環境をAppleシリコン搭載MacとWindows x64に限定。自動更新の検証方法を変更 | [公開記録](changes/platforms-2.0.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/52262466967) |
 | [v1.4.0](https://github.com/h-rock-dev/ap-note/releases/tag/v1.4.0)　2026-12-27 | 通常演習の解答欄、字数制限の切り替え、見直し、一時メモ、マーカーと表示位置の保存 | [公開記録](changes/release-1.4.0.md)・[Installers](https://github.com/h-rock-dev/ap-note/actions/runs/52081467067) |
